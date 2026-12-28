@@ -10,7 +10,9 @@ import AdminFlashcardManager from "@/components/admin/AdminFlashcardManager";
 import AdminExamManager from "@/components/admin/AdminExamManager";
 import OwnerLessonGenerator from "@/components/owner/OwnerLessonGenerator";
 import OwnerContentExporter from "@/components/owner/OwnerContentExporter";
-import { Sparkles, Download } from "lucide-react";
+import OwnerBookManager from "@/components/owner/OwnerBookManager";
+import OwnerExamGenerator from "@/components/owner/OwnerExamGenerator";
+import { Sparkles, Download, Library } from "lucide-react";
 import { TOTAL_EXAM_QUESTIONS } from "@/data/examQuestions";
 
 /**
@@ -73,7 +75,9 @@ export default function OwnerManagement() {
     { key: "units", label: "الوحدات والفيديوهات", icon: Video },
     { key: "flashcards", label: "الفلاش كاردز", icon: Brain },
     { key: "questions", label: "الامتحانات", icon: FileCheck },
+    { key: "exams", label: "امتحانات فريدة (AI)", icon: FileCheck },
     { key: "lessons", label: "توليد الدروس (20 دقيقة)", icon: Sparkles },
+    { key: "books", label: "الكتب العلمية (5 أجزاء)", icon: Library },
     { key: "export", label: "تحميل المحتوى (Word)", icon: Download },
   ];
 
@@ -170,8 +174,14 @@ export default function OwnerManagement() {
         {activeTab === "questions" && (
           <AdminExamManager courses={courses} selectedCourseId={selectedCourseId} setSelectedCourseId={setSelectedCourseId} />
         )}
+        {activeTab === "exams" && (
+          <OwnerExamGenerator courses={courses} />
+        )}
         {activeTab === "lessons" && (
           <OwnerLessonGenerator />
+        )}
+        {activeTab === "books" && (
+          <OwnerBookManager />
         )}
         {activeTab === "export" && (
           <OwnerContentExporter />

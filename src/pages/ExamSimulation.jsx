@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Clock, ChevronLeft, ChevronRight, Flag, CheckCircle, XCircle, Lock, AlertTriangle } from "lucide-react";
-import { getExamQuestions } from "@/data/examQuestions";
+import { getExamQuestions, EXAM_MINUTES } from "@/data/examQuestions";
+import { computeExamBreakdown } from "@/lib/examResults";
 
 export default function ExamSimulation() {
   const { courseId } = useParams();
@@ -27,6 +28,34 @@ export default function ExamSimulation() {
     return () => clearInterval(timerRef.current);
   }, [courseId]);
 
+  async function fetchExamSet(cert, n) {
+    try {
+      const dbQs = await base44.entities.Question.filter({
+        certificate_type: cert,
+        exam_number: Number(n),
+        question_type: "exam_simulation",
+      });
+      if (dbQs && dbQs.length >= 134) {
+        return dbQs
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+          .slice(0, 134)
+          .map((q) => ({
+            id: q.id,
+            question_text: q.question_text,
+            option_a: q.option_a,
+            option_b: q.option_b,
+            option_c: q.option_c,
+            option_d: q.option_d,
+            correct_answer: q.correct_answer,
+            explanation: q.explanation,
+            domain: q.domain,
+            item_type: q.item_type || "knowledge",
+          }));
+      }
+    } catch (e) { console.error(e); }
+    return getExamQuestions(n, cert);
+  }
+
   async function loadData() {
     try {
       const [c, u] = await Promise.all([
@@ -39,34 +68,18 @@ export default function ExamSimulation() {
         const enr = await base44.entities.Enrollment.filter({ user_id: u.id, course_id: courseId, payment_status: "paid" });
         setEnrolled(enr.length > 0);
       }
-      // Prefer DB bank for this specific course (certificate-specific); else use local cert bank
-      const cert = c.certificate_type;
-      const dbQs = await base44.entities.Question.filter({ course_id: courseId, question_type: "exam_simulation" });
-      if (dbQs.length >= 134) {
-        const shuffled = [...dbQs].sort(() => Math.random() - 0.5);
-        setQuestions(shuffled.slice(0, 134));
-      } else {
-        // Local bank: certificate-specific (CP/SCP), shuffled differently per exam number
-        setQuestions(getExamQuestions(examNumber, cert));
-      }
+      setQuestions(await fetchExamSet(c.certificate_type, examNumber));
     } catch (e) { console.error(e); }
     setLoading(false);
   }
 
   async function startExam() {
-    // Re-shuffle questions for the selected exam number
     const cert = course?.certificate_type;
-    const dbQs = await base44.entities.Question.filter({ course_id: courseId, question_type: "exam_simulation" });
-    if (dbQs.length > 0) {
-      const shuffled = [...dbQs].sort(() => Math.random() - 0.5);
-      setQuestions(shuffled.slice(0, 134));
-    } else {
-      setQuestions(getExamQuestions(examNumber, cert));
-    }
+    setQuestions(await fetchExamSet(cert, examNumber));
     setAnswers({});
     setFlagged(new Set());
     setCurrent(0);
-    setTimeLeft(230 * 60);
+    setTimeLeft(EXAM_MINUTES * 60);
     setExamState("running");
     timerRef.current = setInterval(() => {
       setTimeLeft(t => {
@@ -156,15 +169,15 @@ export default function ExamSimulation() {
                   </button>
                 ))}
               </div>
-              <p className="text-gray-500 text-xs mt-2">الاختبار الحالي: رقم {examNumber} — {questions.length || 134} سؤالاً · 230 دقيقة</p>
+              <p className="text-gray-500 text-xs mt-2">الاختبار الحالي: رقم {examNumber} — {questions.length || 134} سؤالاً · 220 دقيقة</p>
             </div>
 
             {/* Stats */}
             <div className="grid grid-cols-3 gap-4 mb-6">
               {[
-                { label: "Number of Questions", val: questions.length || 134 },
-                { label: "Time Allowed", val: "3:50:00" },
-                { label: "Passing Standard", val: "200-800" },
+                { label: "عدد الأسئلة", val: questions.length || 134 },
+                { label: "الزمن المتاح", val: "3:40:00" },
+                { label: "المعيار التقديري", val: "70%" },
               ].map(item => (
                 <div key={item.label} className="bg-[#f0f4f8] rounded-xl p-4 text-center border border-gray-200">
                   <div className="text-xl font-bold text-[#1a3a6b]">{item.val}</div>
@@ -182,6 +195,7 @@ export default function ExamSimulation() {
                 <li className="flex items-start gap-2"><span className="text-blue-500 mt-0.5">•</span>يمكنك التنقل بين الأسئلة بحرية</li>
                 <li className="flex items-start gap-2"><span className="text-blue-500 mt-0.5">•</span>سيتوقف الاختبار تلقائياً عند انتهاء الوقت</li>
                 <li className="flex items-start gap-2"><span className="text-blue-500 mt-0.5">•</span>اختر الإجابة الأفضل من بين الخيارات الأربعة</li>
+                <li className="flex items-start gap-2"><span className="text-blue-500 mt-0.5">•</span>الامتحان 134 سؤالاً: 80 معرفياً و54 سؤال حكم ظرفي (SJT)، على قسمين لكل منهما 110 دقائق</li>
                 <li className="flex items-start gap-2"><span className="text-blue-500 mt-0.5">•</span><span className="font-semibold text-[#1a3a6b]">عرض الإجابات الصحيحة والشرح الكامل يكون بعد إنهاء الاختبار بالكامل (134 سؤالاً)</span></li>
               </ul>
             </div>
@@ -259,6 +273,48 @@ export default function ExamSimulation() {
           </div>
         </div>
 
+        {/* تحليل الأداء حسب المجال ونوع السؤال */}
+        {(() => {
+          const bd = computeExamBreakdown(questions.map(q => ({ ...q, type: q.item_type || q.type || "knowledge" })), answers);
+          return (
+            <div className="grid md:grid-cols-2 gap-4 mb-6">
+              <div className="bg-white rounded-2xl border border-gray-200 shadow-md p-5">
+                <h3 className="font-heading font-bold text-[#1a3a6b] text-sm mb-3">الأداء حسب المجال</h3>
+                <div className="space-y-2.5">
+                  {bd.byDomain.map(d => (
+                    <div key={d.key}>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="text-gray-600">{d.label}</span>
+                        <span className="font-bold text-gray-800">{d.correct}/{d.total} · {d.pct}%</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+                        <div className={`h-full rounded-full ${d.pct >= 70 ? "bg-green-500" : d.pct >= 50 ? "bg-amber-500" : "bg-red-500"}`} style={{ width: `${d.pct}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="bg-white rounded-2xl border border-gray-200 shadow-md p-5">
+                <h3 className="font-heading font-bold text-[#1a3a6b] text-sm mb-3">الأداء حسب نوع السؤال</h3>
+                <div className="space-y-3">
+                  {bd.byType.map(t => (
+                    <div key={t.key}>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="text-gray-600">{t.label}</span>
+                        <span className="font-bold text-gray-800">{t.correct}/{t.total} · {t.pct}%</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+                        <div className={`h-full rounded-full ${t.pct >= 70 ? "bg-green-500" : t.pct >= 50 ? "bg-amber-500" : "bg-red-500"}`} style={{ width: `${t.pct}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                  <p className="text-[11px] text-gray-400 leading-relaxed pt-1">أسئلة الحكم الموقفي 40% من الامتحان الرسمي — راجعها جيداً.</p>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
         {/* Answer review */}
         <div className="bg-white rounded-2xl border border-gray-200 shadow-md p-6">
           <h3 className="font-heading text-lg font-bold text-[#1a3a6b] mb-5 border-b pb-3">مراجعة الإجابات</h3>
@@ -273,7 +329,13 @@ export default function ExamSimulation() {
                     {isCorrect
                       ? <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
                       : <XCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />}
-                    <p className="text-sm font-medium text-gray-800"><span className="text-gray-400 ml-1">{i + 1}.</span> {q.question_text || q.text}</p>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1 flex-wrap">
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-white border border-gray-200 text-gray-500">{(q.item_type || q.type) === "sjt" ? "حكم ظرفي SJT" : "معرفي"}</span>
+                        {q.domain && <span className="text-[11px] px-2 py-0.5 rounded bg-white border border-gray-200 text-gray-500">{q.domain}</span>}
+                      </div>
+                      <p className="text-sm font-medium text-gray-800"><span className="text-gray-400 ml-1">{i + 1}.</span> {q.question_text || q.text}</p>
+                    </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2 mr-8 text-xs">
                     {[['a', q.option_a || q.options?.a], ['b', q.option_b || q.options?.b], ['c', q.option_c || q.options?.c], ['d', q.option_d || q.options?.d]].map(([val, label]) => (

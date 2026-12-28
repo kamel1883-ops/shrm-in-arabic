@@ -1,9 +1,9 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.40";
 
 /**
- * generateLesson — يولّد نص شرح كامل (~20 دقيقة) لدرس محدّد بالذكاء الاصطناعي
- * من إطار SHRM Learning System المخصص للشهادة (CP أو SCP)، ويخزّنه في LessonContent.
- * يُستدعى من لوحة المالك (admin) فقط.
+ * generateLesson — يولّد درس فيديو كاملاً (~20 دقيقة) لشهادة محدّدة (CP أو SCP):
+ * 12 شريحة، لكل شريحة نص شرح صوتي + عنصر مرئي (بيانات/مخطط/خطوات/مقارنة/حالة موظف/جدول/مشهد).
+ * يخزّنه في LessonContent. لوحة المالك فقط.
  */
 export default async function (req) {
   try {
@@ -28,17 +28,19 @@ export default async function (req) {
 
     const prompt = [
       `أنت خبير أكاديمي معتمد في إعداد المحتوى التدريبي لاختبارات SHRM (${cert_type}).`,
-      `ألّف درساً تعليمياً كاملاً يُلقّن باللغة العربية الفصحى، يستغرق نحو 20 دقيقة عند النطق الصوتي.`,
+      `ألّف درس فيديو تعليمياً كاملاً يُلقّن باللغة العربية الفصحى، يستغرق نحو 20 دقيقة عند النطق الصوتي.`,
       `عنوان الدرس: "${lesson_title}".`,
       lesson_summary ? `الإطار العام للدرس: ${lesson_summary}` : "",
       `المطلوب:`,
-      `1) المحتوى مبنٍّ حصراً على نطاق SHRM Learning System لشهادة ${cert_type} (وليس للشهادة الأخرى).`,
-      `2) غطِّ الموضوع بعمق وشمول: المفاهيم، المبادئ، الممارسات، الأمثلة العملية، وربطها بمواقف الامتحان.`,
+      `1) المحتوى مبنيّ حصراً على نطاق SHRM Learning System / BASK لشهادة ${cert_type} (وليس للشهادة الأخرى).`,
+      `2) غطِّ الموضوع بعمق وشمول: المفاهيم، المبادئ، الممارسات، أمثلة من شركات ومواقف عمل واقعية، وقوانين أو نماذج معترف بها، وربطها بمواقف الامتحان. لا تختلق أرقاماً أو إحصاءات؛ إن استخدمت رقماً توضيحياً فاذكر في المصدر أنه مثال توضيحي.`,
       `3) خاطب الطالب مباشرة بأسلوب محاضر محترف ومترابط.`,
-      `4) أخرج JSON يحتوي: title (عنوان موجز)، slides (مصفوفة من 10 إلى 12 شريحة).`,
-      `5) كل شريحة: { heading (عنوان قصير للعرض)، bullets (3-5 نقاط مختصرة تظهر على الشاشة)، narration (فقرة شرح تفصيلية بالعربية <= 4200 حرف) }.`,
-      `6) مجوع نصوص narration يجب أن يقترب من 45000 حرف لتغطية ~20 دقيقة.`,
-      `7) لا تكتب حرفاً غير عربي إلا المصطلحات الإنجليزية بين قوسين عند الحاجة.`,
+      `4) أخرج JSON يحتوي: title (عنوان موجز)، slides (مصفوفة من 12 شريحة).`,
+      `5) كل شريحة: heading (عنوان قصير)، bullets (3-5 نقاط قصيرة تظهر على الشاشة)، narration (فقرة شرح تفصيلية بالعربية بين 2800 و4200 حرف)، takeaway (خلاصة بجملة)، visual (عنصر مرئي إلزامي لهذه الشريحة).`,
+      `6) visual كائن فيه type واحد من: "stat" (حقول: stat, statLabel, source)، "bars" (items: [{label, value, display}])، "steps" (items: نصوص قصيرة)، "compare" (left/right: {title, points[]})، "persona" (name, role, quote, context لحالة موظف واقعية)، "table" (columns[], rows[[]])، "quote" (text, author)، "image" (scene: strategy|data|training|people، مع caption). أضف title لكل visual.`,
+      `7) وزّع أنواع visual على الشرائح: لا تكرر النوع مرتين متتاليتين، واستخدم persona مرتين على الأقل (موظف/مدير/مرشح) وimage مرة على الأقل وbars أو stat مرة على الأقل.`,
+      `8) مجموع نصوص narration يجب أن يقترب من 45000 حرف لتغطية ~20 دقيقة.`,
+      `9) لا تكتب حرفاً غير عربي إلا المصطلحات الإنجليزية بين قوسين عند الحاجة.`,
     ].filter(Boolean).join("\n");
 
     const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
@@ -57,6 +59,31 @@ export default async function (req) {
                 heading: { type: "string" },
                 bullets: { type: "array", items: { type: "string" } },
                 narration: { type: "string" },
+                takeaway: { type: "string" },
+                visual: {
+                  type: "object",
+                  properties: {
+                    type: { type: "string" },
+                    title: { type: "string" },
+                    stat: { type: "string" },
+                    statLabel: { type: "string" },
+                    source: { type: "string" },
+                    items: { type: "array", items: { type: "object", properties: { label: { type: "string" }, value: { type: "number" }, display: { type: "string" }, unit: { type: "string" } } } },
+                    steps: { type: "array", items: { type: "string" } },
+                    left: { type: "object", properties: { title: { type: "string" }, points: { type: "array", items: { type: "string" } } } },
+                    right: { type: "object", properties: { title: { type: "string" }, points: { type: "array", items: { type: "string" } } } },
+                    columns: { type: "array", items: { type: "string" } },
+                    rows: { type: "array", items: { type: "array", items: { type: "string" } } },
+                    name: { type: "string" },
+                    role: { type: "string" },
+                    quote: { type: "string" },
+                    context: { type: "string" },
+                    text: { type: "string" },
+                    author: { type: "string" },
+                    scene: { type: "string" },
+                    caption: { type: "string" },
+                  },
+                },
               },
               required: ["heading", "narration"],
             },
@@ -69,8 +96,10 @@ export default async function (req) {
     const slides = (Array.isArray(res?.slides) ? res.slides : [])
       .map((s) => ({
         heading: String(s.heading || s.title || "").slice(0, 200),
-        bullets: (Array.isArray(s.bullets) ? s.bullets : []).map((b) => String(b).slice(0, 160)).slice(0, 6),
+        bullets: (Array.isArray(s.bullets) ? s.bullets : []).map((b) => String(b).slice(0, 200)).slice(0, 6),
         narration: String(s.narration || "").slice(0, 4900),
+        takeaway: String(s.takeaway || "").slice(0, 300),
+        visual: s.visual && typeof s.visual === "object" ? s.visual : null,
       }))
       .filter((s) => s.narration.trim().length > 50);
 

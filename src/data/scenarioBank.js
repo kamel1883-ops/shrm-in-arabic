@@ -1,5 +1,6 @@
 // بنك السيناريوهات — أسئلة الحكم الموقفي (SJT) على نهج SHRM الرسمي:
 // يُعرض/يُنطَق سيناريو أولاً ثم تُطرح أسئلة منه بنمط الخيارات الأربعة.
+import { EXTRA_SCENARIOS_CP, EXTRA_SCENARIOS_SCP } from "./sjtExtra.js";
 
 export const SCENARIO_BANK_CP = [
   {
@@ -356,7 +357,9 @@ export const SCENARIO_BANK_SCP = [
 ];
 
 export function getScenarios(certType = "SHRM-CP") {
-  return certType === "SHRM-SCP" ? SCENARIO_BANK_SCP : SCENARIO_BANK_CP;
+  return certType === "SHRM-SCP"
+    ? [...SCENARIO_BANK_SCP, ...EXTRA_SCENARIOS_SCP]
+    : [...SCENARIO_BANK_CP, ...EXTRA_SCENARIOS_CP];
 }
 
 export function getScenarioCount(certType = "SHRM-CP") {

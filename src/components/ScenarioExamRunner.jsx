@@ -146,7 +146,7 @@ export default function ScenarioExamRunner({ certType = "SHRM-CP", onBack }) {
         </p>
         <div className="rounded-lg p-4 mb-6 text-right text-sm leading-relaxed bg-indigo-50 border border-indigo-200 text-indigo-900">
           <strong className="block mb-1">كيف يعمل هذا المستوى؟</strong>
-          يُعرض نصّ كل سيناريو ويُنطَق بالصوت العربي تلقائياً، ثم تُطرح الأسئلة المربوطة به. عند الإجابة تظهر النتيجة والشرح فوراً ضمن نمط التعلم، تماماً كما في امتحانات SHRM الرسمية.
+          يُعرض نصّ كل سيناريو ويُنطَق بالصوت العربي تلقائياً، ثم تُطرح الأسئلة المربوطة به. عند الإجابة تظهر النتيجة والشرح فوراً ضمن نمط التدريب (وليس في المحاكاة الرسمية).
         </div>
         <div className="flex justify-center gap-3">
           {onBack && <Button variant="outline" onClick={onBack}>رجوع</Button>}

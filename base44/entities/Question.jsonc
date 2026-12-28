@@ -42,6 +42,32 @@
         "exam_simulation"
       ],
       "default": "unit_quiz"
+    },
+    "certificate_type": {
+      "type": "string",
+      "enum": [
+        "SHRM-CP",
+        "SHRM-SCP"
+      ]
+    },
+    "exam_number": {
+      "type": "number"
+    },
+    "set_key": {
+      "type": "string"
+    },
+    "item_type": {
+      "type": "string",
+      "enum": [
+        "knowledge",
+        "sjt"
+      ]
+    },
+    "domain": {
+      "type": "string"
+    },
+    "order": {
+      "type": "number"
     }
   },
   "required": [

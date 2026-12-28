@@ -1,0 +1,78 @@
+{
+  "name": "BookPart",
+  "type": "object",
+  "properties": {
+    "cert_type": {
+      "type": "string",
+      "enum": [
+        "SHRM-CP",
+        "SHRM-SCP"
+      ]
+    },
+    "part_number": {
+      "type": "number"
+    },
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string"
+          },
+          "bullets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "body": {
+            "type": "string"
+          },
+          "takeaway": {
+            "type": "string"
+          },
+          "visual": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "heading",
+          "body"
+        ]
+      }
+    },
+    "slide_count": {
+      "type": "number",
+      "default": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "partial",
+        "ready",
+        "failed"
+      ],
+      "default": "pending"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "cert_type",
+    "part_number",
+    "title"
+  ]
+}
