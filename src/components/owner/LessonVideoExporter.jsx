@@ -1,8 +1,34 @@
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Loader2, Download, Film, AlertCircle, X } from "lucide-react";
-import { DEFAULT_VOICE } from "@/lib/speech";
+import { DEFAULT_VOICE, buildNarrationText, splitCaptionChunks, captionIndexAt } from "@/lib/speech";
 import { loadLessonAudioMap } from "@/lib/lessonAudio";
+import { resolveSlideScene } from "@/components/SlideVisual";
+
+const imageCache = new Map();
+function loadImage(src) {
+  if (imageCache.has(src)) return imageCache.get(src);
+  const p = new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("image load failed"));
+    img.src = src;
+  });
+  imageCache.set(src, p);
+  return p;
+}
+
+function drawCover(ctx, img, W, H, opacity) {
+  if (!img || !img.naturalWidth) return;
+  const ir = img.naturalWidth / img.naturalHeight;
+  const cr = W / H;
+  let dw, dh;
+  if (ir > cr) { dh = H; dw = H * ir; } else { dw = W; dh = W / ir; }
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  ctx.restore();
+}
 
 /**
  * يبني فيديو (MP4 إن أمكن، وإلا WebM) للدرس من شرائحه + الصوت العربي المولّد (TTS).
@@ -53,13 +79,21 @@ export default function LessonVideoExporter({ lesson, cert, onClose }) {
 
   const slides = lesson?.slides || [];
 
-  function drawSlide(ctx, idx, W, H) {
+  function drawSlide(ctx, idx, W, H, opts = {}) {
     // الخلفية الكحلية المتدرّجة
     const grad = ctx.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, "#0a0f1e");
     grad.addColorStop(0.55, "#0d1a35");
     grad.addColorStop(1, "#0a1628");
     ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    // صورة الخلفية حسب حدث الشريحة
+    drawCover(ctx, opts.img, W, H, 0.5);
+    const shade = ctx.createLinearGradient(0, 0, W, H);
+    shade.addColorStop(0, "rgba(6,12,28,0.78)");
+    shade.addColorStop(0.5, "rgba(8,17,38,0.62)");
+    shade.addColorStop(1, "rgba(6,12,28,0.78)");
+    ctx.fillStyle = shade;
     ctx.fillRect(0, 0, W, H);
     // توهجات
     let r = ctx.createRadialGradient(W * 0.12, H * 0.18, 0, W * 0.12, H * 0.18, H * 0.6);
@@ -148,6 +182,31 @@ export default function LessonVideoExporter({ lesson, cert, onClose }) {
       dx += (i === idx ? w : dotW) + gap;
     }
 
+    // النص المصاحب لكلام المتحدث
+    if (opts.caption) {
+      const maxW = W - 260;
+      ctx.font = "600 23px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const lines = wrapText(ctx, opts.caption, maxW).slice(0, 2);
+      const lineH = 32;
+      const boxH = lines.length * lineH + 22;
+      const boxY = H - 72 - boxH;
+      ctx.save();
+      ctx.fillStyle = "rgba(4,9,22,0.82)";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(W / 2 - maxW / 2, boxY, maxW, boxH, 12);
+      else ctx.rect(W / 2 - maxW / 2, boxY, maxW, boxH);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(245,158,11,0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      lines.forEach((l, j) => ctx.fillText(l, W / 2, boxY + 11 + lineH / 2 + j * lineH));
+      ctx.restore();
+      ctx.textBaseline = "middle";
+    }
+
     // تذييل
     ctx.fillStyle = "rgba(255,255,255,0.3)";
     ctx.font = "16px Arial";
@@ -179,7 +238,11 @@ export default function LessonVideoExporter({ lesson, cert, onClose }) {
 
       const canvas = canvasRef.current;
       const ctx = canvas.getContext("2d");
-      drawSlide(ctx, 0, 1280, 720);
+      // تحميل صور المشاهد مسبقاً حسب حدث كل شريحة
+      const sceneImgs = await Promise.all(
+        slides.map((s, i) => loadImage(resolveSlideScene(s, i)).catch(() => null))
+      );
+      drawSlide(ctx, 0, 1280, 720, { img: sceneImgs[0] });
 
       const vStream = canvas.captureStream(24);
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -202,7 +265,8 @@ export default function LessonVideoExporter({ lesson, cert, onClose }) {
       rec.start(1000);
 
       for (let i = 0; i < slides.length; i++) {
-        drawSlide(ctx, i, 1280, 720);
+        const chunks = splitCaptionChunks(buildNarrationText(slides[i]));
+        drawSlide(ctx, i, 1280, 720, { img: sceneImgs[i], caption: chunks[0] || "" });
         setMsg(`تسجيل الشريحة ${i + 1} من ${slides.length}…`);
         const a = new Audio();
         a.crossOrigin = "anonymous";
@@ -210,7 +274,18 @@ export default function LessonVideoExporter({ lesson, cert, onClose }) {
         const mSource = aCtx.createMediaElementSource(a);
         mSource.connect(dest);
         try { await a.play(); } catch {}
-        await new Promise((res) => { a.onended = () => res(); });
+        await new Promise((res) => {
+          let raf = 0;
+          const tick = () => {
+            const dur = Number.isFinite(a.duration) && a.duration > 0 ? a.duration : 0;
+            const ratio = dur ? a.currentTime / dur : 0;
+            const caption = chunks.length ? chunks[Math.max(0, captionIndexAt(chunks, ratio))] : "";
+            drawSlide(ctx, i, 1280, 720, { img: sceneImgs[i], caption });
+            if (!a.ended) raf = requestAnimationFrame(tick);
+          };
+          a.onended = () => { cancelAnimationFrame(raf); res(); };
+          raf = requestAnimationFrame(tick);
+        });
         await new Promise((r) => setTimeout(r, 500));
       }
       setTimeout(() => { try { rec.stop(); } catch {} }, 600);

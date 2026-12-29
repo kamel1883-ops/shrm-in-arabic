@@ -1,5 +1,5 @@
 import { base44 } from "@/api/base44Client";
-import { DEFAULT_VOICE, buildNarrationText } from "@/lib/speech";
+import { DEFAULT_VOICE, SPEECH_VERSION, buildSpeechText } from "@/lib/speech";
 
 /**
  * صوت الدروس يُولَّد مرة واحدة فقط (من لوحة المالك) ويُحفظ في LessonAudio.
@@ -10,8 +10,11 @@ export function lessonAudioKey(certType, lessonOrder, slideIndex) {
   return `${certType}:${lessonOrder}:${slideIndex}`;
 }
 
-/** يجلب خريطة (رقم الشريحة → رابط الصوت) من قاعدة البيانات. */
-export async function loadLessonAudioMap(certType, lessonOrder, voice = DEFAULT_VOICE) {
+/**
+ * يجلب خريطة (رقم الشريحة → رابط الصوت) من قاعدة البيانات.
+ * minVersion: أقل إصدار نص مقبول (المالك يستخدمه لإعادة توليد الصوت القديم بعد تحسين النطق).
+ */
+export async function loadLessonAudioMap(certType, lessonOrder, voice = DEFAULT_VOICE, minVersion = 0) {
   try {
     const list = await base44.entities.LessonAudio.filter(
       { cert_type: certType, lesson_order: Number(lessonOrder), voice },
@@ -20,7 +23,8 @@ export async function loadLessonAudioMap(certType, lessonOrder, voice = DEFAULT_
     );
     const map = {};
     list.forEach((r) => {
-      if (r.url && r.slide_index !== undefined) map[r.slide_index] = r.url;
+      const v = Number(r.text_version) || 1;
+      if (r.url && r.slide_index !== undefined && v >= minVersion) map[r.slide_index] = r.url;
     });
     return map;
   } catch (e) {
@@ -30,12 +34,13 @@ export async function loadLessonAudioMap(certType, lessonOrder, voice = DEFAULT_
 }
 
 /** يجلب حالة صوت كل الدروس (عدد الشرائح المجهّزة لكل درس). للمالك. */
-export async function loadAllLessonAudioCounts(voice = DEFAULT_VOICE) {
+export async function loadAllLessonAudioCounts(voice = DEFAULT_VOICE, minVersion = 0) {
   const counts = {};
   try {
     const list = await base44.entities.LessonAudio.filter({ voice }, "-created_date", 2000);
     list.forEach((r) => {
-      if (!r.url) return;
+      const v = Number(r.text_version) || 1;
+      if (!r.url || v < minVersion) return;
       const key = `${r.cert_type}:${r.lesson_order}`;
       if (!counts[key]) counts[key] = new Set();
       counts[key].add(r.slide_index);
@@ -50,13 +55,14 @@ export async function loadAllLessonAudioCounts(voice = DEFAULT_VOICE) {
 
 /**
  * يولّد صوت الشرائح الناقصة فقط ويخزّنه في قاعدة البيانات. للمالك فقط.
+ * النص يُرسل بصيغة النطق (toSpeechText) مع رقم إصدار النص.
  * يعيد خريطة كاملة (رقم الشريحة → رابط).
  */
 export async function ensureLessonAudio({ certType, lessonOrder, slides, existing = {}, voice = DEFAULT_VOICE, onProgress }) {
   const out = { ...existing };
   const missing = [];
   (slides || []).forEach((s, i) => {
-    if (!out[i] && buildNarrationText(s)) missing.push(i);
+    if (!out[i] && buildSpeechText(s)) missing.push(i);
   });
   for (let k = 0; k < missing.length; k++) {
     const i = missing[k];
@@ -65,7 +71,8 @@ export async function ensureLessonAudio({ certType, lessonOrder, slides, existin
       cert_type: certType,
       lesson_order: Number(lessonOrder),
       slide_index: i,
-      text: buildNarrationText(slides[i]),
+      text: buildSpeechText(slides[i]),
+      text_version: SPEECH_VERSION,
       voice,
     });
     if (res?.data?.error) throw new Error(res.data.error);
