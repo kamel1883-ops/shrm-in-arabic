@@ -23,9 +23,9 @@ export default function AdminExamManager({ courses, selectedCourseId, setSelecte
     <div className="space-y-4">
       {/* شريط الأدوات */}
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap min-w-0">
           <select
-            className="rounded-lg bg-white/5 border border-white/10 text-white px-3 py-2 text-sm"
+            className="rounded-lg bg-white/5 border border-white/10 text-white px-3 py-2 text-sm max-w-full"
             value={selectedCourseId || ""}
             onChange={e => { setSelectedCourseId(e.target.value); setOpenExam(null); }}
           >
@@ -82,9 +82,9 @@ export default function AdminExamManager({ courses, selectedCourseId, setSelecte
             <ChevronRight className="w-4 h-4 ml-1" /> رجوع لقائمة الامتحانات
           </Button>
 
-          <div className="flex items-center gap-2 mb-4">
+          <div className="flex items-center gap-2 mb-4 flex-wrap">
             <ClipboardList className="w-5 h-5 text-yellow-400" />
-            <h3 className="font-heading text-xl font-bold text-white">
+            <h3 className="font-heading text-lg sm:text-xl font-bold text-white">
               امتحان {openExam} — {certType}
             </h3>
             <span className="text-white/40 text-sm">· {bank.length} سؤالاً</span>

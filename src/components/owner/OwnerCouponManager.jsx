@@ -75,7 +75,7 @@ export default function OwnerCouponManager() {
   return (
     <div>
       {/* نموذج إنشاء كوبون */}
-      <div className="rounded-xl border border-yellow-400/30 p-5 mb-6" style={{ background: "rgba(13,26,53,0.7)" }}>
+      <div className="rounded-xl border border-yellow-400/30 p-4 sm:p-5 mb-6" style={{ background: "rgba(13,26,53,0.7)" }}>>
         <div className="flex items-center gap-2 mb-4">
           <Ticket className="w-5 h-5 text-yellow-400" />
           <h3 className="font-heading font-bold text-white">إنشاء كود خصم جديد</h3>
@@ -122,7 +122,7 @@ export default function OwnerCouponManager() {
       ) : (
         <div className="rounded-xl border border-white/10 overflow-hidden" style={{ background: "rgba(13,26,53,0.7)" }}>
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-sm">
+            <table className="w-full min-w-[640px] text-right text-sm">
               <thead className="border-b border-white/10" style={{ background: "rgba(10,15,30,0.6)" }}>
                 <tr>
                   <th className="py-3 px-4 font-medium text-white/50">الكود</th>

@@ -89,4 +89,28 @@
   body {
     @apply bg-background text-foreground font-body;
   }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+  }
+}
+
+/* منع تكبير المتصفح التلقائي لحقول الإدخال على الجوال */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }

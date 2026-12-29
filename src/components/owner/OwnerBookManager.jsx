@@ -369,9 +369,9 @@ export default function OwnerBookManager() {
 
       {preview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.7)" }} onClick={() => setPreview(null)}>
-          <div className="max-w-3xl w-full max-h-[85vh] overflow-y-auto rounded-2xl border border-white/15 p-6" style={{ background: "rgba(13,26,53,0.97)" }} onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-heading font-bold text-white text-lg">{preview.outline.title} · {preview.slides.length} صفحة</h3>
+          <div className="max-w-3xl w-full max-h-[85vh] overflow-y-auto rounded-2xl border border-white/15 p-4 sm:p-6" style={{ background: "rgba(13,26,53,0.97)" }} onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <h3 className="font-heading font-bold text-white text-base sm:text-lg">{preview.outline.title} · {preview.slides.length} صفحة</h3>
               <button className="text-white/50 hover:text-white text-xl" onClick={() => setPreview(null)}>✕</button>
             </div>
             <div className="space-y-4">

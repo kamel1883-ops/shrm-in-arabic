@@ -84,18 +84,18 @@ export default function OwnerManagement() {
   return (
     <div className="rounded-2xl border border-white/10 overflow-hidden" dir="rtl" style={{ background: "rgba(13,26,53,0.7)" }}>
       {/* tabs */}
-      <div className="border-b border-white/10 px-4" style={{ background: "rgba(10,15,30,0.6)" }}>
+      <div className="border-b border-white/10 px-2 sm:px-4" style={{ background: "rgba(10,15,30,0.6)" }}>
         <div className="flex gap-1 overflow-x-auto">
           {tabs.map(t => (
             <button key={t.key} onClick={() => setActiveTab(t.key)}
-              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition ${activeTab === t.key ? "border-yellow-400 text-white" : "border-transparent text-white/40 hover:text-white/80"}`}>
+              className={`flex items-center gap-2 px-3 sm:px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition ${activeTab === t.key ? "border-yellow-400 text-white" : "border-transparent text-white/40 hover:text-white/80"}`}>
               <t.icon className="w-4 h-4" /> {t.label}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="p-6">
+      <div className="p-3 sm:p-6">
         {activeTab === "overview" && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[

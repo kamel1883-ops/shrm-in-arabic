@@ -128,7 +128,7 @@ export default function OwnerLessonGenerator() {
             <p className="text-white/40 text-xs mt-0.5">المحتوى مخصّص لكل شهادة ويغطّي إطار SHRM Learning System.</p>
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
           <div className="text-yellow-400 font-bold text-sm">{readyCount} / {allLessons.length} دروس جاهزة</div>
           <div className="text-emerald-400 font-bold text-sm">{audioReadyCount} / {allLessons.length} صوت جاهز</div>
         </div>
@@ -187,7 +187,7 @@ export default function OwnerLessonGenerator() {
                   const audioHave = audioCounts[`${cert}:${lesson.order}`] || 0;
                   const audioReady = totalSlides > 0 && audioHave >= totalSlides;
                   return (
-                    <div key={key} className="rounded-lg border border-white/10 p-3 flex items-center justify-between gap-3" style={{ background: "rgba(10,15,30,0.35)" }}>
+                    <div key={key} className="rounded-lg border border-white/10 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style={{ background: "rgba(10,15,30,0.35)" }}>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: "rgba(255,255,255,0.06)", color: "#93c5fd" }}>{lesson.order}</span>
@@ -204,7 +204,7 @@ export default function OwnerLessonGenerator() {
                           {audioReady ? `الصوت جاهز ومخزَّن (${audioHave} شريحة)` : `الصوت: ${audioHave} / ${totalSlides} شريحة`}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0 flex-wrap">
                         <Button
                           size="sm"
                           disabled={isAudioBusy || totalSlides === 0}

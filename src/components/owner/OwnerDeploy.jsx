@@ -102,7 +102,7 @@ export default function OwnerDeploy() {
   const running = st?.state === "running";
 
   return (
-    <div className="rounded-xl border border-white/10 p-6" style={{ background: "rgba(13,26,53,0.7)" }}>
+    <div className="rounded-xl border border-white/10 p-4 sm:p-6" style={{ background: "rgba(13,26,53,0.7)" }}>>
       <div className="flex items-start justify-between gap-4 flex-wrap mb-4">
         <div>
           <h2 className="font-heading text-lg font-bold text-white flex items-center gap-2">

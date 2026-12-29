@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { ArrowRight, ArrowLeft, RotateCcw, CheckCircle, XCircle, Brain, Lock, BookOpen } from "lucide-react";
+import { ArrowRight, RotateCcw, CheckCircle, XCircle, Brain, Lock, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function Flashcards() {
@@ -68,9 +68,9 @@ export default function Flashcards() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-gray-900 mb-1 flex items-center gap-2">
+          <h1 className="font-heading text-xl sm:text-2xl font-bold text-gray-900 mb-1 flex items-center gap-2">
             <Brain className="w-6 h-6 text-blue-700" /> فلاش كاردز
           </h1>
           <p className="text-gray-500 text-sm">
@@ -83,7 +83,7 @@ export default function Flashcards() {
       </div>
 
       {cards.length === 0 ? (
-        <div className="bg-white rounded-xl border border-dashed border-gray-200 p-12 text-center">
+        <div className="bg-white rounded-xl border border-dashed border-gray-200 p-6 sm:p-12 text-center">
           {cert ? (
             <>
               <BookOpen className="w-10 h-10 text-gray-300 mx-auto mb-3" />
@@ -133,23 +133,23 @@ export default function Flashcards() {
             <>
               <div className="cursor-pointer mb-6" onClick={() => setFlipped(p => !p)} style={{ perspective: "1000px" }}>
                 <div className="relative w-full transition-transform duration-500" style={{ transformStyle: "preserve-3d", transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)", minHeight: 260 }}>
-                  <div className="absolute inset-0 rounded-2xl border border-gray-200 flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden", background: "linear-gradient(135deg,#1a3a6b,#1d4ed8)" }}>
+                  <div className="absolute inset-0 rounded-2xl border border-gray-200 flex flex-col items-center justify-center p-5 sm:p-8 text-center" style={{ backfaceVisibility: "hidden", background: "linear-gradient(135deg,#1a3a6b,#1d4ed8)" }}>
                     <div className="text-blue-200 text-xs mb-4 uppercase tracking-widest">السؤال — اضغط للكشف</div>
-                    <p className="text-white font-heading text-2xl font-bold leading-relaxed">{card.front_text}</p>
+                    <p className="text-white font-heading text-lg sm:text-2xl font-bold leading-relaxed">{card.front_text}</p>
                   </div>
-                  <div className="absolute inset-0 rounded-2xl border border-green-200 flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)", background: "linear-gradient(135deg,#065f46,#047857)" }}>
+                  <div className="absolute inset-0 rounded-2xl border border-green-200 flex flex-col items-center justify-center p-5 sm:p-8 text-center" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)", background: "linear-gradient(135deg,#065f46,#047857)" }}>
                     <div className="text-green-200 text-xs mb-4 uppercase tracking-widest">الإجابة</div>
-                    <p className="text-white text-lg leading-relaxed">{card.back_text}</p>
+                    <p className="text-white text-base sm:text-lg leading-relaxed">{card.back_text}</p>
                   </div>
                 </div>
               </div>
 
               {flipped ? (
-                <div className="flex gap-4">
-                  <Button onClick={handleDontKnow} variant="outline" className="flex-1 py-6 border-red-300 text-red-600 hover:bg-red-50">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                  <Button onClick={handleDontKnow} variant="outline" className="flex-1 py-5 sm:py-6 border-red-300 text-red-600 hover:bg-red-50">
                     <XCircle className="w-5 h-5 ml-2" /> تحتاج مراجعة
                   </Button>
-                  <Button onClick={handleKnow} className="flex-1 py-6 bg-green-600 hover:bg-green-700 text-white">
+                  <Button onClick={handleKnow} className="flex-1 py-5 sm:py-6 bg-green-600 hover:bg-green-700 text-white">
                     <CheckCircle className="w-5 h-5 ml-2" /> أعرفها
                   </Button>
                 </div>

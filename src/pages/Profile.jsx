@@ -50,14 +50,14 @@ export default function Profile() {
         <p className="text-gray-500">إدارة معلومات حسابك</p>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <div className="flex items-center gap-4 mb-6">
-          <div className="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold text-white" style={{ background: "linear-gradient(135deg,#1e3a8a,#1d4ed8)" }}>
+      <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6">
+        <div className="flex items-center gap-3 sm:gap-4 mb-6">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold text-white" style={{ background: "linear-gradient(135deg,#1e3a8a,#1d4ed8)" }}>
             {(user.full_name || user.email || "?").charAt(0).toUpperCase()}
           </div>
-          <div>
-            <p className="font-semibold text-gray-900">{user.full_name || "بدون اسم بعد"}</p>
-            <p className="text-gray-500 text-sm" dir="ltr">{user.email}</p>
+          <div className="min-w-0">
+            <p className="font-semibold text-gray-900 break-words">{user.full_name || "بدون اسم بعد"}</p>
+            <p className="text-gray-500 text-sm break-all" dir="ltr">{user.email}</p>
             <span className="inline-block mt-1 text-xs px-2 py-0.5 rounded bg-blue-50 text-blue-700">
               {user.role === "admin" ? "مدير" : "طالب"}
             </span>
@@ -75,7 +75,7 @@ export default function Profile() {
         </form>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-4 flex items-center justify-between">
+      <div className="bg-white rounded-xl border border-gray-200 p-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-gray-500">تسجيل الخروج وإنهاء الجلسة</p>
         <Button variant="ghost" onClick={logout} className="text-red-600 hover:bg-red-50">
           <LogOut className="w-4 h-4 ml-2" /> تسجيل الخروج

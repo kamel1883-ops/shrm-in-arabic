@@ -126,7 +126,7 @@ export default function ScenarioExamRunner({ certType = "SHRM-CP", onBack }) {
   if (phase === "intro") {
     const totalQ = flat.length;
     return (
-      <div className="bg-white border border-gray-200 rounded-xl p-8 text-center" dir="rtl">
+      <div className="bg-white border border-gray-200 rounded-xl p-4 sm:p-8 text-center" dir="rtl">
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-100 mb-4">
           <Clapperboard className="w-7 h-7 text-indigo-700" />
         </div>
@@ -140,7 +140,7 @@ export default function ScenarioExamRunner({ certType = "SHRM-CP", onBack }) {
           <strong className="block mb-1">كيف يعمل هذا المستوى؟</strong>
           يُعرض نصّ كل سيناريو ويُنطَق بالصوت العربي تلقائياً، ثم تُطرح الأسئلة المربوطة به. عند الإجابة تظهر النتيجة والشرح فوراً ضمن نمط التدريب (وليس في المحاكاة الرسمية).
         </div>
-        <div className="flex justify-center gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
           {onBack && <Button variant="outline" onClick={onBack}>رجوع</Button>}
           <Button onClick={startExam} className="bg-indigo-700 hover:bg-indigo-800 text-white">ابدأ أسئلة السيناريو</Button>
         </div>
@@ -156,7 +156,7 @@ export default function ScenarioExamRunner({ certType = "SHRM-CP", onBack }) {
     const pct = total ? Math.round((correct / total) * 100) : 0;
     const passed = pct >= 70;
     return (
-      <div className="bg-white border border-gray-200 rounded-xl p-8" dir="rtl">
+      <div className="bg-white border border-gray-200 rounded-xl p-4 sm:p-8" dir="rtl">
         <div className="text-center mb-8">
           <div className={`w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 ${passed ? "bg-green-100" : "bg-red-100"}`}>
             <span className={`text-3xl font-bold ${passed ? "text-green-600" : "text-red-600"}`}>{pct}%</span>
@@ -202,7 +202,7 @@ export default function ScenarioExamRunner({ certType = "SHRM-CP", onBack }) {
             );
           })}
         </div>
-        <div className="flex justify-center gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
           {onBack && <Button onClick={onBack} variant="outline">رجوع لقائمة الامتحانات</Button>}
           <Button onClick={startExam} className="bg-indigo-700 hover:bg-indigo-800 text-white">
             <RotateCcw className="w-4 h-4 ml-1" /> إعادة المحاولة
@@ -218,9 +218,9 @@ export default function ScenarioExamRunner({ certType = "SHRM-CP", onBack }) {
   const answeredCount = Object.keys(answers).length;
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-6" dir="rtl">
+    <div className="bg-white border border-gray-200 rounded-xl p-3 sm:p-6" dir="rtl">
       {/* Top bar */}
-      <div className="flex items-center justify-between mb-3 pb-3 border-b border-gray-100">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-gray-100">
         <div className="text-sm font-bold text-gray-700">
           السؤال {qIdx + 1} / {flat.length}
         </div>
@@ -236,7 +236,7 @@ export default function ScenarioExamRunner({ certType = "SHRM-CP", onBack }) {
 
       {/* Scenario panel */}
       <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 mb-5">
-        <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <h4 className="font-heading font-bold text-indigo-900 text-sm flex items-center gap-1.5">
             <BookOpen className="w-4 h-4" /> {current.scenarioTitle}
           </h4>
@@ -291,7 +291,7 @@ export default function ScenarioExamRunner({ certType = "SHRM-CP", onBack }) {
       )}
 
       {/* Navigation */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         <Button variant="ghost" onClick={prevQuestion} disabled={qIdx === 0 || !instant}>
           <ChevronRight className="w-4 h-4 ml-1" /> السابق
         </Button>

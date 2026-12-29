@@ -192,8 +192,8 @@ export default function VideoLessonPlayer({ lesson, certType, enrolled, user, co
     <div>
       {/* خشبة الفيديو */}
       <div
-        className="relative rounded-2xl overflow-hidden border border-white/10 mb-4"
-        style={{ aspectRatio: "16/9", minHeight: 380, background: "linear-gradient(160deg,#0a0f1e 0%,#0d1a35 55%,#0a1628 100%)" }}
+        className="relative rounded-2xl overflow-hidden border border-white/10 mb-4 min-h-[280px] sm:min-h-[360px]"
+        style={{ aspectRatio: "16/9", background: "linear-gradient(160deg,#0a0f1e 0%,#0d1a35 55%,#0a1628 100%)" }}
       >
         {/* صورة الخلفية حسب حدث الشريحة */}
         <img
@@ -213,7 +213,7 @@ export default function VideoLessonPlayer({ lesson, certType, enrolled, user, co
         />
 
         {/* شريط علوي */}
-        <div className="absolute top-0 inset-x-0 flex items-center justify-between px-5 py-3 z-10">
+        <div className="absolute top-0 inset-x-0 flex items-center justify-between px-3 sm:px-5 py-2 sm:py-3 z-10">
           <SHRMLogo size={28} showText={false} />
           <span className="text-white/60 text-xs font-medium tracking-wide">{certType} · شرم بالعربي</span>
         </div>
@@ -228,7 +228,7 @@ export default function VideoLessonPlayer({ lesson, certType, enrolled, user, co
         )}
 
         {/* المحتوى */}
-        <div className="absolute inset-0 z-10 flex items-center px-6 md:px-10 pt-10 pb-24" dir="rtl">
+        <div className="absolute inset-0 z-10 flex items-center px-4 sm:px-6 md:px-10 pt-9 sm:pt-10 pb-16 sm:pb-24" dir="rtl">
           <div className={`w-full grid ${hasPanel ? "md:grid-cols-2" : "grid-cols-1 max-w-3xl mx-auto"} gap-5 md:gap-8 items-center`}>
             <div className={hasPanel ? "text-right" : "text-center"}>
               <div className={`mb-3 flex items-center gap-2 ${hasPanel ? "justify-start" : "justify-center"}`}>
@@ -331,12 +331,12 @@ export default function VideoLessonPlayer({ lesson, certType, enrolled, user, co
       </div>
 
       {/* أدوات التحكم */}
-      <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
+      <div className="flex items-center justify-between gap-2 sm:gap-3 mb-3 flex-wrap">
         <Button variant="outline" size="sm" onClick={() => goTo(idx - 1)} disabled={idx === 0}>
           <ChevronRight className="w-4 h-4 ml-1" /> السابق
         </Button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center">
           <Button size="icon" variant="outline" onClick={() => seekBy(-SKIP_SECONDS)} disabled={audioLoading} className="rounded-full h-9 w-9" aria-label="إرجاع 10 ثوانٍ" title="إرجاع 10 ثوانٍ">
             <Rewind className="w-4 h-4" />
           </Button>
@@ -407,7 +407,7 @@ export default function VideoLessonPlayer({ lesson, certType, enrolled, user, co
       </details>
 
       {/* الحالة */}
-      <div className="flex items-center justify-between gap-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         {genError ? (
           <p className="text-red-500">{genError}</p>
         ) : allDone ? (

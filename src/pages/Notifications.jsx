@@ -23,7 +23,7 @@ export default function Notifications() {
   return (
     <div className="min-h-screen font-body" style={{ background: "linear-gradient(160deg,#0a0f1e 0%,#0d1a35 60%,#0a1628 100%)" }} dir="rtl">
       <header className="border-b border-white/10 sticky top-0 z-40" style={{ background: "rgba(10,15,30,0.95)", backdropFilter: "blur(10px)" }}>
-        <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="max-w-3xl mx-auto px-3 sm:px-4 py-4 flex flex-wrap items-center justify-between gap-2">
           <Link to="/" className="flex items-center gap-2">
             <div className="relative">
               <Bell className="w-6 h-6 text-yellow-400" />
@@ -42,7 +42,7 @@ export default function Notifications() {
         </div>
       </header>
 
-      <div className="max-w-3xl mx-auto px-4 py-12">
+      <div className="max-w-3xl mx-auto px-3 sm:px-4 py-6 sm:py-12">
         {unreadCount > 0 && (
           <div className="rounded-xl border border-blue-400/20 bg-blue-400/5 p-3 mb-6 flex items-center gap-3">
             <Info className="w-4 h-4 text-blue-400 shrink-0" />

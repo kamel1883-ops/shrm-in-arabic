@@ -1,8 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import SHRMLogo from "@/components/SHRMLogo";
-import { LayoutDashboard, Zap, BookOpen, ListTree, BarChart3, Award, Library, User, Bell, LogOut, Store, Home } from "lucide-react";
+import { LayoutDashboard, Zap, BookOpen, ListTree, BarChart3, Award, Library, User, Bell, LogOut, Store, Home, Menu, X } from "lucide-react";
 
 
 const NAV = [
@@ -20,6 +20,11 @@ const NAV = [
 export default function StudentLayout() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   async function handleLogout() {
     await base44.auth.logout("/");
@@ -29,18 +34,67 @@ export default function StudentLayout() {
     <div className="min-h-screen bg-gray-50 font-body" dir="rtl">
       {/* Top bar */}
       <header className="bg-white border-b border-gray-100 sticky top-0 z-40">
-        <div className="px-4 py-3 flex items-center justify-between">
-          <Link to="/dashboard"><SHRMLogo size={40} showText={true} /></Link>
-          <div className="flex items-center gap-4">
-            <Link to="/" className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 font-medium">
+        <div className="px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50"
+              aria-label="فتح القائمة"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <Link to="/dashboard"><SHRMLogo size={36} showText={true} /></Link>
+          </div>
+          <div className="flex items-center gap-2 sm:gap-4">
+            <Link to="/" className="flex items-center gap-1.5 text-xs sm:text-sm text-gray-500 hover:text-gray-800 font-medium whitespace-nowrap">
               <Home className="w-4 h-4" /> الرئيسية
             </Link>
-            <Link to="/courses" className="flex items-center gap-1.5 text-sm text-blue-700 hover:text-blue-900 font-medium">
+            <Link to="/courses" className="hidden sm:flex items-center gap-1.5 text-sm text-blue-700 hover:text-blue-900 font-medium whitespace-nowrap">
               <Store className="w-4 h-4" /> تصفّح الدورات
             </Link>
           </div>
         </div>
       </header>
+
+      {/* Mobile menu */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setMenuOpen(false)} />
+          <div className="absolute inset-y-0 right-0 w-72 max-w-[85vw] bg-white shadow-xl flex flex-col">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+              <SHRMLogo size={34} showText={true} />
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-gray-500 hover:bg-gray-50"
+                aria-label="إغلاق القائمة"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <nav className="p-3 overflow-y-auto flex-1">
+              {NAV.map(item => {
+                const active = location.pathname === item.to;
+                return (
+                  <Link key={item.to} to={item.to}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm mb-1 transition-all ${active ? "bg-blue-700 text-white font-medium" : "text-gray-600 hover:bg-gray-50 hover:text-gray-800"}`}>
+                    <item.icon className="w-4 h-4" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+              <Link to="/courses" className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm mb-1 text-gray-600 hover:bg-gray-50 hover:text-gray-800">
+                <Store className="w-4 h-4" /> تصفّح الدورات
+              </Link>
+              <button onClick={handleLogout}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm mt-2 text-red-600 hover:bg-red-50 transition-all">
+                <LogOut className="w-4 h-4" /> تسجيل الخروج
+              </button>
+            </nav>
+          </div>
+        </div>
+      )}
 
       <div className="flex max-w-6xl mx-auto">
         {/* Sidebar */}

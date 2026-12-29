@@ -31,9 +31,9 @@ export default function ResourceLibrary() {
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto px-4 py-12">
-        <div className="text-center mb-10">
-          <h1 className="font-heading text-3xl font-bold text-white mb-2">مكتبة المصادر الرسمية</h1>
+      <div className="max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-12">
+        <div className="text-center mb-8 sm:mb-10">
+          <h1 className="font-heading text-2xl sm:text-3xl font-bold text-white mb-2">مكتبة المصادر الرسمية</h1>
           <p className="text-white/50 text-sm">الكتب والمراجع المعتمدة لشهادات SHRM-CP وSHRM-SCP</p>
         </div>
 

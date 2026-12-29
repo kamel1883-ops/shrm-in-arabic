@@ -221,9 +221,9 @@ export default function OwnerContentExporter() {
       {/* نافذة معاينة الدرس */}
       {previewLesson && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.7)" }} onClick={() => setPreviewLesson(null)}>
-          <div className="max-w-3xl w-full max-h-[85vh] overflow-y-auto rounded-2xl border border-white/15 p-6" style={{ background: "rgba(13,26,53,0.95)" }} onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-heading font-bold text-white text-lg">{resolveLesson(previewLesson).title}</h3>
+          <div className="max-w-3xl w-full max-h-[85vh] overflow-y-auto rounded-2xl border border-white/15 p-4 sm:p-6" style={{ background: "rgba(13,26,53,0.95)" }} onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <h3 className="font-heading font-bold text-white text-base sm:text-lg">{resolveLesson(previewLesson).title}</h3>
               <button className="text-white/50 hover:text-white text-xl" onClick={() => setPreviewLesson(null)}>✕</button>
             </div>
             <p className="text-white/50 text-sm mb-4">{resolveLesson(previewLesson).summary}</p>

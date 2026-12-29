@@ -22,7 +22,7 @@ export default function Hero() {
       {/* توهجات اللون الفخمة */}
       <div className="absolute inset-0 opacity-60" style={{ backgroundImage: "radial-gradient(circle at 12% 18%,rgba(59,130,246,0.28) 0%,transparent 42%), radial-gradient(circle at 88% 78%,rgba(245,158,11,0.20) 0%,transparent 40%), radial-gradient(circle at 70% 8%,rgba(99,102,241,0.18) 0%,transparent 35%)" }} />
 
-      <div className="relative max-w-6xl mx-auto px-6 py-14 md:py-20 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 md:py-20 grid lg:grid-cols-2 gap-8 sm:gap-10 lg:gap-16 items-center">
 
         {/* النص */}
         <div className="text-center lg:text-right order-2 lg:order-1">
@@ -70,11 +70,11 @@ export default function Hero() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="relative overflow-hidden rounded-2xl">
                   <div className="absolute inset-0 ring-1 ring-blue-400/30 rounded-2xl pointer-events-none z-10" />
-                  <Image src={SCENE_F} className="w-full h-80 rounded-2xl object-cover" fittingType="fill" />
+                  <Image src={SCENE_F} className="w-full h-56 sm:h-80 rounded-2xl object-cover" fittingType="fill" />
                 </div>
                 <div className="relative overflow-hidden rounded-2xl">
                   <div className="absolute inset-0 ring-1 ring-yellow-400/30 rounded-2xl pointer-events-none z-10" />
-                  <Image src={SCENE_M} className="w-full h-80 rounded-2xl object-cover" fittingType="fill" />
+                  <Image src={SCENE_M} className="w-full h-56 sm:h-80 rounded-2xl object-cover" fittingType="fill" />
                 </div>
               </div>
 
