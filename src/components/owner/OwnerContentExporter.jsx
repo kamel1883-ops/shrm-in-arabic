@@ -2,8 +2,8 @@ import React, { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { COURSE_LESSONS } from "@/data/courseLessons";
-import { getBankForCert, EXAMS_PER_CERT } from "@/data/examQuestions";
-import { downloadWordDoc, seededShuffle, esc } from "@/lib/wordExport";
+import { getBankForCert, getExamQuestions, EXAMS_PER_CERT } from "@/data/examQuestions";
+import { downloadWordDoc, esc } from "@/lib/wordExport";
 import LessonVideoExporter from "@/components/owner/LessonVideoExporter";
 import FlashcardPptxExporter from "@/components/owner/FlashcardPptxExporter";
 import { Download, FileText, Eye, Loader2, Video, ClipboardList, AlertCircle, Film, Layers } from "lucide-react";
@@ -94,7 +94,7 @@ export default function OwnerContentExporter() {
     const key = `exam-${cert}-${n}`;
     setDownloading(key);
     try {
-      const questions = seededShuffle(bank, n).slice(0, Math.min(134, bank.length));
+      const questions = getExamQuestions(n, cert);
       downloadWordDoc(`الامتحان-${n}-${cert}.doc`, `الامتحان ${n} ${cert}`, examToHtml(n, cert, questions));
     } finally { setDownloading(null); }
   }

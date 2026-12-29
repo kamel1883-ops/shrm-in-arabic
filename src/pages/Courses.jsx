@@ -276,8 +276,8 @@ function CourseCard({ course, enrolled, user, type, certType }) {
   const defaults = {
     title: isMain ? `دورة ${certType} الشاملة` : `محاكاة امتحان ${certType}`,
     description: isMain
-      ? "محتوى تعليمي متكامل مستوحى من SHRM Learning System: 10 فيديوهات، اختبارات لكل وحدة، 100+ فلاش كارد، بالإضافة إلى 10 امتحانات محاكاة كاملة"
-      : "10 اختبارات محاكاة كاملة للامتحان الرسمي، كل اختبار 134 سؤالاً و230 دقيقة، مع تحليل مفصّل للأداء حسب المجالات",
+      ? "محتوى تعليمي متكامل بالعربية: 10 دروس فيديو بشرح صوتي وصور وبيانات، كتب علمية في 5 أجزاء، اختبارات لكل وحدة، فلاش كاردز، و10 امتحانات محاكاة كاملة"
+      : "10 اختبارات محاكاة كاملة للامتحان الرسمي، كل اختبار 134 سؤالاً (80 معرفياً + 54 ظرفياً) و220 دقيقة على قسمين، مع تحليل الأداء حسب المجال ونوع السؤال",
   };
   const c = course || defaults;
 
@@ -317,7 +317,7 @@ function CourseCard({ course, enrolled, user, type, certType }) {
             {[
               { label: "اختبارات", val: "10" },
               { label: "سؤال/اختبار", val: "134" },
-              { label: "دقيقة/اختبار", val: "230" },
+              { label: "دقيقة/اختبار", val: "220" },
             ].map(item => (
               <div key={item.label} className="rounded-xl py-3 px-2 border border-white/10" style={{ background: "rgba(10,15,30,0.6)" }}>
                 <div className="text-base font-bold text-white">{item.val}</div>

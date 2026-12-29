@@ -1,5 +1,6 @@
 // SHRM Exam Questions Bank - Official Content
 // Each exam has 134 questions covering all BoCK domains
+import { getScenarios } from "./scenarioBank.js";
 
 const QUESTION_BANK = [
   // ===== ORGANIZATION DOMAIN =====
@@ -298,42 +299,147 @@ const SCP_BANK = [
   { id: "s134", text: "ما الهدف الأسمى لـ HR الاستراتيجي (SHRM-SCP)؟", options: { a: "خدمات إدارية", b: "بناء قدرة المنظمة على تحقيق ميزتها التنافسية عبر رأس المال البشري", c: "إدارة الرواتب", d: "تنفيذ العمليات" }, correct: "b", explanation: "هدف HR الاستراتيجي خلق قيمة تنافسية عبر الموارد البشرية." },
 ];
 
-// Shuffle function
-function shuffleArray(arr) {
+// ===== بنية الامتحان وفق SHRM (134 سؤالاً = 80 معرفي + 54 حكم ظرفي) =====
+
+const CP_ID_DOMAIN = (id) => {
+  const n = parseInt(String(id).replace(/[^0-9]/g, ""), 10);
+  if (n >= 1 && n <= 10) return "Organization";
+  if (n >= 11 && n <= 20) return "People";
+  if (n >= 21 && n <= 30) return "Workplace";
+  if (n >= 31 && n <= 35) return "Leadership";
+  if (n >= 36 && n <= 40) return "Interpersonal";
+  if (n >= 41 && n <= 45) return "Business";
+  return null;
+};
+
+const DOMAIN_RULES = [
+  { domain: "Workplace", re: /قانون|قوانين|سلامة|صحة|OSHA|ADA|FMLA|FLSA|ERISA|تمييز|تحرش|تحرّش|إبلاغ|معاش|إجازة|عالمي|عولمة|مخاطر|استدامة|مسؤولية اجتماعية|جنسية|خصوصية/i },
+  { domain: "People", re: /توظيف|استقطاب|مقابلة|تعويض|أجر|رواتب|حوافز|مكافآت|تدريب|تعلّم|تعلم|أداء|احتفاظ|انخراط|موهبة|مواهب|ترقية|تعيين|وصف وظيفي|اندماج|تطوير/i },
+  { domain: "Organization", re: /هيكل|استراتيجية|تغيير|تنظيم|ثقافة|بيانات|مؤشر|HRIS|تقنية|معرفة|قوى عاملة|نزاع|استحواذ|إعادة هيكلة|تحليل/i },
+  { domain: "Business", re: /ROI|الأعمال|المالي|التكلفة|القيمة|اقتصاد|ميزة تنافسية/i },
+  { domain: "Interpersonal", re: /تواصل|علاقات|تفاوض|وساطة|استماع|فريق|ثقة|نفوذ|شراكة/i },
+  { domain: "Leadership", re: /قيادة|أخلاق|نزاهة|شمول|تنوّع|تنوع|قرار/i },
+];
+
+function inferDomain(text, certType) {
+  for (const rule of DOMAIN_RULES) {
+    if (rule.re.test(text)) return rule.domain;
+  }
+  return certType === "SHRM-SCP" ? "Leadership" : "People";
+}
+
+const TAGGED_BANKS = {};
+
+function getTaggedBank(certificateType = "SHRM-CP") {
+  const key = certificateType === "SHRM-SCP" ? "SHRM-SCP" : "SHRM-CP";
+  if (TAGGED_BANKS[key]) return TAGGED_BANKS[key];
+  const raw = key === "SHRM-SCP" ? SCP_BANK : QUESTION_BANK;
+  TAGGED_BANKS[key] = raw.map((q) => ({
+    ...q,
+    type: "knowledge",
+    domain: (key === "SHRM-CP" && CP_ID_DOMAIN(q.id)) || inferDomain(`${q.text} ${q.explanation || ""}`, key),
+  }));
+  return TAGGED_BANKS[key];
+}
+
+const SJT_CLUSTERS = ["Interpersonal", "Leadership", "Business"];
+
+function getSjtPool(certificateType = "SHRM-CP") {
+  const scenarios = getScenarios(certificateType);
+  return scenarios.flatMap((sc, si) =>
+    (sc.questions || []).map((q) => ({
+      ...q,
+      type: "sjt",
+      domain: q.domain || SJT_CLUSTERS[si % SJT_CLUSTERS.length],
+    }))
+  );
+}
+
+// خلط ثابت حسب بذرة (seed) — نفس الترتيب لكل رقم امتحان، وترتيب مختلف بين الامتحانات
+export function seededShuffle(arr, seed) {
   const a = [...arr];
+  let s = Math.abs(Math.trunc(seed)) % 2147483647 || 1;
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    s = (s * 48271) % 2147483647;
+    const j = s % (i + 1);
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
 }
 
-// CERTIFICATE-SPECIFIC banks — CP exams draw only from CP bank, SCP exams only from SCP bank (no mixing)
-const BANKS = { "SHRM-CP": QUESTION_BANK, "SHRM-SCP": SCP_BANK };
-
-// Generate a certificate-specific exam (shuffled differently per exam number)
-export function getExamQuestions(examNumber, certificateType = "SHRM-CP") {
-  const bank = BANKS[certificateType] || QUESTION_BANK;
-  const shuffled = shuffleArray(bank);
-  return shuffled.slice(0, Math.min(QUESTIONS_PER_EXAM, shuffled.length));
-}
-
-// عرض المحاكاة الكامل المعروض على الطالب عبر المنصة:
-// 10 امتحانات × 134 سؤالاً × شهادتين (CP و SCP) = 2680 سؤالاً معروضاً
+// بنية الامتحان الرسمية: 134 سؤالاً (80 معرفياً + 54 ظرفياً) في 220 دقيقة على قسمين
 export const QUESTIONS_PER_EXAM = 134;
+export const KNOWLEDGE_ITEMS = 80;
+export const SJT_ITEMS = 54;
+export const EXAM_MINUTES = 220;
+export const SECTION_MINUTES = 110;
 export const EXAMS_PER_CERT = 10;
 export const EXAM_CERTS = ["SHRM-CP", "SHRM-SCP"];
 export const TOTAL_EXAM_QUESTIONS = QUESTIONS_PER_EXAM * EXAMS_PER_CERT * EXAM_CERTS.length; // 2680
 
-// حجم بنك الأسئلة المدمج لكل شهادة (عدد الأسئلة الفريدة المتاحة للسحب منها عبر الامتحانات)
+// الأوزان التقريبية للمحتوى (بحسب SHRM Certification Handbook)
+export const EXAM_BLUEPRINT = {
+  "SHRM-CP": [
+    { label: "القيادة", labelEn: "Leadership", weight: 20 },
+    { label: "الأفراد", labelEn: "People", weight: 18 },
+    { label: "المنظمة", labelEn: "Organization", weight: 18 },
+    { label: "العلاقات", labelEn: "Interpersonal", weight: 16 },
+    { label: "الأعمال", labelEn: "Business", weight: 14 },
+    { label: "بيئة العمل", labelEn: "Workplace", weight: 14 },
+  ],
+  "SHRM-SCP": [
+    { label: "القيادة", labelEn: "Leadership", weight: 19 },
+    { label: "الأفراد", labelEn: "People", weight: 19 },
+    { label: "المنظمة", labelEn: "Organization", weight: 18 },
+    { label: "الأعمال", labelEn: "Business", weight: 17.5 },
+    { label: "العلاقات", labelEn: "Interpersonal", weight: 13.5 },
+    { label: "بيئة العمل", labelEn: "Workplace", weight: 13 },
+  ],
+};
+
+// توليد امتحان كامل لشهادة ورقم امتحان: 80 معرفياً + 54 ظرفياً، بترتيب ثابت لكل رقم امتحان
+export function getExamQuestions(examNumber, certificateType = "SHRM-CP") {
+  const cert = certificateType === "SHRM-SCP" ? "SHRM-SCP" : "SHRM-CP";
+  const bank = getTaggedBank(cert);
+  const sjtPool = getSjtPool(cert);
+  const n = Number(examNumber) || 1;
+  const seedBase = n * 97 + (cert === "SHRM-SCP" ? 53 : 11);
+
+  const kShuffled = seededShuffle(bank, seedBase + 3);
+  const sShuffled = seededShuffle(sjtPool, seedBase + 5);
+
+  let knowledge = kShuffled.slice(0, KNOWLEDGE_ITEMS);
+  let sjtPicked = sShuffled.slice(0, SJT_ITEMS);
+
+  // إذا كان بنك السيناريوهات المحلي أقل من 54 سؤالاً، نكمّل بأسئلة معرفية إضافية (غير مكررة)
+  if (sjtPicked.length < SJT_ITEMS) {
+    const shortfall = SJT_ITEMS - sjtPicked.length;
+    const extra = kShuffled.slice(KNOWLEDGE_ITEMS, KNOWLEDGE_ITEMS + shortfall).map((q) => ({ ...q, type: "knowledge" }));
+    if (knowledge.length < KNOWLEDGE_ITEMS) {
+      knowledge = [...knowledge, ...kShuffled.slice(0, KNOWLEDGE_ITEMS - knowledge.length)];
+    }
+    sjtPicked = [...sjtPicked, ...extra];
+  }
+
+  const combined = [...knowledge, ...sjtPicked].slice(0, QUESTIONS_PER_EXAM);
+  return seededShuffle(combined, seedBase + 13).map((q) => ({
+    ...q,
+    options: q.options || { a: q.option_a, b: q.option_b, c: q.option_c, d: q.option_d },
+    correct: q.correct || q.correct_answer,
+  }));
+}
+
+// حجم بنك الأسئلة المدمج لكل شهادة
 export function getBankSize(certificateType = "SHRM-CP") {
-  return (BANKS[certificateType] || QUESTION_BANK).length;
+  return getTaggedBank(certificateType).length;
 }
-// إرجاع بنك أسئلة الشهادة كاملاً (134 سؤالاً فريداً) بترتيب ثابت — للعرض والإدارة
+
+// إرجاع بنك أسئلة الشهادة كاملاً (134 سؤالاً فريداً) مع وسم المجال والنوع
 export function getBankForCert(certificateType = "SHRM-CP") {
-  return BANKS[certificateType] || QUESTION_BANK;
+  return getTaggedBank(certificateType);
 }
-// إجمالي أسئلة المحاكاة المعروضة لدورة ما = عدد الامتحانات × حجم البنك (1340 لكل دورة)
+
+// إجمالي أسئلة المحاكاة المعروضة لدورة ما
 export function getExamOfferingForCert(certificateType = "SHRM-CP") {
   return getBankSize(certificateType) * EXAMS_PER_CERT;
 }

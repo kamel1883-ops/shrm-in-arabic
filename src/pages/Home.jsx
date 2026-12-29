@@ -21,6 +21,7 @@ export default function Home() {
       <header className="border-b border-white/10 px-6 py-3 flex items-center justify-between sticky top-0 z-50" style={{ background: "rgba(10,15,30,0.95)", backdropFilter: "blur(10px)" }}>
         <Link to="/" className="flex items-center gap-3"><SHRMLogo size={44} showText={true} /></Link>
         <div className="flex items-center gap-3">
+          <Link to="/books" className="hidden md:inline text-white/50 hover:text-white text-sm transition-colors">الكتب العلمية</Link>
           <Link to="/blog" className="hidden md:inline text-white/50 hover:text-white text-sm transition-colors">المدونة</Link>
           <Link to="/login"><Button size="sm" variant="outline" className="border-white/20 text-white/70 hover:bg-white/10 text-xs">دخول</Button></Link>
           <Link to="/register"><Button size="sm" className="text-xs font-semibold text-black" style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)" }}>سجّل الآن</Button></Link>

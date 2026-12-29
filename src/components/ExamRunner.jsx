@@ -1,26 +1,34 @@
 import React, { useState, useRef, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, XCircle, ChevronLeft, ChevronRight, Clock, RotateCcw, ArrowRight } from "lucide-react";
-import { getExamQuestions } from "@/data/examQuestions";
+import { CheckCircle, XCircle, ChevronLeft, ChevronRight, Clock, RotateCcw, Flag, Timer, Sparkles, ListChecks } from "lucide-react";
+import { getExamQuestions, EXAM_MINUTES, SECTION_MINUTES, QUESTIONS_PER_EXAM, KNOWLEDGE_ITEMS, SJT_ITEMS } from "@/data/examQuestions";
+import { computeExamBreakdown } from "@/lib/examResults";
 
-/* Unified exam runner — supports two feedback modes:
-   - "instant": after answering each question, shows correct/wrong + explanation immediately, then skips forward.
-   - "final":   no feedback until the end. Countdown timer + final score + full review. */
+/**
+ * مشغّل الامتحان الكامل — 134 سؤالاً (80 معرفياً + 54 ظرفياً) في 220 دقيقة على قسمين.
+ * إن وُجدت مجموعة مولّدة فريدة لهذه الشهادة ورقم الامتحان في قاعدة البيانات فتُستخدم أولاً،
+ * وإلا يُستخدم البنك المحلي وفق بنية SHRM.
+ * feedbackMode: "instant" (شرح فوري بعد كل سؤال كوضع تدريب) أو "final" (محاكاة رسمية).
+ */
 export default function ExamRunner({
   examNumber = 1,
-  durationMinutes = 230,
-  totalQuestions = 134,
+  durationMinutes = EXAM_MINUTES,
+  totalQuestions = QUESTIONS_PER_EXAM,
   feedbackMode = "instant",
   certType = "SHRM-CP",
   onBack,
 }) {
-  const [phase, setPhase] = useState("intro"); // intro | running | done
+  const [phase, setPhase] = useState("intro"); // intro | loading | running | done
   const [questions, setQuestions] = useState([]);
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [flagged, setFlagged] = useState(new Set());
   const [instant, setInstant] = useState(null); // { selected, isCorrect } for current question
   const [score, setScore] = useState(0);
+  const [source, setSource] = useState("local");
   const [timeLeft, setTimeLeft] = useState(durationMinutes * 60);
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
   const timerRef = useRef(null);
 
   useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
@@ -30,19 +38,55 @@ export default function ExamRunner({
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
   };
 
-  function startExam() {
-    const q = getExamQuestions(examNumber, certType);
-    setQuestions(q);
+  async function loadQuestions() {
+    try {
+      const dbQs = await base44.entities.Question.filter({
+        certificate_type: certType,
+        exam_number: Number(examNumber),
+        question_type: "exam_simulation",
+      });
+      if (dbQs && dbQs.length >= QUESTIONS_PER_EXAM) {
+        return {
+          list: dbQs
+            .sort((a, b) => (a.order || 0) - (b.order || 0))
+            .slice(0, QUESTIONS_PER_EXAM)
+            .map((q) => ({
+              id: q.id,
+              text: q.question_text,
+              options: { a: q.option_a, b: q.option_b, c: q.option_c, d: q.option_d },
+              correct: q.correct_answer,
+              explanation: q.explanation,
+              type: q.item_type || "knowledge",
+              domain: q.domain || "Organization",
+            })),
+          source: "generated",
+        };
+      }
+    } catch (e) { console.error(e); }
+    return { list: getExamQuestions(examNumber, certType), source: "local" };
+  }
+
+  async function startExam() {
+    setPhase("loading");
+    const { list, source: src } = await loadQuestions();
+    setQuestions(list);
+    setSource(src);
     setCurrent(0);
     setAnswers({});
+    setFlagged(new Set());
     setInstant(null);
     setScore(0);
     setTimeLeft(durationMinutes * 60);
+    setShowSubmitModal(false);
     setPhase("running");
     if (feedbackMode === "final") {
       timerRef.current = setInterval(() => {
-        setTimeLeft(t => {
-          if (t <= 1) { clearInterval(timerRef.current); finishExam(true); return 0; }
+        setTimeLeft((t) => {
+          if (t <= 1) {
+            clearInterval(timerRef.current);
+            finishExam();
+            return 0;
+          }
           return t - 1;
         });
       }, 1000);
@@ -53,76 +97,91 @@ export default function ExamRunner({
     const q = questions[current];
     if (!q) return;
     if (feedbackMode === "instant") {
-      if (instant) return; // already answered — locked
+      if (instant) return; // locked after first answer
       const isCorrect = key === q.correct;
-      setAnswers(prev => ({ ...prev, [q.id]: key }));
+      setAnswers((prev) => ({ ...prev, [q.id]: key }));
       setInstant({ selected: key, isCorrect, correctAnswer: q.correct, explanation: q.explanation });
     } else {
-      setAnswers(prev => ({ ...prev, [q.id]: key }));
+      setAnswers((prev) => ({ ...prev, [q.id]: key }));
     }
+  }
+
+  function buildInstant(q, ans) {
+    if (!ans) return null;
+    return { selected: ans, isCorrect: ans === q.correct, correctAnswer: q.correct, explanation: q.explanation };
   }
 
   function nextQuestion() {
     if (current < questions.length - 1) {
       setCurrent(current + 1);
-      const nextQ = questions[current + 1];
-      if (feedbackMode === "instant") {
-        if (answers[nextQ.id]) {
-          setInstant({ selected: answers[nextQ.id], isCorrect: answers[nextQ.id] === nextQ.correct, correctAnswer: nextQ.correct, explanation: nextQ.explanation });
-        } else setInstant(null);
-      }
+      if (feedbackMode === "instant") setInstant(buildInstant(questions[current + 1], answers[questions[current + 1].id]));
     } else {
-      finishExam(false);
+      finishExam();
     }
   }
 
   function prevQuestion() {
     if (current > 0) {
       setCurrent(current - 1);
-      const prevQ = questions[current - 1];
-      if (feedbackMode === "instant" && answers[prevQ.id]) {
-        setInstant({ selected: answers[prevQ.id], isCorrect: answers[prevQ.id] === prevQ.correct, correctAnswer: prevQ.correct, explanation: prevQ.explanation });
-      } else if (feedbackMode === "instant") {
-        setInstant(null);
-      }
+      if (feedbackMode === "instant") setInstant(buildInstant(questions[current - 1], answers[questions[current - 1].id]));
     }
   }
 
   function finishExam() {
     clearInterval(timerRef.current);
     let correct = 0;
-    questions.forEach(q => { if (answers[q.id] === q.correct) correct++; });
+    questions.forEach((q) => { if (answers[q.id] === q.correct) correct++; });
     setScore(correct);
+    setShowSubmitModal(false);
     setPhase("done");
   }
 
   // ===== INTRO SCREEN =====
   if (phase === "intro") {
     return (
-      <div className="bg-white border border-gray-200 rounded-xl p-8 text-center" dir="rtl">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-100 mb-4">
-          <Clock className="w-7 h-7 text-blue-700" />
+      <div className="bg-white border border-gray-200 rounded-xl p-8" dir="rtl">
+        <div className="text-center">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-100 mb-4">
+            <Clock className="w-7 h-7 text-blue-700" />
+          </div>
+          <h3 className="font-heading text-xl font-bold text-gray-900 mb-1">
+            امتحان {certType} الكامل — رقم {examNumber}
+          </h3>
+          <p className="text-gray-500 text-sm mb-5">
+            {totalQuestions} سؤالاً · {durationMinutes} دقيقة · قسمان × {SECTION_MINUTES} دقيقة
+          </p>
         </div>
-        <h3 className="font-heading text-xl font-bold text-gray-900 mb-1">
-          امتحان {certType} الكامل — رقم {examNumber}
-        </h3>
-        <p className="text-gray-500 text-sm mb-5">
-          {totalQuestions} سؤال · {durationMinutes} دقيقة · 4 خيارات لكل سؤال
-        </p>
+
+        <div className="grid grid-cols-3 gap-3 mb-5">
+          {[
+            { label: "أسئلة معرفية", val: `${KNOWLEDGE_ITEMS}` },
+            { label: "أسئلة حكم ظرفي SJT", val: `${SJT_ITEMS}` },
+            { label: "زمن الاختبار الفعلي", val: "3:40" },
+          ].map((s) => (
+            <div key={s.label} className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+              <div className="text-xl font-bold text-[#1a3a6b] font-heading">{s.val}</div>
+              <div className="text-[11px] text-gray-500 mt-0.5">{s.label}</div>
+            </div>
+          ))}
+        </div>
 
         <div className={`rounded-lg p-4 mb-6 text-right text-sm leading-relaxed ${feedbackMode === "instant" ? "bg-blue-50 border border-blue-200 text-blue-900" : "bg-purple-50 border border-purple-200 text-purple-900"}`}>
           {feedbackMode === "instant" ? (
             <>
-              <strong className="block mb-1">وضع التعلم الفوري:</strong>
-              عند الإجابة على كل سؤال تظهر النتيجة فوراً (إجابة صحيحة / خاطئة) مع عرض الإجابة الصحيحة والشرح المفصّل، ثم تنتقل إلى السؤال التالي.
+              <strong className="block mb-1">وضع التدريب والتعلّم الفوري:</strong>
+              عند الإجابة على كل سؤال تظهر النتيجة فوراً مع الإجابة الصحيحة والشرح المفصّل، ثم تنتقل إلى السؤال التالي. استخدم زر «إنهاء» في أي وقت لرؤية تحليل الأداء حسب المجال.
             </>
           ) : (
             <>
               <strong className="block mb-1">وضع المحاكاة الرسمية:</strong>
-              تشبه بيئة الامتحان الرسمي تماماً — لا تُظهر النتيجة إلا بعد انتهاء كامل الامتحان، مع مراجعة كاملة لكل الأسئلة والإجابات الصحيحة والشروحات.
+              لا تُظهر النتيجة إلا بعد تسليم كامل الامتحان، مع مراجعة كاملة لكل الأسئلة والإجابات الصحيحة والشروحات وتحليل الأداء حسب المجال ونوع السؤال.
             </>
           )}
         </div>
+
+        <p className="text-xs text-gray-400 text-center mb-4">
+          ترتيب الأسئلة ثابت لرقم الامتحان {examNumber}. كل امتحان يُبنى بترتيب مختلف عن الامتحانات الأخرى.
+        </p>
 
         <div className="flex justify-center gap-3">
           {onBack && <Button variant="outline" onClick={onBack}>رجوع</Button>}
@@ -132,25 +191,76 @@ export default function ExamRunner({
     );
   }
 
+  if (phase === "loading") {
+    return (
+      <div className="bg-white border border-gray-200 rounded-xl p-16 flex flex-col items-center justify-center" dir="rtl">
+        <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-700 rounded-full animate-spin mb-3" />
+        <p className="text-gray-500 text-sm">جارٍ تجهيز أسئلة الامتحان…</p>
+      </div>
+    );
+  }
+
   // ===== DONE SCREEN =====
   if (phase === "done" && questions.length > 0) {
     const correct = score;
     const total = questions.length;
-    const pct = Math.round((correct / total) * 100);
+    const pct = total ? Math.round((correct / total) * 100) : 0;
     const passed = pct >= 70;
+    const breakdown = computeExamBreakdown(questions, answers);
 
     return (
-      <div className="bg-white border border-gray-200 rounded-xl p-8" dir="rtl">
-        <div className="text-center mb-8">
+      <div className="bg-white border border-gray-200 rounded-xl p-6 md:p-8" dir="rtl">
+        <div className="text-center mb-7">
           <div className={`w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 ${passed ? "bg-green-100" : "bg-red-100"}`}>
             <span className={`text-3xl font-bold ${passed ? "text-green-600" : "text-red-600"}`}>{pct}%</span>
           </div>
           <h3 className="font-heading text-2xl font-bold text-gray-900 mb-2">
-            {passed ? "أحسنت! اجتزت الامتحان 🎉" : "حاول مرة أخرى"}
+            {passed ? "أحسنت! مستوى واعد للاجتياز 🎉" : "محتاج مراجعة أكثر — لا تستسلم"}
           </h3>
           <p className="text-gray-500 text-sm">
             {correct} / {total} إجابة صحيحة · امتحان رقم {examNumber} · {certType}
+            {source === "generated" ? " · مجموعة مولّدة فريدة" : " · بنك محلي"}
           </p>
+          <p className="text-xs text-gray-400 mt-1">المعيار التقديري 70% — المعيار الرسمي لـ SHRM يعتمد درجة مقيّسة 120–200 (الاجتياز = 200).</p>
+        </div>
+
+        {/* تحليل الأداء */}
+        <div className="grid md:grid-cols-2 gap-4 mb-8">
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <h4 className="font-bold text-slate-800 text-sm mb-3 flex items-center gap-1.5"><ListChecks className="w-4 h-4 text-blue-700" /> الأداء حسب المجال</h4>
+            <div className="space-y-2.5">
+              {breakdown.byDomain.map((d) => (
+                <div key={d.key}>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-slate-600">{d.label}</span>
+                    <span className="font-bold text-slate-800">{d.correct}/{d.total} · {d.pct}%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
+                    <div className={`h-full rounded-full ${d.pct >= 70 ? "bg-green-500" : d.pct >= 50 ? "bg-amber-500" : "bg-red-500"}`} style={{ width: `${d.pct}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <h4 className="font-bold text-slate-800 text-sm mb-3 flex items-center gap-1.5"><Sparkles className="w-4 h-4 text-amber-600" /> الأداء حسب نوع السؤال</h4>
+            <div className="space-y-3">
+              {breakdown.byType.map((t) => (
+                <div key={t.key}>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-slate-600">{t.label}</span>
+                    <span className="font-bold text-slate-800">{t.correct}/{t.total} · {t.pct}%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
+                    <div className={`h-full rounded-full ${t.pct >= 70 ? "bg-green-500" : t.pct >= 50 ? "bg-amber-500" : "bg-red-500"}`} style={{ width: `${t.pct}%` }} />
+                  </div>
+                </div>
+              ))}
+              <p className="text-[11px] text-slate-400 leading-relaxed pt-1">
+                أسئلة الحكم الموقفي تشكّل 40% من الامتحان الرسمي — راجعها جيداً قبل الامتحان.
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Full review */}
@@ -160,13 +270,19 @@ export default function ExamRunner({
             const isCorrect = userAnswer === q.correct;
             return (
               <div key={q.id} className={`border rounded-lg p-4 ${isCorrect ? "border-green-200 bg-green-50" : userAnswer ? "border-red-200 bg-red-50" : "border-gray-200 bg-gray-50"}`}>
-                <div className="flex items-start gap-3 mb-3">
+                <div className="flex items-start gap-3 mb-2">
                   <div className={`w-7 h-7 rounded flex items-center justify-center shrink-0 ${isCorrect ? "bg-green-600" : "bg-red-600"}`}>
                     {isCorrect ? <CheckCircle className="w-5 h-5 text-white" /> : <XCircle className="w-5 h-5 text-white" />}
                   </div>
-                  <p className="font-semibold text-gray-800 text-sm leading-relaxed">
-                    <span className="text-blue-600 ml-1">{i + 1}.</span> {q.text}
-                  </p>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="text-[11px] px-2 py-0.5 rounded bg-white border border-gray-200 text-gray-500">{q.type === "sjt" ? "حكم ظرفي SJT" : "معرفي"}</span>
+                      {q.domain && <span className="text-[11px] px-2 py-0.5 rounded bg-white border border-gray-200 text-gray-500">{q.domain}</span>}
+                    </div>
+                    <p className="font-semibold text-gray-800 text-sm leading-relaxed">
+                      <span className="text-blue-600 ml-1">{i + 1}.</span> {q.text}
+                    </p>
+                  </div>
                 </div>
                 <div className="space-y-1.5 mb-3">
                   {Object.entries(q.options).map(([key, val]) => {
@@ -187,11 +303,6 @@ export default function ExamRunner({
                     );
                   })}
                 </div>
-                {!isCorrect && userAnswer && (
-                  <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-900 mb-2">
-                    <strong>الإجابة الصحيحة:</strong> {q.options[q.correct]}
-                  </div>
-                )}
                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">
                   <strong>الشرح:</strong> {q.explanation}
                 </div>
@@ -215,31 +326,58 @@ export default function ExamRunner({
     const q = questions[current];
     const isFinal = feedbackMode === "final";
     const answeredCount = Object.keys(answers).length;
+    const flaggedCount = flagged.size;
+    const section = current < Math.ceil(questions.length / 2) ? 1 : 2;
 
     return (
-      <div className="bg-white border border-gray-200 rounded-xl p-6" dir="rtl">
+      <div className="bg-white border border-gray-200 rounded-xl p-4 md:p-6" dir="rtl">
         {/* Top bar */}
-        <div className="flex items-center justify-between mb-5 pb-4 border-b border-gray-100">
-          <div className="text-sm font-bold text-gray-700">
-            السؤال {current + 1} / {questions.length}
+        <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-gray-100 flex-wrap">
+          <div className="flex items-center gap-2 text-sm font-bold text-gray-700">
+            <span className="bg-slate-100 rounded-lg px-2.5 py-1 text-xs">القسم {section} من 2</span>
+            <span>السؤال {current + 1} / {questions.length}</span>
           </div>
-          {isFinal ? (
-            <div className={`flex items-center gap-2 text-sm font-bold px-3 py-1.5 rounded-lg ${timeLeft < 300 ? "bg-red-100 text-red-700" : "bg-blue-100 text-blue-700"}`}>
-              <Clock className="w-4 h-4" />
-              {fmt(timeLeft)}
-            </div>
-          ) : (
-            <div className="text-xs bg-blue-100 text-blue-700 px-2.5 py-1 rounded font-medium">وضع التعلم الفوري</div>
-          )}
+          <div className="flex items-center gap-2">
+            {isFinal ? (
+              <div className={`flex items-center gap-1.5 text-sm font-bold px-3 py-1.5 rounded-lg ${timeLeft < 300 ? "bg-red-100 text-red-700" : "bg-blue-100 text-blue-700"}`}>
+                <Timer className="w-4 h-4" /> {fmt(timeLeft)}
+              </div>
+            ) : (
+              <div className="text-xs bg-blue-100 text-blue-700 px-2.5 py-1 rounded font-medium">وضع التدريب الفوري</div>
+            )}
+            <button
+              onClick={() => {
+                const f = new Set(flagged);
+                f.has(q.id) ? f.delete(q.id) : f.add(q.id);
+                setFlagged(f);
+              }}
+              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${flagged.has(q.id) ? "bg-amber-400 text-black" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
+            >
+              <Flag className="w-3.5 h-3.5" /> {flagged.has(q.id) ? "معلّم" : "علّم للمراجعة"}
+            </button>
+            <button
+              onClick={() => setShowSubmitModal(true)}
+              className="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs font-bold"
+            >
+              إنهاء
+            </button>
+          </div>
         </div>
 
         {/* Progress bar */}
-        <div className="w-full h-1.5 bg-gray-100 rounded-full mb-6 overflow-hidden">
-          <div className="h-full bg-blue-700 transition-all" style={{ width: `${((current + 1) / questions.length) * 100}%` }} />
+        <div className="w-full h-1.5 bg-gray-100 rounded-full mb-5 overflow-hidden">
+          <div className="h-full bg-blue-700 transition-all" style={{ width: `${(answeredCount / questions.length) * 100}%` }} />
         </div>
 
         {/* Question + Options */}
         <div className="mb-6">
+          <div className="flex items-center gap-2 mb-2 flex-wrap">
+            <span className={`text-[11px] px-2 py-0.5 rounded border ${q.type === "sjt" ? "bg-indigo-50 border-indigo-200 text-indigo-700" : "bg-slate-50 border-slate-200 text-slate-600"}`}>
+              {q.type === "sjt" ? "سؤال حكم ظرفي (SJT)" : "سؤال معرفي"}
+            </span>
+            {q.domain && <span className="text-[11px] px-2 py-0.5 rounded border bg-slate-50 border-slate-200 text-slate-500">{q.domain}</span>}
+            <span className="text-[11px] text-gray-400">{answeredCount} / {questions.length} مُجاب{flaggedCount ? ` · ${flaggedCount} معلّم` : ""}</span>
+          </div>
           <p className="font-medium text-gray-900 mb-5 text-base leading-relaxed">{q.text}</p>
           <div className="space-y-2.5">
             {Object.entries(q.options).map(([key, val]) => {
@@ -291,44 +429,36 @@ export default function ExamRunner({
         )}
 
         {/* Navigation */}
-        {isFinal || (instant && feedbackMode === "instant") ? (
-          <div className="flex items-center justify-between gap-3">
-            {isFinal ? (
-              <Button variant="outline" onClick={prevQuestion} disabled={current === 0}>
-                <ChevronRight className="w-4 h-4 ml-1" /> السابق
-              </Button>
-            ) : (
-              feedbackMode === "instant" && current > 0 ? (
-                <Button variant="ghost" onClick={prevQuestion} disabled={!instant}>
-                  <ChevronRight className="w-4 h-4 ml-1" /> مراجعة السابق
-                </Button>
-              ) : <span />
-            )}
+        <div className="flex items-center justify-between gap-3">
+          <Button variant="outline" onClick={prevQuestion} disabled={current === 0 || (!isFinal && !instant)}>
+            <ChevronRight className="w-4 h-4 ml-1" /> السابق
+          </Button>
+          <span className="text-xs text-gray-400">
+            {isFinal ? `${answeredCount} / ${questions.length} مُجاب` : "وضع التعلم"}
+          </span>
+          <Button
+            onClick={nextQuestion}
+            disabled={!isFinal && !instant}
+            className={`${isFinal ? "bg-green-700 hover:bg-green-800" : "bg-blue-700 hover:bg-blue-800"} text-white`}
+          >
+            {current < questions.length - 1 ? "السؤال التالي" : "إنهاء الامتحان"}
+            <ChevronLeft className="w-4 h-4 mr-1" />
+          </Button>
+        </div>
 
-            {isFinal && (
-              <span className="text-xs text-gray-400">
-                {answeredCount} / {questions.length} مُجاب
-              </span>
-            )}
-
-            {!isFinal && instant ? (
-              <Button onClick={nextQuestion} className="bg-blue-700 hover:bg-blue-800 text-white">
-                {current < questions.length - 1 ? "السؤال التالي" : "إنهاء الامتحان"}
-                <ChevronLeft className="w-4 h-4 mr-1" />
-              </Button>
-            ) : isFinal ? (
-              current < questions.length - 1 ? (
-                <Button variant="outline" onClick={nextQuestion}>
-                  التالي <ChevronLeft className="w-4 h-4 mr-1" />
-                </Button>
-              ) : (
-                <Button onClick={finishExam} className="bg-green-700 hover:bg-green-800 text-white">
-                  تسليم الامتحان
-                </Button>
-              )
-            ) : null}
+        {/* Submit modal */}
+        {showSubmitModal && (
+          <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 px-4" onClick={() => setShowSubmitModal(false)}>
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl p-7 max-w-md w-full text-center" onClick={(e) => e.stopPropagation()}>
+              <h3 className="font-heading text-xl font-bold text-gray-900 mb-2">إنهاء الامتحان؟</h3>
+              <p className="text-sm text-gray-500 mb-5">سيظهر تحليل الأداء ومراجعة كل الأسئلة بعد التسليم.</p>
+              <div className="flex gap-3">
+                <button onClick={() => setShowSubmitModal(false)} className="flex-1 py-2.5 rounded-xl border border-gray-300 text-gray-600 text-sm font-medium hover:bg-gray-50">العودة</button>
+                <button onClick={finishExam} className="flex-1 py-2.5 rounded-xl bg-[#1a3a6b] text-white text-sm font-bold">تسليم</button>
+              </div>
+            </div>
           </div>
-        ) : null}
+        )}
       </div>
     );
   }

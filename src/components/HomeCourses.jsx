@@ -105,7 +105,7 @@ export default function HomeCourses() {
                 <div className="text-xs text-white/50">سؤال/اختبار</div>
               </div>
               <div className="rounded-xl py-2 px-1 bg-white/10">
-                <div className="text-sm font-bold text-white">230</div>
+                <div className="text-sm font-bold text-white">220</div>
                 <div className="text-xs text-white/50">دقيقة</div>
               </div>
             </div>

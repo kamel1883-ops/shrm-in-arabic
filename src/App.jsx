@@ -25,6 +25,7 @@ import Flashcards from './pages/Flashcards';
 import ProgressReport from './pages/ProgressReport';
 import InstructorAbout from './pages/InstructorAbout';
 import CourseOutline from './pages/CourseOutline';
+import Books from './pages/Books';
 import ResourceLibrary from './pages/ResourceLibrary';
 import CertificationGuide from './pages/CertificationGuide';
 import Notifications from './pages/Notifications';
@@ -76,6 +77,7 @@ const AuthenticatedApp = () => {
           <Route path="/progress-report" element={<ProgressReport />} />
           <Route path="/certification-guide" element={<CertificationGuide />} />
           <Route path="/course-outline" element={<CourseOutline />} />
+          <Route path="/books" element={<Books />} />
           <Route path="/resource-library" element={<ResourceLibrary />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/notifications" element={<Notifications />} />

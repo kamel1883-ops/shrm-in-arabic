@@ -4,9 +4,11 @@ import { base44 } from "@/api/base44Client";
 import SHRMLogo from "@/components/SHRMLogo";
 import { LayoutDashboard, Zap, BookOpen, ListTree, BarChart3, Award, Library, User, Bell, LogOut, Store, Home } from "lucide-react";
 
+
 const NAV = [
   { to: "/dashboard", label: "لوحة الطالب", icon: LayoutDashboard },
   { to: "/flashcards", label: "فلاش كاردز", icon: Zap },
+  { to: "/books", label: "الكتب العلمية", icon: BookOpen },
   { to: "/course-outline", label: "قائمة المحتويات", icon: ListTree },
   { to: "/progress-report", label: "تقارير التقدم", icon: BarChart3 },
   { to: "/certification-guide", label: "دليل الشهادات", icon: Award },
