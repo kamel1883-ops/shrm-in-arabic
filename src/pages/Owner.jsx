@@ -40,10 +40,10 @@ export default function Owner() {
     e.preventDefault();
     setError(""); setLoading(true);
     try {
-      const returnUrl = "/owner";
-      window.history.replaceState({}, "", `/owner?returnTo=${encodeURIComponent(returnUrl)}`);
+      const returnUrl = "/owner-portal";
+      window.history.replaceState({}, "", `/owner-portal?returnTo=${encodeURIComponent(returnUrl)}`);
       await base44.auth.loginViaEmailPassword(email, password);
-      // SDK hard-redirects to returnTo (/owner) — page reloads and re-mounts
+      // SDK hard-redirects to returnTo (/owner-portal) — page reloads and re-mounts
     } catch (err) {
       setError(err.message || "فشل تسجيل الدخول");
       setLoading(false);

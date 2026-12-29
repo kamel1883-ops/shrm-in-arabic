@@ -2,7 +2,6 @@ import React from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import SHRMLogo from "@/components/SHRMLogo";
-import useIdleLogout from "@/hooks/useIdleLogout";
 import { LayoutDashboard, Zap, BookOpen, ListTree, BarChart3, Award, Library, User, Bell, LogOut, Store, Home } from "lucide-react";
 
 
@@ -21,9 +20,6 @@ const NAV = [
 export default function StudentLayout() {
   const location = useLocation();
   const navigate = useNavigate();
-
-  // تسجيل الخروج تلقائياً بعد 5 دقائق من عدم النشاط
-  useIdleLogout();
 
   async function handleLogout() {
     await base44.auth.logout("/");

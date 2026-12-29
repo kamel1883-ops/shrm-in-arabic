@@ -60,7 +60,8 @@ const AuthenticatedApp = () => {
       <Route path="/courses" element={<Courses />} />
       <Route path="/blog" element={<Blog />} />
       <Route path="/blog/:slug" element={<BlogPost />} />
-      <Route path="/owner" element={<Owner />} />
+      <Route path="/owner-portal" element={<Owner />} />
+      <Route path="/owner" element={<Navigate to="/owner-portal" replace />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
