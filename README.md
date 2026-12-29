@@ -67,7 +67,7 @@ When you use `base44 dev`, the command injects the local Base44 values for you, 
 The live site is published from `main` by `.github/workflows/publish-live.yml` using `deploy/publish-live.sh`:
 
 - Every push to `main` publishes automatically.
-- From the owner portal (`/owner` → «النشر») press **نشر آخر نسخة للموقع الحي**.
+- From the owner portal (`/owner-portal` → «النشر») press **نشر آخر نسخة للموقع الحي**.
 - From GitHub: Actions → **Publish live** → **Run workflow**.
 
 Required repository secret: `BASE44_TOKEN` = a Base44 personal access token (Workspace settings → API keys and tokens → Personal access tokens, Full access, the app `شرم بالعربي`).
