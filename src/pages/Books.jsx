@@ -1,14 +1,13 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import SlideVisual from "@/components/SlideVisual";
 import {
-  BookOpen, Lock, ArrowRight, ChevronLeft, ChevronRight, Play, Pause, Loader2,
-  CheckCircle2, Library, Layers, VolumeX,
+  BookOpen, Lock, ArrowRight, ChevronLeft, ChevronRight, Loader2,
+  CheckCircle2, Library, Layers,
 } from "lucide-react";
 import { getBook, getBookParts, getSeedSlides } from "@/data/bookLibrary";
-import { SPEECH_VOICES, getSavedVoice, saveVoice, fetchSpeechUrl, buildNarrationText } from "@/lib/speech";
 
 /**
  * المكتبة العلمية العربية لشهادتي SHRM-CP وSHRM-SCP:
@@ -90,7 +89,7 @@ export default function Books() {
         <h1 className="font-heading text-2xl md:text-3xl font-bold text-slate-900 mb-2">كتب SHRM-CP وSHRM-SCP — خمسة أجزاء لكل شهادة</h1>
         <p className="text-slate-500 text-sm leading-relaxed max-w-3xl">
           كتب دراسية عربية مبنية على إطار SHRM BASK. كل كتاب مقسّم إلى خمسة أجزاء، وكل جزء عرض علمي متكامل من نحو 42 صفحة (شريحة) مع
-          بيانات ومخططات وخطوات وحالات موظفين، وشرح صوتي لكل صفحة.
+          بيانات ومخططات وخطوات وحالات موظفين، مصمّمة للقراءة المباشرة.
         </p>
       </div>
 
@@ -130,7 +129,7 @@ export default function Books() {
             { label: "أجزاء الكتاب", val: "5 أجزاء" },
             { label: "صفحات كل جزء", val: "≈ 42 صفحة" },
             { label: "المحتوى", val: "إطار SHRM BASK" },
-            { label: "الشرح الصوتي", val: "عربي لكل صفحة" },
+            { label: "طريقة العرض", val: "قراءة مباشرة" },
           ].map((s) => (
             <div key={s.label} className="rounded-xl bg-white/5 border border-white/10 px-3 py-2.5">
               <div className="text-white font-bold text-sm">{s.val}</div>
@@ -196,13 +195,6 @@ export default function Books() {
 
 function BookReader({ cert, partOutline, slides, hasAccess, mainCourseId, onClose }) {
   const [idx, setIdx] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [preparing, setPreparing] = useState(false);
-  const [audioUrls, setAudioUrls] = useState({});
-  const [err, setErr] = useState("");
-  const [voice, setVoice] = useState(getSavedVoice());
-  const [rate, setRate] = useState(1);
-  const audioRef = useRef(null);
 
   const hasSlides = slides.length > 0;
   const visibleSlides = useMemo(() => {
@@ -212,54 +204,6 @@ function BookReader({ cert, partOutline, slides, hasAccess, mainCourseId, onClos
   const lockedCount = hasSlides && !hasAccess ? Math.max(0, slides.length - 3) : 0;
   const slide = visibleSlides[idx];
   const total = visibleSlides.length;
-
-  const cacheKey = (i) => `shrm_book:${cert}:${partOutline?.part}:${i}`;
-
-  async function ensureAudio(i) {
-    if (audioUrls[i]) return audioUrls[i];
-    try {
-      setErr("");
-      const url = await fetchSpeechUrl({ text: buildNarrationText(visibleSlides[i]), voice, cacheKey: cacheKey(i) });
-      if (!url) throw new Error("no url");
-      setAudioUrls((p) => ({ ...p, [i]: url }));
-      return url;
-    } catch (e) {
-      console.error(e);
-      setErr("تعذّر تجهيز الصوت. حاول مرة أخرى.");
-      return null;
-    }
-  }
-
-  useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
-    a.playbackRate = rate;
-    if (playing && audioUrls[idx]) a.play().catch(() => {});
-    else if (!playing) a.pause();
-  }, [playing, idx, audioUrls, rate]);
-
-  useEffect(() => {
-    setPlaying(false);
-    setErr("");
-  }, [idx, voice]);
-
-  async function togglePlay() {
-    if (!slide) return;
-    if (playing) { setPlaying(false); return; }
-    if (!audioUrls[idx]) {
-      setPreparing(true);
-      const url = await ensureAudio(idx);
-      setPreparing(false);
-      if (!url) return;
-    }
-    setPlaying(true);
-  }
-
-  function changeVoice(v) {
-    setVoice(v);
-    saveVoice(v);
-    setAudioUrls({});
-  }
 
   if (!hasSlides) {
     return (
@@ -355,42 +299,17 @@ function BookReader({ cert, partOutline, slides, hasAccess, mainCourseId, onClos
           </div>
         </div>
 
-        {/* أدوات السمع والتنقل */}
+        {/* التنقل بين الصفحات */}
         <div className="border-t border-slate-100 p-4 flex items-center justify-between gap-3 flex-wrap bg-slate-50">
           <Button variant="outline" size="sm" onClick={() => setIdx(Math.max(0, idx - 1))} disabled={idx === 0} className="bg-white">
             <ChevronRight className="w-4 h-4 ml-1" /> السابقة
           </Button>
-
-          <div className="flex items-center gap-2 flex-wrap justify-center">
-            <Button onClick={togglePlay} disabled={preparing} className="rounded-xl bg-[#1a3a6b] hover:bg-[#15305a] text-white">
-              {preparing ? <Loader2 className="w-4 h-4 ml-1.5 animate-spin" /> : playing ? <Pause className="w-4 h-4 ml-1.5" /> : <Play className="w-4 h-4 ml-1.5" />}
-              {preparing ? "تجهيز الصوت…" : playing ? "إيقاف الشرح" : "استمع لهذه الصفحة"}
-            </Button>
-            <select
-              value={voice}
-              onChange={(e) => changeVoice(e.target.value)}
-              className="h-9 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs px-2"
-              aria-label="صوت الراوي"
-            >
-              {SPEECH_VOICES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
-            </select>
-            <select
-              value={rate}
-              onChange={(e) => setRate(Number(e.target.value))}
-              className="h-9 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs px-2"
-              aria-label="سرعة القراءة"
-            >
-              {[0.85, 1, 1.15, 1.3].map((r) => <option key={r} value={r}>{r}x</option>)}
-            </select>
-          </div>
-
+          <span className="text-xs text-slate-400">صفحة {idx + 1} من {total}</span>
           <Button variant="outline" size="sm" onClick={() => setIdx(Math.min(total - 1, idx + 1))} disabled={idx === total - 1} className="bg-white">
             التالية <ChevronLeft className="w-4 h-4 mr-1" />
           </Button>
         </div>
       </div>
-
-      {err && <p className="text-red-500 text-sm mt-3 flex items-center gap-1.5"><VolumeX className="w-4 h-4" /> {err}</p>}
 
       {lockedCount > 0 && (
         <div className="mt-4 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3 flex-wrap">
@@ -405,14 +324,6 @@ function BookReader({ cert, partOutline, slides, hasAccess, mainCourseId, onClos
           )}
         </div>
       )}
-
-      <audio
-        key={`${idx}-${voice}`}
-        ref={audioRef}
-        src={audioUrls[idx] || ""}
-        onEnded={() => setPlaying(false)}
-        className="hidden"
-      />
     </div>
   );
 }
