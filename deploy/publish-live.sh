@@ -26,7 +26,7 @@ fi
 if [ "${1:-}" != "--no-pull" ]; then
   echo "[publish] pulling latest main from GitHub..."
   git fetch origin main
-  git reset --hard origin/main
+  git reset --hard FETCH_HEAD
 fi
 
 COMMIT="$(git rev-parse --short HEAD)"
