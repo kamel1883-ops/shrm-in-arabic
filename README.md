@@ -62,6 +62,28 @@ When you use `base44 dev`, the command injects the local Base44 values for you, 
 
 ## Publish Your Changes
 
+### Publish from GitHub to the live site (no Base44 editor needed)
+
+The live site is published from `main` by `.github/workflows/publish-live.yml` using `deploy/publish-live.sh`:
+
+- Every push to `main` publishes automatically.
+- From the owner portal (`/owner` → «النشر») press **نشر آخر نسخة للموقع الحي**.
+- From GitHub: Actions → **Publish live** → **Run workflow**.
+
+Required repository secret: `BASE44_TOKEN` = a Base44 personal access token (Workspace settings → API keys and tokens → Personal access tokens, Full access, the app `شرم بالعربي`).
+
+For the owner portal button, the Base44 app also needs the secret `GITHUB_PUBLISH_TOKEN` = a GitHub fine-grained token for `kamel1883-ops/shrm-in-arabic` with **Actions: Read and write**.
+
+Manual publish from a machine:
+
+```bash
+BASE44_TOKEN=<base44 personal access token> bash deploy/publish-live.sh
+```
+
+The script pulls the latest `main`, builds the frontend, updates the Base44 entities and backend functions, and publishes the built site. It writes `dist/version.json` with the deployed commit.
+
+### Publish with the Base44 dashboard
+
 After pushing your changes to git, open the Base44 dashboard and publish the app:
 
 ```bash
