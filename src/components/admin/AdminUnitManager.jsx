@@ -56,8 +56,8 @@ export default function AdminUnitManager({ courses, selectedCourseId, setSelecte
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-2">
-          <select className="rounded-lg bg-white/5 border border-white/10 text-white px-3 py-2 text-sm" value={selectedCourseId || ""} onChange={e => setSelectedCourseId(e.target.value)}>
+        <div className="flex items-center gap-2 min-w-0 max-w-full">
+          <select className="rounded-lg bg-white/5 border border-white/10 text-white px-3 py-2 text-sm max-w-full" value={selectedCourseId || ""} onChange={e => setSelectedCourseId(e.target.value)}>
             {courses.map(c => <option key={c.id} value={c.id} className="bg-slate-800">{c.title}</option>)}
           </select>
         </div>
@@ -109,8 +109,8 @@ export default function AdminUnitManager({ courses, selectedCourseId, setSelecte
       ) : (
         <div className="space-y-3">
           {units.map((unit, idx) => (
-            <div key={unit.id} className="rounded-xl border border-white/10 p-4 flex items-center justify-between" style={{ background: "rgba(13,26,53,0.7)" }}>
-              <div className="flex items-center gap-3">
+            <div key={unit.id} className="rounded-xl border border-white/10 p-4 flex items-center justify-between gap-3 flex-wrap" style={{ background: "rgba(13,26,53,0.7)" }}>
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400 text-sm font-bold">{idx + 1}</div>
                 <div>
                   <h4 className="text-white text-sm font-medium">{unit.title}</h4>

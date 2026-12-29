@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { Award, Play, FileCheck, Brain, ChevronLeft, ChevronRight, Lock, CheckCircle, BookOpen } from "lucide-react";
+import { Play, FileCheck, Brain, ChevronLeft, ChevronRight, Lock, CheckCircle, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import ExamRunner from "@/components/ExamRunner";
@@ -67,7 +67,7 @@ export default function CourseView() {
     <div className="min-h-screen bg-gray-50 font-body" dir="rtl">
       {/* Header */}
       <header className="bg-white border-b border-gray-100 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex items-center gap-2 sm:gap-4">
           <Link to="/courses" className="flex items-center gap-1 text-gray-500 hover:text-blue-700 text-sm transition-colors">
             <ChevronRight className="w-4 h-4" />
             الدورات
@@ -80,15 +80,15 @@ export default function CourseView() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 py-6 flex gap-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6 flex flex-col md:flex-row gap-4 md:gap-6">
         {/* Sidebar */}
-        <aside className="w-64 shrink-0">
+        <aside className="w-full md:w-64 shrink-0">
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div className="bg-blue-700 p-4">
               <h2 className="font-heading font-bold text-white text-sm">وحدات الدورة</h2>
               <p className="text-blue-200 text-xs mt-1">{units.length} وحدة</p>
             </div>
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-gray-100 max-h-64 overflow-y-auto md:max-h-none md:overflow-visible">
               {units.map((unit) => (
                 <button
                   key={unit.id}
@@ -118,7 +118,7 @@ export default function CourseView() {
         {/* Main Content */}
         <main className="flex-1 min-w-0">
           {!enrolled && (
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex items-center gap-3">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex flex-wrap items-center gap-3">
               <Lock className="w-5 h-5 text-amber-600 shrink-0" />
               <div className="text-sm">
                 <span className="font-medium text-amber-800">أنت في وضع المعاينة. </span>
@@ -131,7 +131,7 @@ export default function CourseView() {
           )}
 
           {/* Mode switcher */}
-          <div className="flex items-center gap-2 mb-6 border border-gray-200 rounded-xl p-1 bg-white w-fit">
+          <div className="flex flex-wrap items-center gap-2 mb-6 border border-gray-200 rounded-xl p-1 bg-white w-full sm:w-fit">
             <button
               onClick={() => { setView("units"); setOpenExam(null); }}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition ${view === "units" ? "bg-blue-700 text-white" : "text-gray-500 hover:text-gray-800"}`}
@@ -190,7 +190,7 @@ export default function CourseView() {
             <>
               <div className="bg-white rounded-xl border border-gray-200 mb-4">
                 {/* Tabs */}
-                <div className="flex border-b border-gray-100">
+                <div className="flex border-b border-gray-100 overflow-x-auto">
                   {[
                     { key: "video", label: "الفيديو", icon: Play },
                     { key: "quiz", label: "الاختبار", icon: FileCheck },
@@ -199,7 +199,7 @@ export default function CourseView() {
                     <button
                       key={tab.key}
                       onClick={() => setActiveTab(tab.key)}
-                      className={`flex items-center gap-2 px-5 py-3.5 text-sm font-medium border-b-2 transition-colors ${activeTab === tab.key ? 'border-blue-700 text-blue-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+                      className={`flex items-center gap-2 px-3 sm:px-5 py-3.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === tab.key ? 'border-blue-700 text-blue-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
                     >
                       <tab.icon className="w-4 h-4" />
                       {tab.label}
@@ -207,8 +207,8 @@ export default function CourseView() {
                   ))}
                 </div>
 
-                <div className="p-6">
-                  <h2 className="font-heading text-xl font-bold text-gray-900 mb-4">
+                <div className="p-4 sm:p-6">
+                  <h2 className="font-heading text-lg sm:text-xl font-bold text-gray-900 mb-4">
                     الوحدة {activeUnit.order}: {activeUnit.title}
                   </h2>
                   {activeTab === "video" && (
@@ -440,13 +440,13 @@ function FlashCardsTab({ unit, enrolled, courseId }) {
       >
         <div
           className={`relative transition-all duration-500 rounded-2xl p-10 min-h-48 flex items-center justify-center ${flipped ? 'bg-blue-700 text-white' : 'bg-blue-50 text-blue-900'}`}
-          style={{ transformStyle: 'preserve-3d', transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
+          style={{ transformStyle: 'preserve-3d', transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)', minHeight: 220 }}
         >
-          <div style={{ backfaceVisibility: 'hidden', position: 'absolute', width: '100%', padding: '2.5rem' }}>
+          <div className="p-6 sm:p-10" style={{ backfaceVisibility: 'hidden', position: 'absolute', width: '100%' }}>
             <p className="text-sm text-blue-400 mb-2 font-medium">السؤال</p>
             <p className="text-lg font-semibold leading-relaxed">{card.front_text}</p>
           </div>
-          <div style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', position: 'absolute', width: '100%', padding: '2.5rem' }}>
+          <div className="p-6 sm:p-10" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', position: 'absolute', width: '100%' }}>
             <p className="text-sm text-blue-200 mb-2 font-medium">الإجابة</p>
             <p className="text-lg font-semibold leading-relaxed">{card.back_text}</p>
           </div>

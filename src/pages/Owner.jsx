@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import SHRMLogo from "@/components/SHRMLogo";
-import { Mail, Lock, Loader2, LogOut, Users, BookOpen, FileCheck, BarChart3, ShieldAlert, ArrowLeft, LayoutDashboard, Settings, Ticket, Rocket } from "lucide-react";
+import { Mail, Lock, Loader2, LogOut, Users, BookOpen, FileCheck, ShieldAlert, LayoutDashboard, Settings, Ticket, Rocket } from "lucide-react";
 import OwnerManagement from "@/components/owner/OwnerManagement";
 import OwnerCouponManager from "@/components/owner/OwnerCouponManager";
 import OwnerDeploy from "@/components/owner/OwnerDeploy";
@@ -76,7 +76,7 @@ export default function Owner() {
   if (!authed) {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 font-body" style={{ background: "linear-gradient(135deg, #0a0f1e 0%, #0d1a35 60%, #0a1628 100%)" }} dir="rtl">
-        <div className="bg-white rounded-2xl border border-gray-200 p-8 max-w-md w-full shadow-xl">
+        <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-8 max-w-md w-full shadow-xl">
           <div className="flex justify-center mb-6"><SHRMLogo size={56} showText={true} /></div>
           <div className="text-center mb-6">
             <div className="inline-flex w-12 h-12 rounded-xl items-center justify-center mb-3" style={{ background: "rgba(245,158,11,0.12)", border: "1px solid rgba(245,158,11,0.3)" }}>
@@ -147,15 +147,15 @@ export default function Owner() {
 
   return (
     <div className="min-h-screen font-body" style={{ background: "linear-gradient(160deg,#0a0f1e 0%,#0d1a35 55%,#0a1628 100%)" }} dir="rtl">
-      <header className="border-b border-white/10 px-6 py-4 flex items-center justify-between sticky top-0 z-40" style={{ background: "rgba(10,15,30,0.95)", backdropFilter: "blur(10px)" }}>
-        <div className="flex items-center gap-3">
-          <SHRMLogo size={40} showText={true} />
-          <div>
+      <header className="border-b border-white/10 px-3 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40" style={{ background: "rgba(10,15,30,0.95)", backdropFilter: "blur(10px)" }}>
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <SHRMLogo size={36} showText={true} />
+          <div className="min-w-0">
             <p className="font-heading font-bold text-white text-sm">لوحة المالك</p>
-            <p className="text-white/40 text-xs" dir="ltr">{email}</p>
+            <p className="text-white/40 text-xs truncate max-w-[150px] sm:max-w-none" dir="ltr">{email}</p>
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <button onClick={() => setSection("stats")}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-colors ${section === "stats" ? "bg-yellow-400/15 text-yellow-400 border border-yellow-400/40" : "text-white/50 hover:bg-white/5 hover:text-white border border-transparent"}`}>
             <LayoutDashboard className="w-4 h-4" /> الإحصائيات
@@ -179,9 +179,9 @@ export default function Owner() {
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto px-4 py-10">
-        <h1 className="font-heading text-3xl font-bold text-white mb-2">مرحباً 👋</h1>
-        <p className="text-white/50 mb-8">
+      <div className="max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-10">
+        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-white mb-2">مرحباً 👋</h1>
+        <p className="text-white/50 mb-6 sm:mb-8">
           {section === "stats" ? "إحصائيات حقيقية لعملاء المنصة واشتراكاتهم"
             : section === "coupons" ? "إنشاء وإدارة أكواد الخصم الممنوحة للعملاء"
             : section === "deploy" ? "نشر آخر نسخة من GitHub على الموقع الحي"
@@ -200,7 +200,7 @@ export default function Owner() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-10">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mb-8 sm:mb-10">
               {cards.map(card => (
                 <div key={card.label} className="rounded-xl border border-white/10 p-5" style={{ background: "rgba(13,26,53,0.7)" }}>
                   <div className={`w-10 h-10 rounded-lg flex items-center justify-center mb-3 ${
@@ -212,7 +212,7 @@ export default function Owner() {
                       card.color === 'indigo' ? 'text-indigo-400' : card.color === 'purple' ? 'text-purple-400' :
                       card.color === 'amber' ? 'text-amber-400' : 'text-rose-400'}`} />
                   </div>
-                  <div className="text-3xl font-bold text-white font-heading">{card.val}</div>
+                  <div className="text-2xl sm:text-3xl font-bold text-white font-heading">{card.val}</div>
                   <div className="text-xs text-white/40 mt-1">{card.label}</div>
                 </div>
               ))}
@@ -227,7 +227,7 @@ export default function Owner() {
             ) : (
               <div className="rounded-xl border border-white/10 overflow-hidden" style={{ background: "rgba(13,26,53,0.7)" }}>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-right text-sm">
+                  <table className="w-full min-w-[560px] text-right text-sm">
                     <thead className="border-b border-white/10" style={{ background: "rgba(10,15,30,0.6)" }}>
                       <tr>
                         <th className="py-3 px-4 font-medium text-white/50">#</th>

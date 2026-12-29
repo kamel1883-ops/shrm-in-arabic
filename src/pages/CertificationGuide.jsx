@@ -33,9 +33,9 @@ export default function CertificationGuide() {
         </div>
       </header>
 
-      <div className="max-w-4xl mx-auto px-4 py-12">
-        <div className="text-center mb-12">
-          <h1 className="font-heading text-4xl font-bold text-white mb-3">خارطة طريق شهادة SHRM</h1>
+      <div className="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-12">
+        <div className="text-center mb-8 sm:mb-12">
+          <h1 className="font-heading text-2xl sm:text-4xl font-bold text-white mb-3">خارطة طريق شهادة SHRM</h1>
           <p className="text-white/50">خطوات واضحة للحصول على شهادتك الاحترافية</p>
         </div>
 
@@ -43,11 +43,11 @@ export default function CertificationGuide() {
           <div className="absolute right-8 top-0 bottom-0 w-0.5 bg-white/10 hidden md:block" />
           <div className="space-y-4">
             {STEPS.map((s, i) => (
-              <div key={i} className="flex gap-5 relative">
-                <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-white font-bold text-xl font-heading shrink-0 relative z-10" style={{ background: s.color, minWidth: 64 }}>
+              <div key={i} className="flex gap-3 sm:gap-5 relative">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-white font-bold text-lg sm:text-xl font-heading shrink-0 relative z-10" style={{ background: s.color, minWidth: 48 }}>
                   {s.num}
                 </div>
-                <div className="flex-1 rounded-2xl border border-white/10 p-5" style={{ background: "rgba(13,26,53,0.7)" }}>
+                <div className="flex-1 min-w-0 rounded-2xl border border-white/10 p-4 sm:p-5" style={{ background: "rgba(13,26,53,0.7)" }}>
                   <h3 className="text-white font-semibold mb-1">{s.title}</h3>
                   <p className="text-white/60 text-sm leading-relaxed">{s.desc}</p>
                 </div>
@@ -57,7 +57,7 @@ export default function CertificationGuide() {
         </div>
 
         {/* FAQ */}
-        <div className="rounded-2xl border border-white/10 p-6 mb-8" style={{ background: "rgba(13,26,53,0.7)" }}>
+        <div className="rounded-2xl border border-white/10 p-4 sm:p-6 mb-8" style={{ background: "rgba(13,26,53,0.7)" }}>
           <h2 className="font-heading text-white font-bold text-xl mb-5">الأسئلة الشائعة</h2>
           <div className="space-y-3">
             {FAQS.map((f, i) => (

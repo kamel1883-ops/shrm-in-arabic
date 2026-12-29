@@ -139,7 +139,7 @@ export default function ExamRunner({
   // ===== INTRO SCREEN =====
   if (phase === "intro") {
     return (
-      <div className="bg-white border border-gray-200 rounded-xl p-8" dir="rtl">
+      <div className="bg-white border border-gray-200 rounded-xl p-4 sm:p-8" dir="rtl">
         <div className="text-center">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-100 mb-4">
             <Clock className="w-7 h-7 text-blue-700" />
@@ -183,7 +183,7 @@ export default function ExamRunner({
           ترتيب الأسئلة ثابت لرقم الامتحان {examNumber}. كل امتحان يُبنى بترتيب مختلف عن الامتحانات الأخرى.
         </p>
 
-        <div className="flex justify-center gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
           {onBack && <Button variant="outline" onClick={onBack}>رجوع</Button>}
           <Button onClick={startExam} className="bg-blue-700 hover:bg-blue-800 text-white">ابدأ الامتحان الآن</Button>
         </div>
@@ -209,7 +209,7 @@ export default function ExamRunner({
     const breakdown = computeExamBreakdown(questions, answers);
 
     return (
-      <div className="bg-white border border-gray-200 rounded-xl p-6 md:p-8" dir="rtl">
+      <div className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 md:p-8" dir="rtl">
         <div className="text-center mb-7">
           <div className={`w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 ${passed ? "bg-green-100" : "bg-red-100"}`}>
             <span className={`text-3xl font-bold ${passed ? "text-green-600" : "text-red-600"}`}>{pct}%</span>
@@ -311,7 +311,7 @@ export default function ExamRunner({
           })}
         </div>
 
-        <div className="flex justify-center gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
           {onBack && <Button onClick={onBack} variant="outline">رجوع لقائمة الامتحانات</Button>}
           <Button onClick={startExam} className="bg-blue-700 hover:bg-blue-800 text-white">
             <RotateCcw className="w-4 h-4 ml-1" /> إعادة المحاولة
@@ -330,14 +330,14 @@ export default function ExamRunner({
     const section = current < Math.ceil(questions.length / 2) ? 1 : 2;
 
     return (
-      <div className="bg-white border border-gray-200 rounded-xl p-4 md:p-6" dir="rtl">
+      <div className="bg-white border border-gray-200 rounded-xl p-3 sm:p-4 md:p-6" dir="rtl">
         {/* Top bar */}
         <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-gray-100 flex-wrap">
           <div className="flex items-center gap-2 text-sm font-bold text-gray-700">
             <span className="bg-slate-100 rounded-lg px-2.5 py-1 text-xs">القسم {section} من 2</span>
             <span>السؤال {current + 1} / {questions.length}</span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {isFinal ? (
               <div className={`flex items-center gap-1.5 text-sm font-bold px-3 py-1.5 rounded-lg ${timeLeft < 300 ? "bg-red-100 text-red-700" : "bg-blue-100 text-blue-700"}`}>
                 <Timer className="w-4 h-4" /> {fmt(timeLeft)}
@@ -429,7 +429,7 @@ export default function ExamRunner({
         )}
 
         {/* Navigation */}
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <Button variant="outline" onClick={prevQuestion} disabled={current === 0 || (!isFinal && !instant)}>
             <ChevronRight className="w-4 h-4 ml-1" /> السابق
           </Button>

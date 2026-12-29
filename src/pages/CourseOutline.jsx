@@ -36,13 +36,13 @@ export default function CourseOutline() {
         </div>
       </header>
 
-      <div className="max-w-4xl mx-auto px-4 py-12">
+      <div className="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-12">
         {/* Tab */}
         <div className="flex justify-center mb-8">
           <div className="border border-white/10 rounded-xl p-1 flex gap-1" style={{ background: "rgba(13,26,53,0.7)" }}>
             {["SHRM-CP", "SHRM-SCP"].map(t => (
               <button key={t} onClick={() => setSelectedCert(t)}
-                className="px-8 py-2.5 rounded-lg text-sm font-bold transition-all"
+                className="px-5 sm:px-8 py-2.5 rounded-lg text-sm font-bold transition-all"
                 style={selectedCert === t ? { background: "linear-gradient(135deg,#1e3a8a,#1d4ed8)", color: "#fff" } : { color: "rgba(255,255,255,0.4)" }}>
                 {t}
               </button>
@@ -59,8 +59,8 @@ export default function CourseOutline() {
         <div className="space-y-3 mb-8">
           {DOMAINS.map((d, i) => (
             <div key={d.label} className="rounded-2xl border border-white/10 overflow-hidden" style={{ background: "rgba(13,26,53,0.7)" }}>
-              <button className="w-full flex items-center justify-between p-5 text-right" onClick={() => setOpenDomain(openDomain === i ? -1 : i)}>
-                <div className="flex items-center gap-3">
+              <button className="w-full flex items-center justify-between gap-2 p-4 sm:p-5 text-right" onClick={() => setOpenDomain(openDomain === i ? -1 : i)}>
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="w-2 h-8 rounded-full" style={{ background: d.color }} />
                   <div>
                     <p className="text-white font-semibold">{d.labelAr}</p>
@@ -70,12 +70,12 @@ export default function CourseOutline() {
                 <ChevronDown className={`w-5 h-5 text-white/40 transition-transform ${openDomain === i ? "rotate-180" : ""}`} />
               </button>
               {openDomain === i && (
-                <div className="px-5 pb-5 space-y-2">
+                <div className="px-3 sm:px-5 pb-4 sm:pb-5 space-y-2">
                   {d.topics.map((t, j) => (
                     <div key={t} className="flex items-center gap-3 rounded-xl p-3 border border-white/5" style={{ background: "rgba(10,15,30,0.5)" }}>
                       <span className="text-white/20 text-xs w-5 text-center">{j + 1}</span>
                       <Play className="w-3.5 h-3.5 text-white/30 shrink-0" />
-                      <span className="text-white/70 text-sm">{t}</span>
+                      <span className="text-white/70 text-sm min-w-0 break-words">{t}</span>
                     </div>
                   ))}
                 </div>

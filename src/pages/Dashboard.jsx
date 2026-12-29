@@ -51,19 +51,19 @@ export default function Dashboard() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-heading text-3xl font-bold text-gray-900 mb-1">أهلاً، {user?.full_name || "طالب"} 👋</h1>
+        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-gray-900 mb-1">أهلاً، {user?.full_name || "طالب"} 👋</h1>
         <p className="text-gray-500">دوراتك المشتراة — كل ما تبنيه يظهر هنا</p>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         {[
           { icon: BookOpen, label: "الدورات المشتراة", val: enrolledCourses.length, color: 'blue' },
           { icon: FileCheck, label: "نشاط مكتمل", val: progress.filter(p => p.progress_type === "quiz_completed").length, color: 'green' },
           { icon: BarChart2, label: "متوسط الدرجات", val: progress.filter(p => p.quiz_score).length > 0 ? `${Math.round(progress.filter(p => p.quiz_score).reduce((s, p) => s + p.quiz_score, 0) / progress.filter(p => p.quiz_score).length)}%` : "—", color: 'purple' },
           { icon: Award, label: "الشهادات المستهدفة", val: [...new Set(enrolledCourses.map(c => c.certificate_type))].length, color: 'orange' },
         ].map(item => (
-          <div key={item.label} className="bg-white rounded-xl border border-gray-200 p-4">
+          <div key={item.label} className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4">
             <div className={`w-9 h-9 rounded-lg flex items-center justify-center mb-3 ${item.color === 'blue' ? 'bg-blue-100' : item.color === 'green' ? 'bg-green-100' : item.color === 'purple' ? 'bg-purple-100' : 'bg-orange-100'}`}>
               <item.icon className={`w-4 h-4 ${item.color === 'blue' ? 'text-blue-600' : item.color === 'green' ? 'text-green-600' : item.color === 'purple' ? 'text-purple-600' : 'text-orange-600'}`} />
             </div>
@@ -77,7 +77,7 @@ export default function Dashboard() {
       <div>
         <h2 className="font-heading text-xl font-bold text-gray-900 mb-4">دوراتي</h2>
         {enrolledCourses.length === 0 ? (
-          <div className="bg-white rounded-xl border border-dashed border-gray-200 p-12 text-center">
+          <div className="bg-white rounded-xl border border-dashed border-gray-200 p-6 sm:p-12 text-center">
             <Lock className="w-10 h-10 text-gray-300 mx-auto mb-3" />
             <p className="text-gray-500 mb-1">لا تملك دورات مشتراة بعد</p>
             <p className="text-gray-400 text-sm mb-5">اختر دورة واشترك للوصول الكامل للمحتوى</p>

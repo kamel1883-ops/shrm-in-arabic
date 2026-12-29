@@ -41,8 +41,8 @@ export default function AdminFlashcardManager({ courses, selectedCourseId, setSe
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-3">
-          <select className="rounded-lg bg-white/5 border border-white/10 text-white px-3 py-2 text-sm" value={selectedCourseId || ""} onChange={e => setSelectedCourseId(e.target.value)}>
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap min-w-0 max-w-full">
+          <select className="rounded-lg bg-white/5 border border-white/10 text-white px-3 py-2 text-sm max-w-full" value={selectedCourseId || ""} onChange={e => setSelectedCourseId(e.target.value)}>
             {courses.map(c => <option key={c.id} value={c.id} className="bg-slate-800">{c.title}</option>)}
           </select>
           <span className="text-white/40 text-sm">{flashcards.length} فلاش كارد</span>

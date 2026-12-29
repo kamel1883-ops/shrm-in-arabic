@@ -86,7 +86,7 @@ export default function Books() {
     <div dir="rtl">
       <div className="mb-6">
         <p className="text-blue-700 text-sm font-medium mb-1 flex items-center gap-2"><Library className="w-4 h-4" /> المكتبة العلمية العربية</p>
-        <h1 className="font-heading text-2xl md:text-3xl font-bold text-slate-900 mb-2">كتب SHRM-CP وSHRM-SCP — خمسة أجزاء لكل شهادة</h1>
+        <h1 className="font-heading text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 mb-2">كتب SHRM-CP وSHRM-SCP — خمسة أجزاء لكل شهادة</h1>
         <p className="text-slate-500 text-sm leading-relaxed max-w-3xl">
           كتب دراسية عربية مبنية على إطار SHRM BASK. كل كتاب مقسّم إلى خمسة أجزاء، وكل جزء عرض علمي متكامل من نحو 42 صفحة (شريحة) مع
           بيانات ومخططات وخطوات وحالات موظفين، مصمّمة للقراءة المباشرة.
@@ -112,7 +112,7 @@ export default function Books() {
       </div>
 
       {/* بطاقة الكتاب */}
-      <div className="rounded-2xl p-6 mb-6 text-white" style={{ background: "linear-gradient(135deg,#1a3a6b 0%,#0d2a55 60%,#091d40 100%)" }}>
+      <div className="rounded-2xl p-4 sm:p-6 mb-6 text-white" style={{ background: "linear-gradient(135deg,#1a3a6b 0%,#0d2a55 60%,#091d40 100%)" }}>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <span className="text-xs font-bold text-amber-300 border border-amber-300/40 bg-amber-400/10 rounded-lg px-2.5 py-1">{book.level}</span>
@@ -147,11 +147,11 @@ export default function Books() {
           const ready = rec?.status === "ready";
           const hasSeed = slides.length > 0;
           return (
-            <div key={p.part} className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col hover:border-blue-300 hover:shadow-sm transition">
-              <div className="flex items-start justify-between gap-3 mb-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-700 font-bold">{p.part}</div>
-                  <div>
+            <div key={p.part} className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col hover:border-blue-300 hover:shadow-sm transition">
+              <div className="flex items-start justify-between gap-2 sm:gap-3 mb-3">
+                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-700 font-bold">{p.part}</div>
+                  <div className="min-w-0">
                     <h3 className="font-heading font-bold text-slate-900 text-sm leading-snug">{p.title}</h3>
                     <p className="text-slate-400 text-xs mt-0.5">{p.subtitle}</p>
                   </div>
@@ -262,8 +262,8 @@ function BookReader({ cert, partOutline, slides, hasAccess, mainCourseId, onClos
           <div className="h-full bg-amber-500 transition-all" style={{ width: `${((idx + 1) / total) * 100}%` }} />
         </div>
 
-        <div className="p-5 md:p-8" style={{ background: "linear-gradient(160deg,#f8fafc 0%,#ffffff 60%)" }}>
-          <div className="flex items-center justify-between mb-4">
+        <div className="p-4 sm:p-5 md:p-8" style={{ background: "linear-gradient(160deg,#f8fafc 0%,#ffffff 60%)" }}>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <span className="text-xs text-slate-400">صفحة {idx + 1} من {total}</span>
             <span className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1">
               {partOutline?.title}

@@ -52,7 +52,7 @@ export default function ProgressReport() {
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto px-4 py-12">
+      <div className="max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-12">
         {!user ? (
           <div className="text-center py-20">
             <p className="text-white/50 mb-4">يجب تسجيل الدخول لعرض تقاريرك</p>
@@ -60,18 +60,18 @@ export default function ProgressReport() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-8">
               {stats.map(s => (
-                <div key={s.label} className="rounded-2xl border border-white/10 p-5 text-center" style={{ background: "rgba(13,26,53,0.7)" }}>
+                <div key={s.label} className="rounded-2xl border border-white/10 p-3 sm:p-5 text-center" style={{ background: "rgba(13,26,53,0.7)" }}>
                   <s.icon className={`w-6 h-6 mx-auto mb-2 ${s.color}`} />
-                  <div className={`text-3xl font-bold font-heading ${s.color}`}>{s.val}</div>
+                  <div className={`text-2xl sm:text-3xl font-bold font-heading ${s.color}`}>{s.val}</div>
                   <div className="text-white/40 text-xs mt-1">{s.label}</div>
                 </div>
               ))}
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
-              <div className="rounded-2xl border border-white/10 p-6" style={{ background: "rgba(13,26,53,0.7)" }}>
+              <div className="rounded-2xl border border-white/10 p-4 sm:p-6" style={{ background: "rgba(13,26,53,0.7)" }}>
                 <h3 className="text-white font-semibold mb-5">درجات الاختبارات</h3>
                 {chartData.length > 0 ? (
                   <ResponsiveContainer width="100%" height={200}>
@@ -87,7 +87,7 @@ export default function ProgressReport() {
                 )}
               </div>
 
-              <div className="rounded-2xl border border-white/10 p-6" style={{ background: "rgba(13,26,53,0.7)" }}>
+              <div className="rounded-2xl border border-white/10 p-4 sm:p-6" style={{ background: "rgba(13,26,53,0.7)" }}>
                 <h3 className="text-white font-semibold mb-5">الأداء حسب المجالات</h3>
                 {avgScore > 0 ? (
                   <ResponsiveContainer width="100%" height={200}>

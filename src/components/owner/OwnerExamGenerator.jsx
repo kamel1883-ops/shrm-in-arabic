@@ -126,8 +126,8 @@ export default function OwnerExamGenerator({ courses = [] }) {
               const partial = rec.total > 0 && !ready;
               const isBusy = busy === key;
               return (
-                <div key={n} className="rounded-xl border border-white/10 p-4 flex items-center justify-between gap-3" style={{ background: "rgba(10,15,30,0.4)" }}>
-                  <div className="flex items-center gap-3 min-w-0">
+                <div key={n} className="rounded-xl border border-white/10 p-4 flex flex-wrap items-center justify-between gap-3" style={{ background: "rgba(10,15,30,0.4)" }}>
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <span className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold" style={{ background: "rgba(245,158,11,0.15)", color: "#F59E0B" }}>{n}</span>
                     <div className="min-w-0">
                       <p className="text-white/90 text-sm font-semibold">امتحان {n} — {cert}</p>
