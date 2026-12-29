@@ -21,6 +21,10 @@
     },
     "url": {
       "type": "string"
+    },
+    "text_version": {
+      "type": "number",
+      "default": 2
     }
   },
   "required": [

@@ -38,6 +38,9 @@
           "takeaway": {
             "type": "string"
           },
+          "bgScene": {
+            "type": "string"
+          },
           "visual": {
             "type": "object"
           }

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { COURSE_LESSONS, getLesson } from "@/data/courseLessons";
-import { DEFAULT_VOICE } from "@/lib/speech";
+import { DEFAULT_VOICE, SPEECH_VERSION } from "@/lib/speech";
 import { loadAllLessonAudioCounts, loadLessonAudioMap, ensureLessonAudio } from "@/lib/lessonAudio";
 import { Sparkles, RefreshCw, CheckCircle2, Loader2, Clock, AlertCircle, Volume2 } from "lucide-react";
 
@@ -26,7 +26,7 @@ export default function OwnerLessonGenerator() {
     try {
       const [list, counts] = await Promise.all([
         base44.entities.LessonContent.list("-generated_date", 100),
-        loadAllLessonAudioCounts(DEFAULT_VOICE),
+        loadAllLessonAudioCounts(DEFAULT_VOICE, SPEECH_VERSION),
       ]);
       const map = {};
       list.forEach((r) => { map[`${r.cert_type}-${r.lesson_order}`] = r; });
@@ -52,7 +52,8 @@ export default function OwnerLessonGenerator() {
     setAudioBusy(key);
     setAudioMsg(`جارٍ توليد الصوت: ${lesson.title}`);
     try {
-      const existing = await loadLessonAudioMap(cert, lesson.order, DEFAULT_VOICE);
+      // يجلب فقط الصوت المولّد بإصدار النطق الحالي؛ القديم يُعاد توليده تلقائياً
+      const existing = await loadLessonAudioMap(cert, lesson.order, DEFAULT_VOICE, SPEECH_VERSION);
       await ensureLessonAudio({
         certType: cert,
         lessonOrder: lesson.order,
@@ -138,7 +139,7 @@ export default function OwnerLessonGenerator() {
           <div className="flex items-start gap-2 text-white/60 text-xs leading-relaxed">
             <Volume2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
             <span>
-              اضغط توليد الصوت مرة واحدة لكل الدروس. الصوت يُخزَّن مدى الحياة، والطلاب يستمعون له بلا أي توليد أو استهلاك لرصيد التكاملات.
+              اضغط توليد الصوت مرة واحدة لكل الدروس. الصوت يُخزَّن مدى الحياة، والطلاب يستمعون له بلا أي توليد أو استهلاك لرصيد التكاملات. الصوت القديم (قبل تحسين النطق) يُعاد توليده تلقائياً.
             </span>
           </div>
           <Button

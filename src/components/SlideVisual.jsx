@@ -11,18 +11,85 @@ import { BarChart3, ListOrdered, Columns2, UserRound, Table2, Quote } from "luci
  * }
  */
 
-const SCENES = {
+// مشاهد الصور حسب حدث الشريحة — تُستخدم في بطاقة "image" وكخلفية لكل شريحة في مشغّل الفيديو.
+export const SCENES = {
   strategy: "/images/scene-strategy.jpg",
   data: "/images/scene-data.jpg",
   training: "/images/scene-training.jpg",
   people: "/images/scene-people.jpg",
+  interview: "/images/scene-interview.jpg",
+  leadership: "/images/scene-leadership.jpg",
+  conflict: "/images/scene-conflict.jpg",
+  change: "/images/scene-change.jpg",
+  compensation: "/images/scene-compensation.jpg",
+  safety: "/images/scene-safety.jpg",
 };
+
+export const SCENE_KEYS = Object.keys(SCENES);
+
+// كلمات مفتاحية عربية/إنجليزية لاختيار الصورة المناسبة لموضوع الشريحة.
+const SCENE_KEYWORDS = [
+  ["interview", ["مقابل", "مرشح", "توظيف", "استقطاب", "تعيين", "Onboarding", "اندماج", "فحص", "عرض وظيفي"]],
+  ["compensation", ["أجر", "رواتب", "راتب", "تعويض", "حوافز", "حافز", "مزايا", "مكافآ", "العلاو", "عدالة داخلية"]],
+  ["safety", ["سلامة", "صحة مهنية", "حوادث", "حادث", "وقاية", "طوارئ", "مخاطر", "بيئة عمل آمنة"]],
+  ["conflict", ["نزاع", "خلاف", "شكوى", "تأديب", "تحقيق", "أخلاق", "سلوك مهني", "إبلاغ", "انتقام", "وساطة", "تحرش", "تمييز"]],
+  ["change", ["تغيير", "تحوّل", "التحول", "إعادة تنظيم", "دمج", "استحواذ", "مقاومة", "ADKAR", "إطلاق نظام"]],
+  ["data", ["بيانات", "تحليل", "تحليلات", "مؤشر", "قياس", "إحصاء", "تقرير", "تقارير", "مقاييس", "لوحة قيادة"]],
+  ["training", ["تدريب", "تعلّم", "تعلم", "تطوير", "كفايات", "كفاءات", "مهار", "تأهيل", "كيركباتريك"]],
+  ["leadership", ["قياد", "قائد", "قادة", "مدير", "نفوذ", "مجلس", "حوكمة", "شراكة", "اجتماع"]],
+  ["strategy", ["استراتيج", "تخطيط", "رؤية", "رسالة", "أهداف", "تنافس", "مستقبل", "قوى عاملة", "نموذج العمل"]],
+  ["people", ["موظف", "فريق", "مواهب", "ثقافة", "انخراط", "احتفاظ", "علاقات", "موارد بشرية", "تواصل", "إدارة الأداء"]],
+];
+
+function sceneKeyFromText(text) {
+  const hay = String(text || "");
+  if (!hay.trim()) return "";
+  for (const [key, words] of SCENE_KEYWORDS) {
+    if (words.some((w) => hay.includes(w))) return key;
+  }
+  return "";
+}
 
 export function resolveScene(scene) {
   if (!scene) return SCENES.strategy;
-  if (SCENES[scene]) return SCENES[scene];
-  if (/^(https?:)?\//.test(scene)) return scene;
-  return SCENES.strategy;
+  const s = String(scene).trim();
+  if (SCENES[s]) return SCENES[s];
+  if (/^(https?:)?\//.test(s)) return s;
+  const byText = sceneKeyFromText(s);
+  return byText ? SCENES[byText] : SCENES.strategy;
+}
+
+/**
+ * يختار صورة الخلفية للشريحة حسب حدثها:
+ * bgScene المحدّد من المحتوى، ثم مشهد العنصر المرئي، ثم كلمات العنوان/النقاط/النص.
+ */
+export function resolveSlideScene(slide, idx = 0) {
+  const visual = slide?.visual || {};
+  if (visual.type === "image" && visual.scene) {
+    const s = String(visual.scene).trim();
+    if (SCENES[s]) return SCENES[s];
+    if (/^(https?:)?\//.test(s)) return s;
+  }
+  const raw = String(slide?.bgScene || visual.scene || "").trim();
+  if (SCENES[raw]) return SCENES[raw];
+  if (/^(https?:)?\//.test(raw)) return raw;
+  const byRaw = sceneKeyFromText(raw);
+  if (byRaw) return SCENES[byRaw];
+
+  const hay = [
+    slide?.heading,
+    slide?.takeaway,
+    visual.title,
+    visual.caption,
+    visual.context,
+    visual.statLabel,
+    visual.quote,
+    visual.text,
+    ...(Array.isArray(slide?.bullets) ? slide.bullets : []),
+  ].filter(Boolean).join(" ");
+  const byText = sceneKeyFromText(hay);
+  if (byText) return SCENES[byText];
+  return SCENES[SCENE_KEYS[Math.abs(Number(idx) || 0) % SCENE_KEYS.length]];
 }
 
 export default function SlideVisual({ visual, dark = true, className = "" }) {
