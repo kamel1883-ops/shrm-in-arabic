@@ -41,6 +41,62 @@ function partToHtml(cert, outline, slides) {
   return body;
 }
 
+// ---------- تخطيط PowerPoint عربي (RTL) بلا تداخل ----------
+const SLIDE_W = 13.333;
+const SLIDE_H = 7.5;
+const MARGIN = 0.55;
+const CONTENT_W = SLIDE_W - MARGIN * 2;
+const RTL_TEXT = { rtlMode: true, lang: "ar-SA", fontFace: "Arial" };
+
+function estimateLines(text, widthIn, fontSize) {
+  const charsPerLine = Math.max(6, Math.floor((widthIn * 72) / (fontSize * 0.6)));
+  return String(text || "").split("\n").reduce((sum, line) => {
+    if (!line.trim()) return sum + 0.4;
+    return sum + Math.ceil(line.length / charsPerLine);
+  }, 0);
+}
+
+// ارتفاع تقديري بالبوصة مع هامش أمان حتى لا تتداخل الصناديق
+function textHeight(text, widthIn, fontSize, lineMult = 1.25) {
+  const lines = estimateLines(text, widthIn, fontSize);
+  const raw = (lines * fontSize * 1.5 * lineMult) / 72 + 0.12;
+  return raw * 1.08 + 0.06;
+}
+
+// تقسيم النص إلى أجزاء كل جزء يتسع في ارتفاع محدد
+function splitToFit(text, widthIn, fontSize, lineMult, maxHeight) {
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  if (textHeight(text, widthIn, fontSize, lineMult) <= maxHeight) return [text];
+  const pieces = [];
+  let cur = "";
+  for (const w of words) {
+    const test = cur ? `${cur} ${w}` : w;
+    if (cur && textHeight(test, widthIn, fontSize, lineMult) > maxHeight) {
+      pieces.push(cur);
+      cur = w;
+    } else {
+      cur = test;
+    }
+  }
+  if (cur) pieces.push(cur);
+  return pieces;
+}
+
+// اختيار حجم خط للعنصر المرئي بحيث يتسع في عموده
+function fitVisual(text, widthIn, heightIn) {
+  let font = 11.5;
+  while (font > 8 && textHeight(text, widthIn - 0.3, font, 1.15) > heightIn - 0.3) font -= 0.5;
+  let out = String(text || "");
+  if (textHeight(out, widthIn - 0.3, font, 1.15) > heightIn - 0.3) {
+    const lines = out.split("\n");
+    while (lines.length > 1 && textHeight(`${lines.join("\n")}\n…`, widthIn - 0.3, font, 1.15) > heightIn - 0.3) lines.pop();
+    if (lines.length < String(text).split("\n").length) lines.push("…");
+    out = lines.join("\n");
+  }
+  return { font, text: out };
+}
+
 export default function OwnerBookManager() {
   const [cert, setCert] = useState("SHRM-CP");
   const [records, setRecords] = useState({});
@@ -111,47 +167,104 @@ export default function OwnerBookManager() {
     setErr("");
     try {
       const pptx = new pptxgen();
-      pptx.layout = "LAYOUT_16x9";
+      pptx.layout = "LAYOUT_WIDE"; // 13.333 × 7.5 بوصة (16:9)
       pptx.rtlMode = true;
       pptx.author = "شرم بالعربي";
       pptx.title = outline.title;
 
       const cover = pptx.addSlide();
       cover.background = { color: "0A0F1E" };
-      cover.addText("شرم بالعربي", { x: 0.6, y: 1.2, w: 8.8, h: 0.8, align: "center", fontSize: 40, bold: true, color: "F59E0B", fontFace: "Arial" });
-      cover.addText(outline.title, { x: 0.6, y: 2.1, w: 8.8, h: 1.0, align: "center", fontSize: 26, color: "FFFFFF", fontFace: "Arial", bold: true });
-      cover.addText(`${c} · الجزء ${outline.part} من 5 · ${slides.length} صفحة`, { x: 0.6, y: 3.3, w: 8.8, h: 0.5, align: "center", fontSize: 16, color: "9DB4FF", fontFace: "Arial" });
+      cover.addText("شرم بالعربي", { ...RTL_TEXT, x: 0.6, y: 1.4, w: CONTENT_W, h: 0.95, align: "center", fontSize: 40, bold: true, color: "F59E0B" });
+      cover.addText(outline.title, { ...RTL_TEXT, x: 0.9, y: 2.5, w: SLIDE_W - 1.8, h: 1.1, align: "center", fontSize: 26, color: "FFFFFF", bold: true, lineSpacingMultiple: 1.15 });
+      cover.addText(`${c} · الجزء ${outline.part} من 5 · ${slides.length} صفحة`, { ...RTL_TEXT, x: 0.6, y: 3.9, w: CONTENT_W, h: 0.5, align: "center", fontSize: 16, color: "9DB4FF" });
 
-      slides.forEach((s, i) => {
-        const sl = pptx.addSlide();
-        sl.background = { color: "0D1A35" };
-        sl.addText(`${i + 1}`, { x: 0.35, y: 0.3, w: 0.7, h: 0.5, align: "center", valign: "middle", fontSize: 16, bold: true, color: "F59E0B", fill: { color: "1B2440" }, fontFace: "Arial" });
-        sl.addText(`${outline.title} · ${c}`, { x: 1.2, y: 0.3, w: 8.2, h: 0.4, align: "right", fontSize: 11, color: "9DB4FF", fontFace: "Arial" });
-        sl.addText(s.heading || "", { x: 0.5, y: 0.95, w: 9.0, h: 0.75, align: "right", fontSize: 24, bold: true, color: "F59E0B", fontFace: "Arial" });
-
-        const bullets = (s.bullets || []).map((b) => `• ${b}`).join("\n");
-        if (bullets) {
-          sl.addText(bullets, { x: 5.0, y: 1.85, w: 4.5, h: 2.6, align: "right", valign: "top", fontSize: 13, color: "FFFFFF", fontFace: "Arial", lineSpacingMultiple: 1.3 });
-        }
-        const body = String(s.body || "");
-        sl.addText(body.slice(0, 1150) + (body.length > 1150 ? "…" : ""), {
-          x: 0.5, y: 1.85, w: bullets ? 4.3 : 9.0, h: 2.6, align: "right", valign: "top",
-          fontSize: 12, color: "D7DEEA", fontFace: "Arial", lineSpacingMultiple: 1.25,
-        });
-
+      let pageNo = 0;
+      slides.forEach((s) => {
+        const heading = String(s.heading || "").trim();
+        const bullets = (s.bullets || []).map((b) => `• ${String(b).trim()}`).filter((b) => b.length > 2);
+        const bodyText = String(s.body || "").trim();
         const vl = visualLines(s.visual);
-        if (vl.length) {
-          sl.addText([{ text: (s.visual.title ? s.visual.title + "\n" : "") + vl.join("\n") }], {
-            x: 0.5, y: 4.55, w: 9.0, h: 1.65, align: "right", valign: "top",
-            fontSize: 11, color: "FDE68A", fill: { color: "16264A" }, fontFace: "Arial", lineSpacingMultiple: 1.2,
-          });
+        const visualText = vl.length ? `${s.visual?.title ? s.visual.title + "\n" : ""}${vl.join("\n")}` : "";
+        const takeaway = s.takeaway ? `الخلاصة: ${s.takeaway}` : "";
+
+        // حساب المواضع الرأسية أولاً حتى لا يتداخل أي صندوق مع الآخر
+        const titleH = Math.min(1.25, Math.max(0.55, textHeight(heading, CONTENT_W, 23, 1.15)));
+        const contentTop = 0.85 + titleH + 0.22;
+        const takeH = takeaway ? Math.min(0.85, Math.max(0.5, textHeight(takeaway, CONTENT_W - 0.3, 12, 1.1))) : 0;
+        const takeY = SLIDE_H - 0.3 - takeH;
+        const contentBottom = takeaway ? takeY - 0.16 : SLIDE_H - 0.35;
+        const availH = contentBottom - contentTop;
+
+        const hasVisual = !!visualText;
+        const visualW = 4.2;
+        const gapX = 0.28;
+        const firstW = hasVisual ? CONTENT_W - visualW - gapX : CONTENT_W;
+        const firstX = hasVisual ? MARGIN + visualW + gapX : MARGIN;
+
+        // تدفّق المحتوى (نقاط + فقرات) موزّع على صفحات متتابعة بلا اقتطاع
+        const queue = [];
+        bullets.forEach((b) => queue.push({ text: b, bullet: true }));
+        bodyText.split(/\n+/).forEach((p) => { if (p.trim()) queue.push({ text: p.trim(), bullet: false }); });
+
+        const pages = [];
+        let pageIdx = 0;
+        let guard = 0;
+        while (queue.length && guard++ < 500) {
+          const width = pageIdx === 0 ? firstW : CONTENT_W;
+          const x = pageIdx === 0 ? firstX : MARGIN;
+          const placed = [];
+          let used = 0;
+          while (queue.length) {
+            const b = queue[0];
+            const fontSize = b.bullet ? 13 : 12.5;
+            const lineMult = b.bullet ? 1.3 : 1.35;
+            const gap = placed.length ? 0.12 : 0;
+            const h = textHeight(b.text, width - 0.24, fontSize, lineMult);
+            const capacity = availH - used - gap;
+            if (h <= capacity) {
+              placed.push({ ...b, fontSize, lineMult, h, x, w: width, y: contentTop + used + gap });
+              used += gap + h;
+              queue.shift();
+              continue;
+            }
+            if (placed.length) break;
+            const pieces = splitToFit(b.text, width - 0.24, fontSize, lineMult, availH);
+            if (pieces.length > 1) {
+              queue.splice(0, 1, ...pieces.map((t) => ({ ...b, text: t })));
+              continue;
+            }
+            placed.push({ ...b, fontSize, lineMult, h: Math.min(h, availH), x, w: width, y: contentTop });
+            used = availH;
+            queue.shift();
+          }
+          pages.push(placed);
+          pageIdx++;
         }
-        if (s.takeaway) {
-          sl.addText(`الخلاصة: ${s.takeaway}`, {
-            x: 0.5, y: 6.3, w: 9.0, h: 0.55, align: "right", valign: "middle",
-            fontSize: 11, bold: true, color: "111827", fill: { color: "F59E0B" }, fontFace: "Arial",
+        if (!pages.length) pages.push([]);
+
+        pages.forEach((placed, pIdx) => {
+          const isFirst = pIdx === 0;
+          const isLast = pIdx === pages.length - 1;
+          const sl = pptx.addSlide();
+          sl.background = { color: "0D1A35" };
+          pageNo++;
+          sl.addText(String(pageNo), { ...RTL_TEXT, x: MARGIN, y: 0.3, w: 0.6, h: 0.42, align: "center", valign: "middle", fontSize: 14, bold: true, color: "F59E0B", fill: { color: "1B2440" } });
+          sl.addText(`${outline.title} · ${c}`, { ...RTL_TEXT, x: MARGIN + 0.75, y: 0.3, w: CONTENT_W - 0.75, h: 0.42, align: "right", valign: "middle", fontSize: 10.5, color: "9DB4FF" });
+          sl.addText(isFirst ? heading : `${heading} (تابع)`, { ...RTL_TEXT, x: MARGIN, y: 0.85, w: CONTENT_W, h: titleH, align: "right", valign: "middle", fontSize: 23, bold: true, color: "F59E0B", lineSpacingMultiple: 1.1 });
+
+          if (isFirst && hasVisual) {
+            const v = fitVisual(visualText, visualW, availH);
+            sl.addText(v.text, { ...RTL_TEXT, x: MARGIN, y: contentTop, w: visualW, h: availH, align: "right", valign: "top", fontSize: v.font, color: "FDE68A", fill: { color: "16264A" }, lineSpacingMultiple: 1.15 });
+          }
+
+          placed.forEach((b) => {
+            sl.addText(b.text, { ...RTL_TEXT, x: b.x, y: b.y, w: b.w, h: Math.max(0.3, b.h), align: "right", valign: "top", fontSize: b.fontSize, color: b.bullet ? "FFFFFF" : "D7DEEA", lineSpacingMultiple: b.lineMult });
           });
-        }
+
+          if (isLast && takeaway) {
+            sl.addText(takeaway, { ...RTL_TEXT, x: MARGIN, y: takeY, w: CONTENT_W, h: takeH, align: "right", valign: "middle", fontSize: 12, bold: true, color: "111827", fill: { color: "F59E0B" } });
+          }
+        });
       });
 
       await pptx.writeFile({ fileName: `كتاب-${c}-الجزء-${outline.part}.pptx` });

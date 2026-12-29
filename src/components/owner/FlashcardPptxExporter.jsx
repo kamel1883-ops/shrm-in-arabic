@@ -4,6 +4,20 @@ import { Button } from "@/components/ui/button";
 import pptxgen from "pptxgenjs";
 import { Loader2, Download, Layers, AlertCircle } from "lucide-react";
 
+const RTL_TEXT = { rtlMode: true, lang: "ar-SA", fontFace: "Arial" };
+
+function fitFontSize(text, widthIn, heightIn, maxFont, minFont) {
+  const charsPerLineAt = (font) => Math.max(6, Math.floor((widthIn * 72) / (font * 0.6)));
+  const heightAt = (font) => {
+    const cpl = charsPerLineAt(font);
+    const lines = String(text || "").split("\n").reduce((sum, l) => sum + (l.trim() ? Math.ceil(l.length / cpl) : 0.4), 0);
+    return ((lines * font * 1.5) / 72 + 0.12) * 1.08 + 0.06;
+  };
+  let font = maxFont;
+  while (font > minFont && heightAt(font) > heightIn) font -= 1;
+  return font;
+}
+
 /**
  * يصدّر فلاش كاردز دورة محدّدة كعرض تقديمي PowerPoint (.pptx):
  * شريحة غلاف + شريحة لكل بطاقة (السؤال أعلى + الإجابة أسفل) بتصميم كحلي/ذهبي موحّد.
@@ -52,33 +66,37 @@ export default function FlashcardPptxExporter({ cert }) {
     setBusy(true);
     try {
       const pptx = new pptxgen();
-      pptx.layout = "LAYOUT_16x9";
+      pptx.layout = "LAYOUT_WIDE"; // 13.333 × 7.5 بوصة
       pptx.rtlMode = true;
       pptx.author = "شرم بالعربي";
       pptx.title = `فلاش كاردز — ${cert}`;
+      const W = 13.333;
+      const CW = W - 1.2;
 
       // شريحة الغلاف
       const cover = pptx.addSlide();
       cover.background = { color: "0A0F1E" };
-      cover.addText("شرم بالعربي", { x: 0.6, y: 1.3, w: 8.8, h: 0.9, align: "center", fontSize: 42, bold: true, color: "F59E0B", fontFace: "Arial" });
-      cover.addText(`فلاش كاردز — ${cert}`, { x: 0.6, y: 2.3, w: 8.8, h: 0.7, align: "center", fontSize: 28, color: "FFFFFF", fontFace: "Arial" });
+      cover.addText("شرم بالعربي", { ...RTL_TEXT, x: 0.6, y: 1.35, w: CW, h: 0.95, align: "center", fontSize: 40, bold: true, color: "F59E0B" });
+      cover.addText(`فلاش كاردز — ${cert}`, { ...RTL_TEXT, x: 0.6, y: 2.45, w: CW, h: 0.75, align: "center", fontSize: 28, color: "FFFFFF" });
       const cTitle = courses.find((c) => c.id === selCourse)?.title || cert;
-      cover.addText(cTitle, { x: 1.2, y: 3.15, w: 7.6, h: 0.6, align: "center", fontSize: 18, color: "9DB4FF", fontFace: "Arial" });
-      cover.addText(`${cards.length} بطاقة`, { x: 0.6, y: 3.9, w: 8.8, h: 0.5, align: "center", fontSize: 18, color: "FFFFFF", fontFace: "Arial" });
+      cover.addText(cTitle, { ...RTL_TEXT, x: 1.2, y: 3.35, w: W - 2.4, h: 0.7, align: "center", fontSize: 18, color: "9DB4FF" });
+      cover.addText(`${cards.length} بطاقة`, { ...RTL_TEXT, x: 0.6, y: 4.25, w: CW, h: 0.5, align: "center", fontSize: 18, color: "FFFFFF" });
 
       cards.forEach((card, i) => {
         const s = pptx.addSlide();
         s.background = { color: "0D1A35" };
         // شارة الرقم
-        s.addText(String(i + 1), { x: 4.3, y: 0.25, w: 1.4, h: 0.7, align: "center", valign: "middle", fontSize: 24, bold: true, color: "F59E0B", fill: { color: "1B2440" }, fontFace: "Arial" });
+        s.addText(String(i + 1), { ...RTL_TEXT, x: (W - 1.4) / 2, y: 0.28, w: 1.4, h: 0.62, align: "center", valign: "middle", fontSize: 22, bold: true, color: "F59E0B", fill: { color: "1B2440" } });
         // السؤال
-        s.addText("السؤال", { x: 0.4, y: 1.1, w: 9.2, h: 0.4, align: "center", fontSize: 13, color: "9DB4FF", bold: true, fontFace: "Arial" });
-        s.addText(card.front_text || "", { x: 0.4, y: 1.5, w: 9.2, h: 2.3, align: "center", valign: "middle", fontSize: 24, color: "FFFFFF", fontFace: "Arial" });
+        s.addText("السؤال", { ...RTL_TEXT, x: 0.6, y: 1.1, w: CW, h: 0.35, align: "center", fontSize: 13, color: "9DB4FF", bold: true });
+        const qFont = fitFontSize(card.front_text || "", CW - 0.5, 2.25, 26, 14);
+        s.addText(card.front_text || "", { ...RTL_TEXT, x: 0.6, y: 1.5, w: CW, h: 2.35, align: "center", valign: "middle", fontSize: qFont, color: "FFFFFF", lineSpacingMultiple: 1.15 });
         // فاصل
-        s.addShape(pptx.ShapeType.line, { x: 2.5, y: 4.0, w: 5, h: 0, line: { color: "F59E0B", width: 1.5 } });
+        s.addShape(pptx.ShapeType.line, { x: 2.67, y: 4.08, w: 8, h: 0, line: { color: "F59E0B", width: 1.5 } });
         // الإجابة
-        s.addText("الإجابة", { x: 0.4, y: 4.2, w: 9.2, h: 0.4, align: "center", fontSize: 13, color: "F59E0B", bold: true, fontFace: "Arial" });
-        s.addText(card.back_text || "", { x: 0.4, y: 4.6, w: 9.2, h: 2.3, align: "center", valign: "middle", fontSize: 22, color: "E5E7EB", fontFace: "Arial" });
+        s.addText("الإجابة", { ...RTL_TEXT, x: 0.6, y: 4.22, w: CW, h: 0.35, align: "center", fontSize: 13, color: "F59E0B", bold: true });
+        const aFont = fitFontSize(card.back_text || "", CW - 0.5, 2.35, 24, 13);
+        s.addText(card.back_text || "", { ...RTL_TEXT, x: 0.6, y: 4.62, w: CW, h: 2.45, align: "center", valign: "middle", fontSize: aFont, color: "E5E7EB", lineSpacingMultiple: 1.15 });
       });
 
       await pptx.writeFile({ fileName: `فلاش-كاردز-${cert}.pptx` });

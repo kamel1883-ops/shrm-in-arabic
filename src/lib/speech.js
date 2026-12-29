@@ -1,22 +1,19 @@
 import { base44 } from "@/api/base44Client";
 
-// أصوات Base44 المدعومة للعربية — نستخدم "honey" افتراضياً لأنه أدفأ وأنسب للشرح التعليمي.
+// صوت دروس الفيديو: صوت رجل عربي فصيح واضح (يُولَّد عبر AI Gateway في دالة generateLessonAudio).
 export const SPEECH_VOICES = [
-  { id: "honey", label: "هَني — دافئ وهادئ" },
-  { id: "sunny", label: "سَني — مشرق" },
-  { id: "river", label: "ريفر — متوازن" },
-  { id: "storm", label: "ستورم — رسمي موثوق" },
-  { id: "spark", label: "سبارك — نشيط" },
+  { id: "ar_male_onyx", label: "راوي — صوت رجل عربي فصيح" },
 ];
 
-export const DEFAULT_VOICE = "honey";
+export const DEFAULT_VOICE = "ar_male_onyx";
 
-// إصدار نص النطق: نرفعه عند تغيير قواعد النطق حتى يعيد المالك توليد الصوت المخزّن.
-export const SPEECH_VERSION = 2;
+// إصدار نص النطق: نرفعه عند تغيير قواعد النطق أو الصوت حتى يعيد المالك توليد الصوت المخزّن.
+export const SPEECH_VERSION = 3;
 
 export function getSavedVoice() {
   try {
-    return localStorage.getItem("shrm_voice") || DEFAULT_VOICE;
+    const v = localStorage.getItem("shrm_voice");
+    return SPEECH_VOICES.some((x) => x.id === v) ? v : DEFAULT_VOICE;
   } catch {
     return DEFAULT_VOICE;
   }
@@ -26,26 +23,101 @@ export function saveVoice(voice) {
   try { localStorage.setItem("shrm_voice", voice); } catch {}
 }
 
+// مصطلحات لاتينية شائعة تُنطق بالعربية بدل ترك الحروف اللاتينية لمحرّك الصوت.
+const LATIN_TERMS = [
+  [/\bSHRM\s*[-–—]?\s*SCP\b/gi, " إس إتش آر إم سينيور سيرتيفايد بروفيشونال "],
+  [/\bSHRM\s*[-–—]?\s*CP\b/gi, " إس إتش آر إم سيرتيفايد بروفيشونال "],
+  [/\bSHRM\s+BASK\b/gi, " إس إتش آر إم باسك "],
+  [/\bSHRM\b/gi, " إس إتش آر إم "],
+  [/\bBASK\b/gi, " باسك "],
+  [/\bHRIS\b/gi, " إتش آر آي إس "],
+  [/\bHRMS\b/gi, " إتش آر إم إس "],
+  [/\bHRBP\b/gi, " إتش آر بي بي "],
+  [/\bHRM\b/gi, " إتش آر إم "],
+  [/\bHRD\b/gi, " إتش آر دي "],
+  [/\bHR\b/gi, " إتش آر "],
+  [/\bKPIs?\b/gi, " مؤشرات الأداء الرئيسية "],
+  [/\bROI\b/gi, " العائد على الاستثمار "],
+  [/\bSWOT\b/gi, " سوات "],
+  [/\bPESTLE?\b/gi, " بستل "],
+  [/\bSMART\b/gi, " سمارت "],
+  [/\bSTAR\b/gi, " ستار "],
+  [/\bADKAR\b/gi, " أدكار "],
+  [/\bSJT\b/gi, " إس جيه تي "],
+  [/\bDEI\b/gi, " التنوع والمساواة والشمول "],
+  [/\bEEO\b/gi, " إي إي أو "],
+  [/\bOSHA\b/gi, " أوشا "],
+  [/\bFLSA\b/gi, " إف إل إس إيه "],
+  [/\bFMLA\b/gi, " إف إم إل إيه "],
+  [/\bHIPAA\b/gi, " هيبا "],
+  [/\bATS\b/gi, " إيه تي إس "],
+  [/\bLMS\b/gi, " إل إم إس "],
+  [/\bLXP\b/gi, " إل إكس بي "],
+  [/\bSOPs?\b/gi, " إجراءات التشغيل القياسية "],
+  [/\bRFP\b/gi, " طلب عرض سعر "],
+  [/\bMOU\b/gi, " مذكرة تفاهم "],
+  [/\bNDA\b/gi, " اتفاقية سرية "],
+  [/\bESG\b/gi, " إي إس جي "],
+  [/\bCSR\b/gi, " المسؤولية الاجتماعية للشركات "],
+  [/\bCHRO\b/gi, " مدير الموارد البشرية "],
+  [/\bCEO\b/gi, " الرئيس التنفيذي "],
+  [/\bCFO\b/gi, " المدير المالي "],
+  [/\bCOO\b/gi, " مدير العمليات "],
+  [/\bCTO\b/gi, " مدير التقنية "],
+  [/\bSVP\b/gi, " نائب رئيس أول "],
+  [/\bVP\b/gi, " نائب الرئيس "],
+  [/\bMBA\b/gi, " ماجستير إدارة الأعمال "],
+  [/\bPhD\b/gi, " دكتوراه "],
+  [/\bL&D\b/gi, " التعلم والتطوير "],
+  [/\bT&D\b/gi, " التدريب والتطوير "],
+  [/\bC&B\b/gi, " التعويضات والمزايا "],
+  [/\bO\*NET\b/gi, " أو نت "],
+  [/\bONET\b/gi, " أو نت "],
+  [/\bKSAOs?\b/gi, " كيه إس إيه أو "],
+  [/\bADDIE\b/gi, " أدي "],
+  [/\bQ1\b/gi, " الربع الأول "],
+  [/\bQ2\b/gi, " الربع الثاني "],
+  [/\bQ3\b/gi, " الربع الثالث "],
+  [/\bQ4\b/gi, " الربع الرابع "],
+];
+
 /**
- * يحوّل النص إلى صيغة نطق عربية واضحة:
- * - SHRM-CP تُنطق: إس إتش آر إم، سيرتيفايد بروفيشونال
- * - SHRM-SCP تُنطق: إس إتش آر إم، سينيور سيرتيفايد بروفيشونال
- * - الاختصارات اللاتينية الشائعة تُكتب صوتياً بالعربية.
+ * يحوّل النص إلى نص عربي خالص مناسب للنطق:
+ * - يستبدل الاختصارات والمصطلحات اللاتينية المعروفة بصيغتها العربية.
+ * - يحذف أي حروف أو كلمات إنجليزية متبقية (كانت تسبب نطقاً غريباً).
+ * - يحذف الرموز والروابط والإيموجي والتنسيق، ويحوّل & إلى «و» و % إلى «بالمئة».
  * يُستخدم عند توليد الصوت فقط؛ النص المعروض للطالب يبقى كما هو.
  */
 export function toSpeechText(text) {
   let s = String(text || "");
   if (!s.trim()) return "";
-  s = s.replace(/[«»"“”*_#]/g, " ");
-  s = s.replace(/\bSHRM\s*[-–—]?\s*SCP\b/gi, " إس إتش آر إم، سينيور سيرتيفايد بروفيشونال ");
-  s = s.replace(/\bSHRM\s*[-–—]?\s*CP\b/gi, " إس إتش آر إم، سيرتيفايد بروفيشونال ");
-  s = s.replace(/\bSHRM\b/gi, " إس إتش آر إم ");
-  s = s.replace(/\bSCP\b/g, " سينيور سيرتيفايد بروفيشونال ");
-  s = s.replace(/\bCP\b/g, " سيرتيفايد بروفيشونال ");
-  s = s.replace(/\bADKAR\b/g, " أدكار ");
-  s = s.replace(/\bSJT\b/g, " إس جيه تي ");
-  s = s.replace(/\bHR\b/g, " إتش آر ");
-  s = s.replace(/\s+/g, " ").trim();
+  // محارف اتجاه/عرض وروابط وتنسيق
+  s = s.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, " ");
+  s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, " ");
+  s = s.replace(/https?:\/\/\S+|www\.\S+/gi, " ");
+  s = s.replace(/[\*_#`>~|^]/g, " ");
+  // عروض الأسعار والشرطات والرموز بين الأرقام
+  s = s.replace(/(\d)[,٬](\d)/g, "$1$2").replace(/(\d)[,٬](\d)/g, "$1$2");
+  // المصطلحات المعروفة قبل حذف اللاتينية
+  for (const [re, rep] of LATIN_TERMS) s = s.replace(re, rep);
+  // أي كلمة لاتينية متبقية (تشمل اختصارات وأسماء إنجليزية) تُحذف
+  s = s.replace(/[A-Za-z0-9]*[A-Za-z][A-Za-z0-9'’._-]*/g, " ");
+  // رموز أخرى
+  s = s.replace(/&/g, " و ");
+  s = s.replace(/%/g, " بالمئة ");
+  s = s.replace(/\s*[\/\\]\s*/g, "، ");
+  s = s.replace(/[=+]/g, " ");
+  s = s.replace(/[\(\)\[\]\{\}<>«»"“”'’`]/g, " ");
+  // إبقاء العربية والأرقام وعلامات الوقف فقط
+  s = s.replace(/[^\u0600-\u06FF\u0750-\u077F0-9\s\.،؛:!?؟]/g, " ");
+  // تنظيف علامات الوقف والمسافات
+  s = s.replace(/\s+([،؛:!?؟.])/g, "$1");
+  s = s.replace(/([،؛:!?؟])(?=[^\s\d])/g, "$1 ");
+  s = s.replace(/([،؛:])(?:\s*[،؛:])+/g, "$1");
+  s = s.replace(/\.{2,}/g, ".");
+  s = s.replace(/(^|\s)و\s*([،؛:!?؟.])/g, "$1$2");
+  s = s.replace(/^[\s،؛:.,\-–—]+/, "").replace(/[\s،؛:\-–—]+$/, "");
+  s = s.replace(/\s{2,}/g, " ").trim();
   return s;
 }
 
