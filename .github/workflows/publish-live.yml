@@ -1,0 +1,36 @@
+name: Publish live
+
+# ينشر آخر نسخة من فرع main على الموقع الحي تلقائياً:
+# - عند كل push إلى main
+# - عند الضغط على زر «نشر آخر نسخة للموقع الحي» في بوابة المالك
+# - يدوياً من تبويب Actions في GitHub
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-live
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build and publish to live
+        env:
+          BASE44_TOKEN: ${{ secrets.BASE44_TOKEN }}
+          BASE44_APP_ID: 6a6dcc665d711f7ab11f51c9
+        run: bash deploy/publish-live.sh --no-pull

@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import SHRMLogo from "@/components/SHRMLogo";
-import { Mail, Lock, Loader2, LogOut, Users, BookOpen, FileCheck, BarChart3, ShieldAlert, ArrowLeft, LayoutDashboard, Settings, Ticket } from "lucide-react";
+import { Mail, Lock, Loader2, LogOut, Users, BookOpen, FileCheck, BarChart3, ShieldAlert, ArrowLeft, LayoutDashboard, Settings, Ticket, Rocket } from "lucide-react";
 import OwnerManagement from "@/components/owner/OwnerManagement";
 import OwnerCouponManager from "@/components/owner/OwnerCouponManager";
+import OwnerDeploy from "@/components/owner/OwnerDeploy";
+import useIdleLogout from "@/hooks/useIdleLogout";
 
 export default function Owner() {
   const [authed, setAuthed] = useState(false);
@@ -18,7 +20,10 @@ export default function Owner() {
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(false);
   const [denied, setDenied] = useState(false);
-  const [section, setSection] = useState("stats"); // "stats" | "manage"
+  const [section, setSection] = useState("stats"); // "stats" | "manage" | "coupons" | "deploy"
+
+  // تسجيل الخروج تلقائياً بعد 5 دقائق من عدم النشاط في بوابة المالك
+  useIdleLogout({ enabled: authed });
 
   useEffect(() => {
     (async () => {
@@ -163,6 +168,10 @@ export default function Owner() {
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-colors ${section === "coupons" ? "bg-yellow-400/15 text-yellow-400 border border-yellow-400/40" : "text-white/50 hover:bg-white/5 hover:text-white border border-transparent"}`}>
             <Ticket className="w-4 h-4" /> أكواد الخصم
           </button>
+          <button onClick={() => setSection("deploy")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-colors ${section === "deploy" ? "bg-yellow-400/15 text-yellow-400 border border-yellow-400/40" : "text-white/50 hover:bg-white/5 hover:text-white border border-transparent"}`}>
+            <Rocket className="w-4 h-4" /> النشر
+          </button>
           <Link to="/" className="px-3 py-1.5 rounded-lg text-sm text-white/50 hover:bg-white/5 hover:text-white transition-colors">الرئيسية</Link>
           <Button variant="ghost" size="sm" className="text-white/50 hover:bg-white/5 hover:text-white" onClick={handleLogout}>
             <LogOut className="w-4 h-4 ml-1" /> خروج
@@ -175,11 +184,14 @@ export default function Owner() {
         <p className="text-white/50 mb-8">
           {section === "stats" ? "إحصائيات حقيقية لعملاء المنصة واشتراكاتهم"
             : section === "coupons" ? "إنشاء وإدارة أكواد الخصم الممنوحة للعملاء"
+            : section === "deploy" ? "نشر آخر نسخة من GitHub على الموقع الحي"
             : "إدارة الدورات والوحدات والفلاش كاردز والامتحانات"}
         </p>
 
         {section === "coupons" ? (
           <OwnerCouponManager />
+        ) : section === "deploy" ? (
+          <OwnerDeploy />
         ) : section === "manage" ? (
           <OwnerManagement />
         ) : statsLoading ? (
