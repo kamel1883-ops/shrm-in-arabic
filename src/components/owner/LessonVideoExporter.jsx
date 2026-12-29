@@ -1,7 +1,8 @@
 import { useState, useRef } from "react";
-import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Loader2, Download, Film, AlertCircle, X } from "lucide-react";
+import { DEFAULT_VOICE } from "@/lib/speech";
+import { loadLessonAudioMap } from "@/lib/lessonAudio";
 
 /**
  * يبني فيديو (MP4 إن أمكن، وإلا WebM) للدرس من شرائحه + الصوت العربي المولّد (TTS).
@@ -51,29 +52,6 @@ export default function LessonVideoExporter({ lesson, cert, onClose }) {
   const canvasRef = useRef(null);
 
   const slides = lesson?.slides || [];
-  const cacheKey = (i) => `shrm_aud:${cert}:${lesson?.order}:${i}`;
-
-  async function ensureAllAudio() {
-    const urls = [];
-    setTotal(slides.length);
-    for (let i = 0; i < slides.length; i++) {
-      let url = null;
-      try { url = localStorage.getItem(cacheKey(i)); } catch {}
-      if (!url) {
-        setMsg(`جارٍ توليد صوت الشريحة ${i + 1} من ${slides.length}…`);
-        const res = await base44.integrations.Core.GenerateSpeech({
-          text: slides[i].narration,
-          voice: "storm",
-          language_code: "ar",
-        });
-        url = res?.url;
-        if (url) { try { localStorage.setItem(cacheKey(i), url); } catch {} }
-      }
-      urls.push(url);
-      setStep(i + 1);
-    }
-    return urls;
-  }
 
   function drawSlide(ctx, idx, W, H) {
     // الخلفية الكحلية المتدرّجة
@@ -182,10 +160,15 @@ export default function LessonVideoExporter({ lesson, cert, onClose }) {
     setErr("");
     setVideoUrl("");
     setStep(0);
+    setTotal(slides.length);
     setPhase("audio");
+    setMsg("جارٍ تحميل الصوت المخزَّن…");
     try {
-      const urls = await ensureAllAudio();
-      if (urls.some((u) => !u)) throw new Error("تعذّر توليد الصوت لبعض الشرائح. حاول مجددًا.");
+      const map = await loadLessonAudioMap(cert, lesson?.order, DEFAULT_VOICE);
+      const urls = slides.map((_, i) => map[i] || null);
+      if (urls.some((u) => !u)) {
+        throw new Error("صوت هذا الدرس غير مجهّز. جهّزه أولاً من تبويب «توليد الدروس» ثم أعد المحاولة.");
+      }
 
       const mime = pickMime();
       const isMp4 = mime.startsWith("video/mp4");
@@ -267,7 +250,7 @@ export default function LessonVideoExporter({ lesson, cert, onClose }) {
         {phase === "idle" && (
           <>
             <div className="rounded-lg border border-yellow-500/20 p-3 mb-4 text-xs text-white/55 leading-relaxed" style={{ background: "rgba(245,158,11,0.06)" }}>
-              سيتم توليد الصوت العربي لكل شريحة (إن لم يكن مخزّنًا) ثم تسجيل فيديو يجمع الشرائح مع الصوت.
+              سيتم استخدام الصوت العربي المجهّز والمخزَّن للدرس (بدون توليد جديد)، ثم تسجيل فيديو يجمع الشرائح مع الصوت.
               يستغرق التسجيل وقتًا حقيقيًا تقريبًا مساويًا لمدة الدرس — يُرجى إبقاء هذه النافذة وتبويبها مفتوحًا حتى الاكتمال.
             </div>
             <Button className="w-full" style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)", color: "#000" }} onClick={generate}>

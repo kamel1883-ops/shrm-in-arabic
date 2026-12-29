@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import SHRMLogo from "@/components/SHRMLogo";
 import SlideVisual from "@/components/SlideVisual";
 import { Button } from "@/components/ui/button";
 import { Play, Pause, ChevronRight, ChevronLeft, Loader2, CheckCircle2, Volume2, RotateCcw, Settings2, Captions } from "lucide-react";
-import { SPEECH_VOICES, getSavedVoice, saveVoice, fetchSpeechUrl, buildNarrationText } from "@/lib/speech";
+import { DEFAULT_VOICE, buildNarrationText } from "@/lib/speech";
+import { loadLessonAudioMap } from "@/lib/lessonAudio";
 import { getSlideVisual } from "@/data/slideVisuals";
 
 const RATES = [0.85, 1, 1.15, 1.3];
@@ -18,68 +19,42 @@ export default function VideoLessonPlayer({ lesson, certType, enrolled, user, co
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [audioUrls, setAudioUrls] = useState({});
-  const [preparing, setPreparing] = useState(false);
+  const [audioLoading, setAudioLoading] = useState(true);
   const [progress, setProgress] = useState(0);
   const [segDur, setSegDur] = useState(0);
   const [watched, setWatched] = useState(false);
   const [genError, setGenError] = useState("");
-  const [voice, setVoice] = useState(getSavedVoice());
   const [rate, setRate] = useState(1);
   const [showSettings, setShowSettings] = useState(false);
   const audioRef = useRef(null);
 
-  const cacheKey = (i) => `shrm_aud:${certType}:${lesson?.order}:${i}`;
+  const voice = DEFAULT_VOICE;
   const slide = slides[idx];
   const visual = slide?.visual || getSlideVisual(certType, lesson?.order, idx);
 
-  const loadCached = useCallback((v) => {
-    const out = {};
-    slides.forEach((_, i) => {
-      try {
-        const u = localStorage.getItem(`${cacheKey(i)}:${v}`);
-        if (u) out[i] = u;
-      } catch {}
-    });
-    return out;
-  }, [certType, lesson?.order, slides.length]);
-
-  // إعادة التهيئة عند تغيير الدرس
+  // تحميل الصوت المجهّز مسبقاً من قاعدة البيانات — بدون أي توليد أو استهلاك للرصيد
   useEffect(() => {
     if (!lesson) return;
+    let active = true;
     setIdx(0);
     setPlaying(false);
     setProgress(0);
     setSegDur(0);
     setWatched(false);
     setGenError("");
-    setAudioUrls(loadCached(voice));
-  }, [lesson?.order, certType]);
+    setAudioUrls({});
+    setAudioLoading(true);
+    loadLessonAudioMap(certType, lesson.order, voice).then((map) => {
+      if (!active) return;
+      setAudioUrls(map);
+      setAudioLoading(false);
+    });
+    return () => { active = false; };
+  }, [lesson?.order, certType, voice]);
 
-  // تغيير الصوت: أعد تحميل المخزّن لذلك الصوت
-  useEffect(() => {
-    if (!lesson) return;
-    setAudioUrls(loadCached(voice));
+  function audioMissing() {
+    setGenError("لم يُجهّز صوت هذا الدرس بعد. يُرجى المحاولة لاحقاً.");
     setPlaying(false);
-    setProgress(0);
-  }, [voice]);
-
-  async function ensureAudio(i, v = voice) {
-    if (i < 0 || i >= slides.length) return null;
-    if (audioUrls[i]) return audioUrls[i];
-    try {
-      const url = await fetchSpeechUrl({
-        text: buildNarrationText(slides[i]),
-        voice: v,
-        cacheKey: cacheKey(i),
-      });
-      if (!url) throw new Error("no url");
-      setAudioUrls((prev) => ({ ...prev, [i]: url }));
-      return url;
-    } catch (e) {
-      console.error("TTS error", e);
-      setGenError("تعذّر توليد الصوت. تأكد من الاتصال وحاول مرة أخرى.");
-      return null;
-    }
   }
 
   // وجّه الصوت عند تغيّر الحالة
@@ -94,17 +69,10 @@ export default function VideoLessonPlayer({ lesson, certType, enrolled, user, co
     }
   }, [playing, idx, audioUrls, rate]);
 
-  async function togglePlay() {
+  function togglePlay() {
     if (!playing) {
-      if (!audioUrls[idx]) {
-        setPreparing(true);
-        setGenError("");
-        const url = await ensureAudio(idx);
-        setPreparing(false);
-        if (!url) return;
-        // تحميل مسبق لصوت الشريحة التالية
-        if (idx < slides.length - 1) ensureAudio(idx + 1);
-      }
+      if (!audioUrls[idx]) { audioMissing(); return; }
+      setGenError("");
       setPlaying(true);
     } else {
       setPlaying(false);
@@ -113,11 +81,9 @@ export default function VideoLessonPlayer({ lesson, certType, enrolled, user, co
 
   function handleEnded() {
     if (idx < slides.length - 1) {
-      const ni = idx + 1;
-      setIdx(ni);
+      setIdx(idx + 1);
       setProgress(0);
       setSegDur(0);
-      if (!audioUrls[ni]) ensureAudio(ni);
     } else {
       setPlaying(false);
       markWatched();
@@ -146,25 +112,14 @@ export default function VideoLessonPlayer({ lesson, certType, enrolled, user, co
     setProgress(0);
     setSegDur(0);
     setPlaying(false);
-    if (n < slides.length - 1 && audioUrls[n]) ensureAudio(n + 1);
   }
 
-  async function replayCurrent() {
+  function replayCurrent() {
     const a = audioRef.current;
     if (!a) return;
-    if (!audioUrls[idx]) {
-      setPreparing(true);
-      const url = await ensureAudio(idx);
-      setPreparing(false);
-      if (!url) return;
-    }
+    if (!audioUrls[idx]) { audioMissing(); return; }
     setPlaying(true);
     try { a.currentTime = 0; a.play().catch(() => {}); } catch {}
-  }
-
-  function changeVoice(v) {
-    setVoice(v);
-    saveVoice(v);
   }
 
   // اختصارات لوحة المفاتيح
@@ -189,7 +144,6 @@ export default function VideoLessonPlayer({ lesson, certType, enrolled, user, co
     );
   }
 
-  const ready = !!audioUrls[idx];
   const pct = segDur ? Math.min(100, (progress / segDur) * 100) : 0;
   const overallPct = ((idx + (pct / 100)) / slides.length) * 100;
   const allDone = idx === slides.length - 1 && !playing && watched;
@@ -257,16 +211,16 @@ export default function VideoLessonPlayer({ lesson, certType, enrolled, user, co
           ))}
         </div>
 
-        {/* تجهيز الصوت */}
-        {preparing && !ready && (
+        {/* تحميل الصوت المجهّز */}
+        {audioLoading && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3" style={{ background: "rgba(10,15,30,0.75)" }}>
             <Loader2 className="w-8 h-8 text-yellow-400 animate-spin" />
-            <p className="text-white/80 text-sm">جارٍ تجهيز صوت الشرح…</p>
+            <p className="text-white/80 text-sm">جارٍ تحميل صوت الشرح…</p>
           </div>
         )}
 
         {/* زر التشغيل الوسطي */}
-        {!playing && !preparing && (
+        {!playing && !audioLoading && (
           <button onClick={togglePlay} className="absolute inset-0 z-20 flex items-center justify-center group" aria-label="تشغيل الدرس">
             <span className="w-20 h-20 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 shadow-2xl" style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)" }}>
               <Play className="w-9 h-9 text-black mr-[-4px]" fill="black" />
@@ -302,13 +256,13 @@ export default function VideoLessonPlayer({ lesson, certType, enrolled, user, co
         </Button>
 
         <div className="flex items-center gap-2">
-          <Button size="icon" onClick={togglePlay} disabled={preparing} className="rounded-full h-11 w-11 text-black" style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)" }} aria-label={playing ? "إيقاف" : "تشغيل"}>
-            {preparing ? <Loader2 className="w-5 h-5 animate-spin" /> : playing ? <Pause className="w-5 h-5" fill="black" /> : <Play className="w-5 h-5" fill="black" />}
+          <Button size="icon" onClick={togglePlay} disabled={audioLoading} className="rounded-full h-11 w-11 text-black" style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)" }} aria-label={playing ? "إيقاف" : "تشغيل"}>
+            {audioLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : playing ? <Pause className="w-5 h-5" fill="black" /> : <Play className="w-5 h-5" fill="black" />}
           </Button>
-          <Button size="icon" variant="outline" onClick={replayCurrent} disabled={preparing} className="rounded-full h-9 w-9" aria-label="إعادة الشريحة الحالية">
+          <Button size="icon" variant="outline" onClick={replayCurrent} disabled={audioLoading} className="rounded-full h-9 w-9" aria-label="إعادة الشريحة الحالية">
             <RotateCcw className="w-4 h-4" />
           </Button>
-          <Button size="icon" variant="outline" onClick={() => setShowSettings((s) => !s)} className="rounded-full h-9 w-9" aria-label="إعدادات الصوت">
+          <Button size="icon" variant="outline" onClick={() => setShowSettings((s) => !s)} className="rounded-full h-9 w-9" aria-label="إعدادات السرعة">
             <Settings2 className="w-4 h-4" />
           </Button>
         </div>
@@ -321,20 +275,6 @@ export default function VideoLessonPlayer({ lesson, certType, enrolled, user, co
       {/* إعدادات الصوت والسرعة */}
       {showSettings && (
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-3 space-y-3" dir="rtl">
-          <div>
-            <p className="text-xs font-medium text-slate-500 mb-1.5">صوت الراوي</p>
-            <div className="flex flex-wrap gap-2">
-              {SPEECH_VOICES.map((v) => (
-                <button
-                  key={v.id}
-                  onClick={() => changeVoice(v.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs border transition ${voice === v.id ? "bg-blue-700 text-white border-blue-700" : "bg-white text-slate-600 border-slate-200 hover:border-blue-300"}`}
-                >
-                  {v.label}
-                </button>
-              ))}
-            </div>
-          </div>
           <div>
             <p className="text-xs font-medium text-slate-500 mb-1.5">سرعة القراءة</p>
             <div className="flex gap-2">
@@ -360,14 +300,14 @@ export default function VideoLessonPlayer({ lesson, certType, enrolled, user, co
         ) : allDone ? (
           <p className="text-green-600 flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> تمّت مشاهدة الدرس بالكامل.</p>
         ) : (
-          <p className="text-gray-400 flex items-center gap-1.5"><Volume2 className="w-4 h-4" /> شرح صوتي عربي — اضبط الصوت والسرعة من الإعدادات.</p>
+          <p className="text-gray-400 flex items-center gap-1.5"><Volume2 className="w-4 h-4" /> شرح صوتي عربي — اضبط السرعة من الإعدادات.</p>
         )}
         <span className="text-xs text-gray-400 font-medium shrink-0">شريحة {idx + 1} / {slides.length}</span>
       </div>
 
       {/* عنصر الصوت */}
       <audio
-        key={`${idx}-${voice}`}
+        key={idx}
         ref={audioRef}
         src={audioUrls[idx] || ""}
         onEnded={handleEnded}

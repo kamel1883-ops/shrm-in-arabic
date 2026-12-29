@@ -1,0 +1,33 @@
+{
+  "name": "LessonAudio",
+  "type": "object",
+  "properties": {
+    "cert_type": {
+      "type": "string",
+      "enum": [
+        "SHRM-CP",
+        "SHRM-SCP"
+      ]
+    },
+    "lesson_order": {
+      "type": "number"
+    },
+    "slide_index": {
+      "type": "number"
+    },
+    "voice": {
+      "type": "string",
+      "default": "honey"
+    },
+    "url": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cert_type",
+    "lesson_order",
+    "slide_index",
+    "voice",
+    "url"
+  ]
+}

@@ -1,7 +1,6 @@
-import React, { useState, useRef, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, XCircle, ChevronLeft, ChevronRight, RotateCcw, Volume2, Pause, Play, Loader2, BookOpen, Clapperboard, ArrowRight } from "lucide-react";
+import { CheckCircle, XCircle, ChevronLeft, ChevronRight, RotateCcw, Volume2, Pause, Play, BookOpen, Clapperboard, ArrowRight } from "lucide-react";
 import { getScenarios } from "@/data/scenarioBank";
 
 /**
@@ -15,11 +14,8 @@ export default function ScenarioExamRunner({ certType = "SHRM-CP", onBack }) {
   const [qIdx, setQIdx] = useState(0);
   const [answers, setAnswers] = useState({});
   const [instant, setInstant] = useState(null);
-  const [audioUrl, setAudioUrl] = useState("");
-  const [preparingAudio, setPreparingAudio] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [audioErr, setAudioErr] = useState("");
-  const audioRef = useRef(null);
 
   // بناء قائمة مسطّحة من الأسئلة مع مرجع السيناريو
   const flat = scenarios.flatMap((sc) =>
@@ -28,50 +24,44 @@ export default function ScenarioExamRunner({ certType = "SHRM-CP", onBack }) {
   const current = flat[qIdx];
   const currentScenario = scenarios[sIdx];
 
-  const cacheKey = (scId) => `shrm_scn:${certType}:${scId}`;
-
-  async function ensureScenarioAudio(scId, scText) {
-    let url = null;
-    try { url = localStorage.getItem(cacheKey(scId)); } catch {}
-    if (url) { setAudioUrl(url); return url; }
-    setPreparingAudio(true);
-    setAudioErr("");
-    try {
-      const res = await base44.integrations.Core.GenerateSpeech({
-        text: scText,
-        voice: "storm",
-        language_code: "ar",
-      });
-      url = res?.url;
-      if (!url) throw new Error("no url");
-      setAudioUrl(url);
-      try { localStorage.setItem(cacheKey(scId), url); } catch {}
-    } catch (e) {
-      console.error(e);
-      setAudioErr("تعذّر توليد الصوت. يمكنك المتابعة بالقراءة.");
-    } finally {
-      setPreparingAudio(false);
-    }
-    return url;
+  // قراءة السيناريو بصوت المتصفح المدمج — بدون أي استهلاك لرصيد التكاملات
+  function stopSpeaking() {
+    try { window.speechSynthesis?.cancel(); } catch {}
   }
 
-  // عند الانتقال لسيناريو جديد جهّز صوته
+  function speakScenario(text) {
+    setAudioErr("");
+    try {
+      if (!window.speechSynthesis) {
+        setAudioErr("المتصفّح لا يدعم القارئ الصوتي. يمكنك المتابعة بالقراءة.");
+        return false;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ar-SA";
+      u.rate = 1;
+      const voices = window.speechSynthesis.getVoices?.() || [];
+      const ar = voices.find((v) => (v.lang || "").toLowerCase().startsWith("ar"));
+      if (ar) u.voice = ar;
+      u.onend = () => setPlaying(false);
+      u.onerror = () => setPlaying(false);
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch {
+      setAudioErr("تعذّر تشغيل الصوت. يمكنك المتابعة بالقراءة.");
+      return false;
+    }
+  }
+
+  // عند الانتقال لسيناريو جديد أوقف الصوت الجاري
   useEffect(() => {
     if (phase !== "running" || !currentScenario) return;
-    setAudioUrl("");
+    stopSpeaking();
     setPlaying(false);
     setAudioErr("");
-    ensureScenarioAudio(currentScenario.id, currentScenario.scenario);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, sIdx]);
 
-  // تشغيل/إيقاف الصوت
-  useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
-    if (playing && audioUrl) a.play().catch(() => {});
-    else if (!playing) a.pause();
-  }, [playing, audioUrl]);
+  useEffect(() => () => stopSpeaking(), []);
 
   function startExam() {
     setSIdx(0);
@@ -118,16 +108,18 @@ export default function ScenarioExamRunner({ certType = "SHRM-CP", onBack }) {
 
   function finishExam() {
     // إيقاف أي صوت
+    stopSpeaking();
     setPlaying(false);
     setPhase("done");
   }
 
   function toggleAudio() {
-    if (!audioUrl && !preparingAudio) {
-      ensureScenarioAudio(currentScenario.id, currentScenario.scenario).then((u) => { if (u) setPlaying(true); });
+    if (playing) {
+      stopSpeaking();
+      setPlaying(false);
       return;
     }
-    setPlaying(!playing);
+    if (speakScenario(currentScenario.scenario)) setPlaying(true);
   }
 
   // ===== INTRO =====
@@ -248,14 +240,13 @@ export default function ScenarioExamRunner({ certType = "SHRM-CP", onBack }) {
           <h4 className="font-heading font-bold text-indigo-900 text-sm flex items-center gap-1.5">
             <BookOpen className="w-4 h-4" /> {current.scenarioTitle}
           </h4>
-          <Button size="sm" variant="outline" className="border-indigo-300 text-indigo-700 hover:bg-indigo-100" onClick={toggleAudio} disabled={preparingAudio}>
-            {preparingAudio ? <Loader2 className="w-4 h-4 animate-spin" /> : playing ? <Pause className="w-4 h-4 ml-1" /> : <Play className="w-4 h-4 ml-1" />}
-            {preparingAudio ? "تجهيز…" : playing ? "إيقاف" : "إقرأ السيناريو"}
+          <Button size="sm" variant="outline" className="border-indigo-300 text-indigo-700 hover:bg-indigo-100" onClick={toggleAudio}>
+            {playing ? <Pause className="w-4 h-4 ml-1" /> : <Play className="w-4 h-4 ml-1" />}
+            {playing ? "إيقاف" : "إقرأ السيناريو"}
           </Button>
         </div>
         <p className="text-indigo-900/80 text-sm leading-relaxed">{current.scenario}</p>
         {audioErr && <p className="text-amber-700 text-xs mt-2 flex items-center gap-1"><Volume2 className="w-3.5 h-3.5" /> {audioErr}</p>}
-        <audio ref={audioRef} src={audioUrl || ""} onEnded={() => setPlaying(false)} className="hidden" />
       </div>
 
       {/* Question */}
