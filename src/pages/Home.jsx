@@ -19,7 +19,7 @@ export default function Home() {
     <div className="min-h-screen font-body" style={{ background: "linear-gradient(160deg,#0a0f1e 0%,#0d1a35 55%,#0a1628 100%)" }} dir="rtl">
 
       <header className="border-b border-white/10 px-3 sm:px-6 py-3 flex items-center justify-between gap-2 sticky top-0 z-50" style={{ background: "rgba(10,15,30,0.95)", backdropFilter: "blur(10px)" }}>
-        <Link to="/" className="flex items-center gap-2 min-w-0"><SHRMLogo size={38} showText={true} /></Link>
+        <Link to="/" className="flex items-center gap-2 min-w-0"><SHRMLogo size={54} showText={true} /></Link>
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link to="/books" className="hidden md:inline text-white/50 hover:text-white text-sm transition-colors">الكتب العلمية</Link>
           <Link to="/blog" className="hidden md:inline text-white/50 hover:text-white text-sm transition-colors">المدونة</Link>

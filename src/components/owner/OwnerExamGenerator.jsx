@@ -78,12 +78,12 @@ export default function OwnerExamGenerator({ courses = [] }) {
 
   return (
     <div dir="rtl">
-      <div className="rounded-xl border border-white/10 p-4 mb-5 flex items-center justify-between flex-wrap gap-3" style={{ background: "rgba(10,15,30,0.5)" }}>
+      <div className="rounded-xl border border-slate-200 p-4 mb-5 flex items-center justify-between flex-wrap gap-3 bg-slate-50/60">
         <div className="flex items-center gap-3">
-          <ListChecks className="w-5 h-5 text-yellow-400" />
+          <ListChecks className="w-5 h-5 text-[#b0761a]" />
           <div>
-            <h3 className="font-heading font-bold text-white text-sm">امتحانات واقعية فريدة — لكل شهادة 10 امتحانات</h3>
-            <p className="text-white/40 text-xs mt-0.5">
+            <h3 className="font-heading font-bold text-slate-900 text-sm">امتحانات واقعية فريدة — لكل شهادة 10 امتحانات</h3>
+            <p className="text-slate-500 text-xs mt-0.5">
               كل امتحان {QUESTIONS_PER_EXAM} سؤالاً ({KNOWLEDGE_ITEMS} معرفي + {SJT_ITEMS} ظرفي) مولّد بأسئلة سيناريو SHRM واقعية وغير مكررة. يُستخدم تلقائياً في المحاكاة عند اكتماله.
             </p>
           </div>
@@ -93,8 +93,7 @@ export default function OwnerExamGenerator({ courses = [] }) {
             <button
               key={c}
               onClick={() => setCert(c)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-bold border transition ${cert === c ? "border-yellow-400 text-black" : "border-white/15 text-white/60 hover:text-white"}`}
-              style={cert === c ? { background: "linear-gradient(135deg,#F59E0B,#D97706)" } : { background: "rgba(255,255,255,0.04)" }}
+              className={`px-3 py-1.5 rounded-lg text-sm font-bold border transition ${cert === c ? "border-[#0a1f56] bg-[#0a1f56] text-white" : "border-slate-300 bg-white text-slate-600 hover:text-slate-900"}`}
             >
               {c}
             </button>
@@ -103,19 +102,19 @@ export default function OwnerExamGenerator({ courses = [] }) {
       </div>
 
       {err && (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 mb-4 flex items-center gap-2 text-red-300 text-sm">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-3 mb-4 flex items-center gap-2 text-red-700 text-sm">
           <AlertCircle className="w-4 h-4 shrink-0" /> {err}
         </div>
       )}
 
       {busyMsg && (
-        <div className="rounded-lg border border-yellow-400/30 bg-yellow-400/10 p-3 mb-4 flex items-center gap-2 text-yellow-200 text-sm">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 mb-4 flex items-center gap-2 text-amber-800 text-sm">
           <Loader2 className="w-4 h-4 animate-spin shrink-0" /> {busyMsg}
         </div>
       )}
 
       {loading ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 text-yellow-400 animate-spin" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 text-[#0a1f56] animate-spin" /></div>
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -126,12 +125,12 @@ export default function OwnerExamGenerator({ courses = [] }) {
               const partial = rec.total > 0 && !ready;
               const isBusy = busy === key;
               return (
-                <div key={n} className="rounded-xl border border-white/10 p-4 flex flex-wrap items-center justify-between gap-3" style={{ background: "rgba(10,15,30,0.4)" }}>
+                <div key={n} className="rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 bg-white">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <span className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold" style={{ background: "rgba(245,158,11,0.15)", color: "#F59E0B" }}>{n}</span>
+                    <span className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold bg-[#0a1f56]/5 text-[#0a1f56] border border-[#0a1f56]/10">{n}</span>
                     <div className="min-w-0">
-                      <p className="text-white/90 text-sm font-semibold">امتحان {n} — {cert}</p>
-                      <p className={`text-xs mt-1 flex items-center gap-1.5 ${ready ? "text-green-400" : partial ? "text-amber-300" : "text-white/40"}`}>
+                      <p className="text-slate-900 text-sm font-semibold">امتحان {n} — {cert}</p>
+                      <p className={`text-xs mt-1 flex items-center gap-1.5 ${ready ? "text-emerald-700" : partial ? "text-amber-700" : "text-slate-500"}`}>
                         {ready ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}
                         {ready
                           ? `فريد وجاهز · ${rec.total} سؤال (${rec.knowledge} معرفي + ${rec.sjt} ظرفي)`
@@ -145,7 +144,8 @@ export default function OwnerExamGenerator({ courses = [] }) {
                     size="sm"
                     disabled={isBusyAny}
                     onClick={() => generateExam(n)}
-                    style={ready ? { background: "transparent", border: "1px solid rgba(245,158,11,0.4)", color: "#F59E0B" } : { background: "linear-gradient(135deg,#F59E0B,#D97706)", color: "#000" }}
+                    variant={ready ? "outline" : "default"}
+                    className={ready ? "border-slate-300 text-slate-600 hover:bg-slate-50" : "bg-[#0a1f56] hover:bg-[#12306f] text-white"}
                   >
                     {isBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : ready ? <RefreshCw className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
                     <span className="mr-1">{isBusy ? "جارٍ التوليد…" : ready ? "إعادة توليد" : "توليد"}</span>
@@ -156,10 +156,10 @@ export default function OwnerExamGenerator({ courses = [] }) {
           </div>
 
           <div className="mt-4 flex items-center justify-between flex-wrap gap-3">
-            <p className="text-white/30 text-xs">
+            <p className="text-slate-400 text-xs">
               التوليد يستخدم الذكاء الاصطناعي: 3 نداءات لكل امتحان. قد يستغرق نحو دقيقة لكل امتحان.
             </p>
-            <Button size="sm" variant="outline" className="border-white/20 text-white/70 hover:bg-white/10" disabled={isBusyAny} onClick={generateMissing}>
+            <Button size="sm" variant="outline" className="border-slate-300 text-slate-600 hover:bg-slate-50" disabled={isBusyAny} onClick={generateMissing}>
               <Sparkles className="w-4 h-4 ml-1" /> توليد كل الامتحانات الناقصة ({cert})
             </Button>
           </div>

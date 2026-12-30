@@ -28,7 +28,7 @@ function stateBadge(state) {
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded-full px-3 py-1">
+    <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-full px-3 py-1">
       <Clock className="w-3.5 h-3.5" /> لم يبدأ نشر بعد
     </span>
   );
@@ -102,13 +102,13 @@ export default function OwnerDeploy() {
   const running = st?.state === "running";
 
   return (
-    <div className="rounded-xl border border-white/10 p-4 sm:p-6" style={{ background: "rgba(13,26,53,0.7)" }}>>
+    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6">
       <div className="flex items-start justify-between gap-4 flex-wrap mb-4">
         <div>
-          <h2 className="font-heading text-lg font-bold text-white flex items-center gap-2">
-            <Rocket className="w-5 h-5 text-yellow-400" /> نشر الموقع الحي
+          <h2 className="font-heading text-lg font-bold text-slate-900 flex items-center gap-2">
+            <Rocket className="w-5 h-5 text-[#b0761a]" /> نشر الموقع الحي
           </h2>
-          <p className="text-white/50 text-sm mt-1 max-w-xl">
+          <p className="text-slate-500 text-sm mt-1 max-w-xl">
             ينشر آخر نسخة مرفوعة على GitHub (فرع main) على الموقع الحي: يسحب الكود ويبني الواجهة
             وينشر الدوال والكيانات على Base44. النشر التلقائي يعمل أيضاً عند كل رفع إلى main.
           </p>
@@ -117,15 +117,14 @@ export default function OwnerDeploy() {
           <Button
             onClick={() => refresh()}
             variant="outline"
-            className="border-white/15 bg-transparent text-white/70 hover:bg-white/5 hover:text-white"
+            className="border-slate-300 bg-white text-slate-600 hover:bg-slate-50"
           >
             <RefreshCw className="w-4 h-4 ml-1.5" /> تحديث الحالة
           </Button>
           <Button
             onClick={deploy}
             disabled={busy || running}
-            className="font-bold text-black"
-            style={{ background: "linear-gradient(135deg, #F59E0B, #D97706)" }}
+            className="font-bold text-white bg-[#0a1f56] hover:bg-[#12306f]"
           >
             {busy || running ? (
               <><Loader2 className="w-4 h-4 ml-1.5 animate-spin" /> {running ? "جارٍ النشر…" : "جارٍ البدء…"}</>
@@ -137,7 +136,7 @@ export default function OwnerDeploy() {
       </div>
 
       {err && (
-        <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300 text-sm">
+        <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
           {err}
         </div>
       )}
@@ -146,17 +145,17 @@ export default function OwnerDeploy() {
         <div className="flex items-center gap-3 flex-wrap text-sm">
           {stateBadge(st.state)}
           {st.liveCommit && (
-            <span className="text-white/50">
-              النسخة الحية الآن: <b dir="ltr" className="font-mono text-white/80">{st.liveCommit}</b>
+            <span className="text-slate-500">
+              النسخة الحية الآن: <b dir="ltr" className="font-mono text-slate-800">{st.liveCommit}</b>
             </span>
           )}
           {st.headSha && (
-            <span className="text-white/40">
+            <span className="text-slate-400">
               آخر نسخة على GitHub: <b dir="ltr" className="font-mono">{st.headSha}</b>
             </span>
           )}
           {st.startedAt && (
-            <span className="text-white/40">
+            <span className="text-slate-400">
               آخر تشغيل: {new Date(st.startedAt).toLocaleString("ar-SA")}
             </span>
           )}
@@ -165,7 +164,7 @@ export default function OwnerDeploy() {
               href={st.runUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-yellow-400 hover:text-yellow-300"
+              className="inline-flex items-center gap-1 text-[#1a4fa0] hover:underline"
             >
               تفاصيل النشر على GitHub <ExternalLink className="w-3.5 h-3.5" />
             </a>
@@ -174,7 +173,7 @@ export default function OwnerDeploy() {
       )}
 
       {st?.state === "failed" && (
-        <p className="text-white/40 text-xs mt-3">
+        <p className="text-slate-500 text-xs mt-3">
           افتح رابط التفاصيل لمعرفة سبب الفشل، ثم أصلح المشكلة وأعد النشر.
         </p>
       )}

@@ -121,7 +121,7 @@ export default function Checkout() {
       <div className="bg-white rounded-2xl border border-gray-200 p-8 max-w-md w-full shadow-sm">
         <div className="flex items-center gap-2 mb-8">
           <Link to="/" className="flex items-center gap-2">
-            <SHRMLogo size={36} showText={true} />
+            <SHRMLogo size={44} showText={true} />
           </Link>
         </div>
 

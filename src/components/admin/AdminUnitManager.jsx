@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Trash2, Save, Upload, Video } from "lucide-react";
+import { Plus, Trash2, Save } from "lucide-react";
 
 export default function AdminUnitManager({ courses, selectedCourseId, setSelectedCourseId }) {
   const [units, setUnits] = useState([]);
@@ -57,72 +57,72 @@ export default function AdminUnitManager({ courses, selectedCourseId, setSelecte
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2 min-w-0 max-w-full">
-          <select className="rounded-lg bg-white/5 border border-white/10 text-white px-3 py-2 text-sm max-w-full" value={selectedCourseId || ""} onChange={e => setSelectedCourseId(e.target.value)}>
-            {courses.map(c => <option key={c.id} value={c.id} className="bg-slate-800">{c.title}</option>)}
+          <select className="rounded-lg bg-white border border-slate-300 text-slate-900 px-3 py-2 text-sm max-w-full" value={selectedCourseId || ""} onChange={e => setSelectedCourseId(e.target.value)}>
+            {courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
           </select>
         </div>
-        <Button size="sm" style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)", color: "#000" }} onClick={() => setAdding(!adding)}>
+        <Button size="sm" className="bg-[#0a1f56] hover:bg-[#12306f] text-white" onClick={() => setAdding(!adding)}>
           <Plus className="w-4 h-4 ml-1" /> إضافة وحدة
         </Button>
       </div>
 
       {adding && (
-        <div className="rounded-xl border border-white/10 p-5 space-y-3" style={{ background: "rgba(13,26,53,0.7)" }}>
+        <div className="rounded-xl border border-slate-200 p-5 space-y-3 bg-slate-50/60">
           <div>
-            <Label className="text-white/60 text-xs mb-1">عنوان الوحدة</Label>
-            <Input value={newUnit.title} onChange={e => setNewUnit({ ...newUnit, title: e.target.value })} className="bg-white/5 border-white/10 text-white" placeholder="مثال: الوحدة الأولى - مقدمة في HR" />
+            <Label className="text-slate-600 text-xs mb-1">عنوان الوحدة</Label>
+            <Input value={newUnit.title} onChange={e => setNewUnit({ ...newUnit, title: e.target.value })} className="bg-white border-slate-300 text-slate-900" placeholder="مثال: الوحدة الأولى - مقدمة في HR" />
           </div>
           <div>
-            <Label className="text-white/60 text-xs mb-1">الوصف</Label>
-            <Textarea value={newUnit.description} onChange={e => setNewUnit({ ...newUnit, description: e.target.value })} className="bg-white/5 border-white/10 text-white" rows={2} placeholder="وصف مختصر لمحتوى الوحدة" />
+            <Label className="text-slate-600 text-xs mb-1">الوصف</Label>
+            <Textarea value={newUnit.description} onChange={e => setNewUnit({ ...newUnit, description: e.target.value })} className="bg-white border-slate-300 text-slate-900" rows={2} placeholder="وصف مختصر لمحتوى الوحدة" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label className="text-white/60 text-xs mb-1">الترتيب</Label>
-              <Input type="number" value={newUnit.order} onChange={e => setNewUnit({ ...newUnit, order: parseInt(e.target.value) })} className="bg-white/5 border-white/10 text-white" />
+              <Label className="text-slate-600 text-xs mb-1">الترتيب</Label>
+              <Input type="number" value={newUnit.order} onChange={e => setNewUnit({ ...newUnit, order: parseInt(e.target.value) })} className="bg-white border-slate-300 text-slate-900" />
             </div>
             <div>
-              <Label className="text-white/60 text-xs mb-1">مدة الفيديو (دقيقة)</Label>
-              <Input type="number" value={newUnit.video_duration_minutes} onChange={e => setNewUnit({ ...newUnit, video_duration_minutes: parseInt(e.target.value) })} className="bg-white/5 border-white/10 text-white" />
+              <Label className="text-slate-600 text-xs mb-1">مدة الفيديو (دقيقة)</Label>
+              <Input type="number" value={newUnit.video_duration_minutes} onChange={e => setNewUnit({ ...newUnit, video_duration_minutes: parseInt(e.target.value) })} className="bg-white border-slate-300 text-slate-900" />
             </div>
           </div>
           <div>
-            <Label className="text-white/60 text-xs mb-1">رفع فيديو</Label>
+            <Label className="text-slate-600 text-xs mb-1">رفع فيديو</Label>
             <div className="flex items-center gap-3">
-              <input type="file" accept="video/*" onChange={e => e.target.files[0] && handleUploadVideo(e.target.files[0])} className="text-white/50 text-xs file:rounded-lg file:border-0 file:bg-yellow-500/20 file:text-yellow-400 file:px-3 file:py-1.5 file:mr-3 file:cursor-pointer" />
-              {uploading && <span className="text-white/40 text-xs">جاري الرفع...</span>}
+              <input type="file" accept="video/*" onChange={e => e.target.files[0] && handleUploadVideo(e.target.files[0])} className="text-slate-500 text-xs file:rounded-lg file:border-0 file:bg-[#0a1f56]/5 file:text-[#0a1f56] file:px-3 file:py-1.5 file:mr-3 file:cursor-pointer" />
+              {uploading && <span className="text-slate-400 text-xs">جاري الرفع...</span>}
             </div>
-            {newUnit.video_url && <p className="text-green-400 text-xs mt-1">✓ تم رفع الفيديو</p>}
+            {newUnit.video_url && <p className="text-emerald-600 text-xs mt-1">✓ تم رفع الفيديو</p>}
           </div>
           <div>
-            <Label className="text-white/60 text-xs mb-1">أو أدخل رابط الفيديو</Label>
-            <Input value={newUnit.video_url} onChange={e => setNewUnit({ ...newUnit, video_url: e.target.value })} className="bg-white/5 border-white/10 text-white" placeholder="https://..." />
+            <Label className="text-slate-600 text-xs mb-1">أو أدخل رابط الفيديو</Label>
+            <Input value={newUnit.video_url} onChange={e => setNewUnit({ ...newUnit, video_url: e.target.value })} className="bg-white border-slate-300 text-slate-900" placeholder="https://..." />
           </div>
-          <Button size="sm" style={{ background: "linear-gradient(135deg,#3B82F6,#1d4ed8)", color: "#fff" }} onClick={addUnit}>
+          <Button size="sm" className="bg-[#0a1f56] hover:bg-[#12306f] text-white" onClick={addUnit}>
             <Save className="w-4 h-4 ml-1" /> حفظ الوحدة
           </Button>
         </div>
       )}
 
       {loading ? (
-        <div className="flex justify-center py-8"><div className="w-6 h-6 border-4 border-blue-800 border-t-blue-400 rounded-full animate-spin" /></div>
+        <div className="flex justify-center py-8"><div className="w-6 h-6 border-4 border-slate-200 border-t-[#0a1f56] rounded-full animate-spin" /></div>
       ) : (
         <div className="space-y-3">
           {units.map((unit, idx) => (
-            <div key={unit.id} className="rounded-xl border border-white/10 p-4 flex items-center justify-between gap-3 flex-wrap" style={{ background: "rgba(13,26,53,0.7)" }}>
+            <div key={unit.id} className="rounded-xl border border-slate-200 p-4 flex items-center justify-between gap-3 flex-wrap bg-white">
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400 text-sm font-bold">{idx + 1}</div>
+                <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-700 text-sm font-bold shrink-0">{idx + 1}</div>
                 <div>
-                  <h4 className="text-white text-sm font-medium">{unit.title}</h4>
-                  <p className="text-white/40 text-xs">{unit.video_url ? "✓ يوجد فيديو" : "✗ لا يوجد فيديو"} {unit.video_duration_minutes ? `· ${unit.video_duration_minutes} دقيقة` : ""}</p>
+                  <h4 className="text-slate-900 text-sm font-medium">{unit.title}</h4>
+                  <p className="text-slate-500 text-xs">{unit.video_url ? "✓ يوجد فيديو" : "✗ لا يوجد فيديو"} {unit.video_duration_minutes ? `· ${unit.video_duration_minutes} دقيقة` : ""}</p>
                 </div>
               </div>
-              <Button size="icon" variant="ghost" className="text-red-400/60 hover:text-red-400 hover:bg-red-500/10" onClick={() => deleteUnit(unit.id)}>
+              <Button size="icon" variant="ghost" className="text-slate-400 hover:text-red-600 hover:bg-red-50" onClick={() => deleteUnit(unit.id)}>
                 <Trash2 className="w-4 h-4" />
               </Button>
             </div>
           ))}
-          {units.length === 0 && <p className="text-white/30 text-sm text-center py-8">لا توجد وحدات بعد. اضغط "إضافة وحدة" للبدء.</p>}
+          {units.length === 0 && <p className="text-slate-400 text-sm text-center py-8">لا توجد وحدات بعد. اضغط "إضافة وحدة" للبدء.</p>}
         </div>
       )}
     </div>

@@ -307,28 +307,28 @@ export default function LessonVideoExporter({ lesson, cert, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.78)" }} onClick={onClose}>
-      <div className="max-w-2xl w-full rounded-2xl border border-white/15 p-6" style={{ background: "rgba(13,26,53,0.96)" }} onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50" onClick={onClose}>
+      <div className="max-w-2xl w-full rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Film className="w-5 h-5 text-yellow-400" />
-            <h3 className="font-heading font-bold text-white text-lg">توليد فيديو الدرس</h3>
+            <Film className="w-5 h-5 text-[#b0761a]" />
+            <h3 className="font-heading font-bold text-slate-900 text-lg">توليد فيديو الدرس</h3>
           </div>
-          <button className="text-white/50 hover:text-white text-xl" onClick={onClose}><X className="w-5 h-5" /></button>
+          <button className="text-slate-400 hover:text-slate-700 text-xl" onClick={onClose}><X className="w-5 h-5" /></button>
         </div>
 
-        <p className="text-white/60 text-sm mb-1">{lesson.title}</p>
-        <p className="text-white/35 text-xs mb-4">{cert} · {slides.length} شريحة</p>
+        <p className="text-slate-600 text-sm mb-1">{lesson.title}</p>
+        <p className="text-slate-400 text-xs mb-4">{cert} · {slides.length} شريحة</p>
 
-        <canvas ref={canvasRef} width={1280} height={720} className="w-full rounded-lg border border-white/10 mb-4" style={{ aspectRatio: "16/9" }} />
+        <canvas ref={canvasRef} width={1280} height={720} className="w-full rounded-lg border border-slate-200 mb-4" style={{ aspectRatio: "16/9" }} />
 
         {phase === "idle" && (
           <>
-            <div className="rounded-lg border border-yellow-500/20 p-3 mb-4 text-xs text-white/55 leading-relaxed" style={{ background: "rgba(245,158,11,0.06)" }}>
+            <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3 mb-4 text-xs text-slate-600 leading-relaxed">
               سيتم استخدام الصوت العربي المجهّز والمخزَّن للدرس (بدون توليد جديد)، ثم تسجيل فيديو يجمع الشرائح مع الصوت.
               يستغرق التسجيل وقتًا حقيقيًا تقريبًا مساويًا لمدة الدرس — يُرجى إبقاء هذه النافذة وتبويبها مفتوحًا حتى الاكتمال.
             </div>
-            <Button className="w-full" style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)", color: "#000" }} onClick={generate}>
+            <Button className="w-full bg-[#0a1f56] hover:bg-[#12306f] text-white" onClick={generate}>
               <Film className="w-4 h-4 ml-1" /> ابدأ توليد الفيديو
             </Button>
           </>
@@ -336,37 +336,37 @@ export default function LessonVideoExporter({ lesson, cert, onClose }) {
 
         {phase === "audio" && (
           <div className="flex flex-col items-center gap-2 py-4">
-            <Loader2 className="w-7 h-7 text-yellow-400 animate-spin" />
-            <p className="text-white/70 text-sm">{msg || "جارٍ تجهيز الصوت…"}</p>
-            {total > 0 && <p className="text-white/40 text-xs">{step} / {total} شريحة</p>}
+            <Loader2 className="w-7 h-7 text-[#0a1f56] animate-spin" />
+            <p className="text-slate-700 text-sm">{msg || "جارٍ تجهيز الصوت…"}</p>
+            {total > 0 && <p className="text-slate-400 text-xs">{step} / {total} شريحة</p>}
           </div>
         )}
 
         {phase === "recording" && (
           <div className="flex flex-col items-center gap-2 py-4">
-            <Loader2 className="w-7 h-7 text-red-400 animate-spin" />
-            <p className="text-white/80 text-sm">{msg}</p>
-            <p className="text-red-300 text-xs flex items-center gap-1"><AlertCircle className="w-3.5 h-3.5" /> لا تُغلق النافذة حتى ينتهي التسجيل.</p>
+            <Loader2 className="w-7 h-7 text-red-500 animate-spin" />
+            <p className="text-slate-800 text-sm">{msg}</p>
+            <p className="text-red-600 text-xs flex items-center gap-1"><AlertCircle className="w-3.5 h-3.5" /> لا تُغلق النافذة حتى ينتهي التسجيل.</p>
           </div>
         )}
 
         {phase === "done" && (
           <div className="flex flex-col items-center gap-3 py-4">
-            <video src={videoUrl} controls className="w-full rounded-lg border border-white/10 max-h-72" />
-            <Button className="w-full" style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)", color: "#000" }} onClick={downloadVideo}>
+            <video src={videoUrl} controls className="w-full rounded-lg border border-slate-200 max-h-72" />
+            <Button className="w-full bg-[#0a1f56] hover:bg-[#12306f] text-white" onClick={downloadVideo}>
               <Download className="w-4 h-4 ml-1" /> تحميل الفيديو ({useMp4 ? "MP4" : "WebM"})
             </Button>
             {!useMp4 && (
-              <p className="text-white/40 text-xs text-center">متصفّحك لا يدعم تسجيل MP4 مباشرةً؛ تم إنتاج WebM (قابل للتشغيل في معظم المشغّلات وإعادة ترميزه إلى MP4 إن لزم).</p>
+              <p className="text-slate-500 text-xs text-center">متصفّحك لا يدعم تسجيل MP4 مباشرةً؛ تم إنتاج WebM (قابل للتشغيل في معظم المشغّلات وإعادة ترميزه إلى MP4 إن لزم).</p>
             )}
           </div>
         )}
 
         {phase === "error" && (
           <div className="flex flex-col items-center gap-2 py-4">
-            <AlertCircle className="w-7 h-7 text-red-400" />
-            <p className="text-red-300 text-sm text-center">{err}</p>
-            <Button variant="outline" className="border-white/20 text-white/70" onClick={() => setPhase("idle")}>إعادة المحاولة</Button>
+            <AlertCircle className="w-7 h-7 text-red-500" />
+            <p className="text-red-600 text-sm text-center">{err}</p>
+            <Button variant="outline" className="border-slate-300 text-slate-700" onClick={() => setPhase("idle")}>إعادة المحاولة</Button>
           </div>
         )}
       </div>

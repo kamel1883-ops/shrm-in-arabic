@@ -1,0 +1,43 @@
+{
+  "name": "Certificate",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "user_email": {
+      "type": "string"
+    },
+    "student_name": {
+      "type": "string"
+    },
+    "certificate_type": {
+      "type": "string",
+      "enum": [
+        "SHRM-CP",
+        "SHRM-SCP"
+      ]
+    },
+    "course_id": {
+      "type": "string"
+    },
+    "exam_number": {
+      "type": "number"
+    },
+    "score": {
+      "type": "number"
+    },
+    "certificate_no": {
+      "type": "string"
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "user_id",
+    "certificate_type",
+    "certificate_no"
+  ]
+}

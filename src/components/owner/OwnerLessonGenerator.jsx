@@ -120,24 +120,24 @@ export default function OwnerLessonGenerator() {
 
   return (
     <div dir="rtl">
-      <div className="rounded-xl border border-white/10 p-4 mb-5 flex items-center justify-between flex-wrap gap-3" style={{ background: "rgba(10,15,30,0.5)" }}>
+      <div className="rounded-xl border border-slate-200 p-4 mb-5 flex items-center justify-between flex-wrap gap-3 bg-slate-50/60">
         <div className="flex items-center gap-3">
-          <Sparkles className="w-5 h-5 text-yellow-400" />
+          <Sparkles className="w-5 h-5 text-[#b0761a]" />
           <div>
-            <h3 className="font-heading font-bold text-white text-sm">دروس الفيديو (~20 دقيقة) — مولّدة بالذكاء الاصطناعي</h3>
-            <p className="text-white/40 text-xs mt-0.5">المحتوى مخصّص لكل شهادة ويغطّي إطار SHRM Learning System.</p>
+            <h3 className="font-heading font-bold text-slate-900 text-sm">دروس الفيديو (~20 دقيقة) — مولّدة بالذكاء الاصطناعي</h3>
+            <p className="text-slate-500 text-xs mt-0.5">المحتوى مخصّص لكل شهادة ويغطّي إطار SHRM Learning System.</p>
           </div>
         </div>
         <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
-          <div className="text-yellow-400 font-bold text-sm">{readyCount} / {allLessons.length} دروس جاهزة</div>
-          <div className="text-emerald-400 font-bold text-sm">{audioReadyCount} / {allLessons.length} صوت جاهز</div>
+          <div className="text-[#0a1f56] font-bold text-sm">{readyCount} / {allLessons.length} دروس جاهزة</div>
+          <div className="text-emerald-700 font-bold text-sm">{audioReadyCount} / {allLessons.length} صوت جاهز</div>
         </div>
       </div>
 
       {audioPending && (
-        <div className="rounded-xl border border-emerald-500/25 p-4 mb-4 flex items-center justify-between flex-wrap gap-3" style={{ background: "rgba(16,185,129,0.06)" }}>
-          <div className="flex items-start gap-2 text-white/60 text-xs leading-relaxed">
-            <Volume2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 mb-4 flex items-center justify-between flex-wrap gap-3">
+          <div className="flex items-start gap-2 text-slate-600 text-xs leading-relaxed">
+            <Volume2 className="w-4 h-4 text-emerald-700 mt-0.5 shrink-0" />
             <span>
               اضغط توليد الصوت مرة واحدة لكل الدروس. الصوت يُخزَّن مدى الحياة، والطلاب يستمعون له بلا أي توليد أو استهلاك لرصيد التكاملات. الصوت القديم (قبل تحسين النطق) يُعاد توليده تلقائياً.
             </span>
@@ -146,7 +146,7 @@ export default function OwnerLessonGenerator() {
             size="sm"
             disabled={!!audioBusy}
             onClick={generateAllAudio}
-            style={{ background: "linear-gradient(135deg,#10b981,#059669)", color: "#000" }}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white"
           >
             {audioBusy === "all" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Volume2 className="w-4 h-4" />}
             <span className="mr-1">{audioBusy === "all" ? "جارٍ توليد الصوت..." : "توليد الصوت لكل الدروس (مرة واحدة)"}</span>
@@ -155,26 +155,26 @@ export default function OwnerLessonGenerator() {
       )}
 
       {audioMsg && (
-        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 mb-4 flex items-center gap-2 text-emerald-300 text-xs">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 mb-4 flex items-center gap-2 text-emerald-700 text-xs">
           <Loader2 className="w-4 h-4 animate-spin shrink-0" /> {audioMsg}
         </div>
       )}
 
       {error && (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 mb-4 flex items-center gap-2 text-red-300 text-sm">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-3 mb-4 flex items-center gap-2 text-red-700 text-sm">
           <AlertCircle className="w-4 h-4 shrink-0" /> {error}
         </div>
       )}
 
       {loading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-7 h-7 text-yellow-400 animate-spin" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-7 h-7 text-[#0a1f56] animate-spin" /></div>
       ) : (
         <div className="space-y-5">
           {["SHRM-CP", "SHRM-SCP"].map((cert) => (
             <div key={cert}>
               <div className="flex items-center gap-2 mb-3">
-                <span className="px-2.5 py-1 rounded-md text-xs font-bold" style={{ background: "rgba(245,158,11,0.15)", color: "#F59E0B", border: "1px solid rgba(245,158,11,0.3)" }}>{cert}</span>
-                <span className="text-white/30 text-xs">{COURSE_LESSONS[cert].length} دروس</span>
+                <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-[#0a1f56]/5 text-[#0a1f56] border border-[#0a1f56]/15">{cert}</span>
+                <span className="text-slate-500 text-xs">{COURSE_LESSONS[cert].length} دروس</span>
               </div>
               <div className="space-y-2">
                 {COURSE_LESSONS[cert].map((lesson) => {
@@ -187,19 +187,19 @@ export default function OwnerLessonGenerator() {
                   const audioHave = audioCounts[`${cert}:${lesson.order}`] || 0;
                   const audioReady = totalSlides > 0 && audioHave >= totalSlides;
                   return (
-                    <div key={key} className="rounded-lg border border-white/10 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style={{ background: "rgba(10,15,30,0.35)" }}>
+                    <div key={key} className="rounded-lg border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: "rgba(255,255,255,0.06)", color: "#93c5fd" }}>{lesson.order}</span>
-                          <h4 className="text-white/90 text-sm font-medium truncate">{lesson.title}</h4>
+                          <span className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold bg-[#0a1f56]/5 text-[#0a1f56]">{lesson.order}</span>
+                          <h4 className="text-slate-900 text-sm font-medium truncate">{lesson.title}</h4>
                         </div>
-                        <p className="text-white/35 text-xs mt-1 truncate">{lesson.summary}</p>
+                        <p className="text-slate-500 text-xs mt-1 truncate">{lesson.summary}</p>
                         {ready && (
-                          <p className="flex items-center gap-2 text-green-400 text-xs mt-1.5">
+                          <p className="flex items-center gap-2 text-emerald-700 text-xs mt-1.5">
                             <CheckCircle2 className="w-3.5 h-3.5" /> جاهز · {rec.slides?.length || 0} شريحة · ~{rec.duration_minutes || 20} دقيقة
                           </p>
                         )}
-                        <p className={`flex items-center gap-1.5 text-xs mt-1 ${audioReady ? "text-emerald-400" : "text-white/40"}`}>
+                        <p className={`flex items-center gap-1.5 text-xs mt-1 ${audioReady ? "text-emerald-700" : "text-slate-500"}`}>
                           <Volume2 className="w-3.5 h-3.5" />
                           {audioReady ? `الصوت جاهز ومخزَّن (${audioHave} شريحة)` : `الصوت: ${audioHave} / ${totalSlides} شريحة`}
                         </p>
@@ -209,7 +209,8 @@ export default function OwnerLessonGenerator() {
                           size="sm"
                           disabled={isAudioBusy || totalSlides === 0}
                           onClick={() => generateAudio(cert, lesson)}
-                          style={{ background: "transparent", border: "1px solid rgba(16,185,129,0.45)", color: "#34d399" }}
+                          variant="outline"
+                          className="border-emerald-300 text-emerald-700 hover:bg-emerald-50"
                         >
                           {isAudioBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Volume2 className="w-4 h-4" />}
                           <span className="mr-1">{audioReady ? "إعادة توليد الصوت" : "توليد الصوت"}</span>
@@ -218,9 +219,8 @@ export default function OwnerLessonGenerator() {
                           size="sm"
                           disabled={isBusy || isAudioBusy}
                           onClick={() => generate(cert, lesson)}
-                          style={ready
-                            ? { background: "transparent", border: "1px solid rgba(245,158,11,0.4)", color: "#F59E0B" }
-                            : { background: "linear-gradient(135deg,#F59E0B,#D97706)", color: "#000" }}
+                          variant={ready ? "outline" : "default"}
+                          className={ready ? "border-slate-300 text-slate-600 hover:bg-slate-50" : "bg-[#0a1f56] hover:bg-[#12306f] text-white"}
                         >
                           {isBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : ready ? <RefreshCw className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
                           <span className="mr-1">{isBusy ? "جارٍ التوليد..." : ready ? "إعادة توليد الدرس" : "توليد الدرس"}</span>
@@ -235,7 +235,7 @@ export default function OwnerLessonGenerator() {
         </div>
       )}
 
-      <p className="text-white/30 text-xs mt-5 flex items-start gap-1.5">
+      <p className="text-slate-400 text-xs mt-5 flex items-start gap-1.5">
         <Clock className="w-3.5 h-3.5 mt-0.5 shrink-0" />
         توليد الدرس بالذكاء الاصطناعي يستهلك رصيد تكاملات مرة واحدة لكل درس. توليد الصوت يستهلك الرصيد مرة واحدة لكل شريحة ثم يُحفظ في قاعدة البيانات لكل الطلاب مدى الحياة.
       </p>

@@ -1,0 +1,143 @@
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import CertificateCard from "@/components/CertificateCard";
+import { GraduationCap, Printer, Clock, ArrowLeft, Lock, CheckCircle2, Award } from "lucide-react";
+import { PASS_SCORE, FINAL_EXAM_NUMBER } from "@/lib/certificates";
+
+/**
+ * صفحة الشهادة النهائية للطالب:
+ *  - تعرض شهادة الإكمال بعد اجتياز الامتحان النهائي (الامتحان رقم 10).
+ *  - وإلا تعرض بطاقة الامتحان النهائي للدخول إليه من نفس الامتحانات الموجودة.
+ */
+export default function Certificate() {
+  const [user, setUser] = useState(null);
+  const [courses, setCourses] = useState([]);
+  const [enrollments, setEnrollments] = useState([]);
+  const [certificates, setCertificates] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const u = await base44.auth.me().catch(() => null);
+        setUser(u);
+        const allCourses = await base44.entities.Course.filter({ is_active: true }).catch(() => []);
+        setCourses(allCourses || []);
+        if (u) {
+          const email = (u.email || "").trim().toLowerCase();
+          const enrs = await base44.entities.Enrollment.filter({ payment_status: "paid" }).catch(() => []);
+          const mine = (enrs || []).filter((e) => {
+            const eEmail = (e.customer_email || "").trim().toLowerCase();
+            return e.user_id === u.id || (email && eEmail === email);
+          });
+          setEnrollments(mine);
+          const certs = await base44.entities.Certificate.filter({ user_id: u.id }).catch(() => []);
+          setCertificates(certs || []);
+        }
+      } catch (e) { console.error(e); }
+      setLoading(false);
+    })();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <div className="w-8 h-8 border-4 border-slate-200 border-t-[#0a1f56] rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  const certByType = {};
+  certificates.forEach((c) => { if (c.certificate_type) certByType[c.certificate_type] = c; });
+
+  // الدورات المشتراة: نفضّل الدورة الشاملة (main) ثم المحاكاة لكل شهادة
+  const enrolledCourses = courses.filter((c) => enrollments.some((e) => e.course_id === c.id));
+  const certTypes = [...new Set(enrolledCourses.map((c) => c.certificate_type))];
+  const pendingCerts = certTypes.filter((t) => !certByType[t]);
+  const earnedCerts = certTypes.filter((t) => certByType[t]).map((t) => certByType[t]);
+
+  function finalExamLink(certType) {
+    const main = enrolledCourses.find((c) => c.certificate_type === certType && c.course_type === "main");
+    if (main) return `/course/${main.id}?final=1`;
+    const sim = enrolledCourses.find((c) => c.certificate_type === certType && c.course_type === "exam_simulation");
+    if (sim) return `/exam/${sim.id}?final=1`;
+    return null;
+  }
+
+  return (
+    <div className="max-w-5xl mx-auto" dir="rtl">
+      <div className="mb-6">
+        <p className="text-[#1a4fa0] text-sm font-medium mb-1 flex items-center gap-2"><GraduationCap className="w-4 h-4" /> الشهادة النهائية</p>
+        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-slate-900 mb-2">شهادة إكمال SHRM in Arabic</h1>
+        <p className="text-slate-500 text-sm">
+          اجتز الامتحان النهائي (الامتحان رقم {FINAL_EXAM_NUMBER}) بنسبة {PASS_SCORE}% أو أكثر لتحصل على شهادة الإكمال الرسمية.
+        </p>
+      </div>
+
+      {certTypes.length === 0 && (
+        <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-8 sm:p-12 text-center">
+          <Lock className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+          <p className="text-slate-700 font-medium mb-1">لا تملك دورة مشتراة بعد</p>
+          <p className="text-slate-500 text-sm mb-5">اشترك في دورة SHRM-CP أو SHRM-SCP للوصول إلى الامتحان النهائي وشهادة الإكمال.</p>
+          <Link to="/courses"><Button className="bg-[#0a1f56] hover:bg-[#12306f] text-white">تصفّح الدورات</Button></Link>
+        </div>
+      )}
+
+      {/* الشهادات الصادرة */}
+      {earnedCerts.map((cert) => (
+        <div key={cert.id || cert.certificate_no} className="mb-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2 text-emerald-700 text-sm font-medium">
+              <CheckCircle2 className="w-4 h-4" /> شهادة صادرة — {cert.certificate_type}
+            </div>
+            <Button onClick={() => window.print()} className="bg-[#0a1f56] hover:bg-[#12306f] text-white no-print">
+              <Printer className="w-4 h-4 ml-2" /> طباعة / تحميل PDF
+            </Button>
+          </div>
+          <CertificateCard certificate={cert} />
+          <p className="text-xs text-slate-400 mt-3 no-print">
+            اختر «حفظ بتنسيق PDF» من نافذة الطباعة للحصول على نسخة PDF جاهزة للطباعة (A4 أفقي). الباركود يحتوي رقم الشهادة.
+          </p>
+        </div>
+      ))}
+
+      {/* الامتحان النهائي المطلوب */}
+      {pendingCerts.map((certType) => {
+        const link = finalExamLink(certType);
+        return (
+          <div key={certType} className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 mb-5">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-[#0a1f56]/5 border border-[#0a1f56]/10 flex items-center justify-center shrink-0">
+                  <Award className="w-6 h-6 text-[#0a1f56]" />
+                </div>
+                <div>
+                  <h2 className="font-heading text-lg font-bold text-slate-900">الامتحان النهائي — {certType}</h2>
+                  <p className="text-slate-500 text-sm leading-relaxed mt-1 max-w-xl">
+                    امتحان رسمي بالكامل: 134 سؤالاً، 220 دقيقة (قسمان × 110 دقائق)، بدون إظهار الإجابات أثناء الامتحان،
+                    مع مراقبة الخروج من الصفحة وتسليم تلقائي عند انتهاء الوقت. عند اجتيازه بنسبة {PASS_SCORE}% تُصدر شهادتك فوراً.
+                  </p>
+                  <div className="flex flex-wrap gap-2 mt-3 text-xs">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600"><Clock className="w-3.5 h-3.5" /> 3 ساعات و40 دقيقة</span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600">134 سؤالاً</span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600">درجة الاجتياز {PASS_SCORE}%</span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800">من نفس الامتحانات الموجودة — الامتحان رقم {FINAL_EXAM_NUMBER}</span>
+                  </div>
+                </div>
+              </div>
+              {link && (
+                <Link to={link} className="shrink-0">
+                  <Button className="w-full sm:w-auto bg-[#0a1f56] hover:bg-[#12306f] text-white font-semibold">
+                    بدء الامتحان النهائي <ArrowLeft className="w-4 h-4 mr-1.5" />
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

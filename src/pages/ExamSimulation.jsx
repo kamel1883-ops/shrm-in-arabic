@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { Clock, ChevronLeft, ChevronRight, Flag, CheckCircle, XCircle, Lock, AlertTriangle } from "lucide-react";
+import { Clock, ChevronLeft, ChevronRight, Flag, CheckCircle, XCircle, Lock, AlertTriangle, GraduationCap, Award, ShieldAlert } from "lucide-react";
 import { getExamQuestions, EXAM_MINUTES } from "@/data/examQuestions";
 import { computeExamBreakdown } from "@/lib/examResults";
+import { issueCertificate, PASS_SCORE } from "@/lib/certificates";
 
 export default function ExamSimulation() {
   const { courseId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [course, setCourse] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [user, setUser] = useState(null);
@@ -21,12 +23,34 @@ export default function ExamSimulation() {
   const [results, setResults] = useState(null);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [examNumber, setExamNumber] = useState(1);
+  const [awayCount, setAwayCount] = useState(0);
+  const [certificate, setCertificate] = useState(null);
   const timerRef = useRef(null);
+  const answersRef = useRef({});
+  const questionsRef = useRef([]);
+
+  const isFinalExam = Number(examNumber) === 10;
+
+  useEffect(() => { answersRef.current = answers; }, [answers]);
+  useEffect(() => { questionsRef.current = questions; }, [questions]);
 
   useEffect(() => {
     loadData();
     return () => clearInterval(timerRef.current);
   }, [courseId]);
+
+  // الدخول المباشر إلى الامتحان النهائي من صفحة الشهادة: /exam/:id?final=1
+  useEffect(() => {
+    if (searchParams.get("final") === "1") setExamNumber(10);
+  }, [searchParams]);
+
+  // مراقبة مغادرة صفحة الامتحان النهائي
+  useEffect(() => {
+    if (examState !== "running" || !isFinalExam) return;
+    const onVisibility = () => { if (document.hidden) setAwayCount((c) => c + 1); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [examState, isFinalExam]);
 
   async function fetchExamSet(cert, n) {
     try {
@@ -75,10 +99,15 @@ export default function ExamSimulation() {
 
   async function startExam() {
     const cert = course?.certificate_type;
-    setQuestions(await fetchExamSet(cert, examNumber));
+    const list = await fetchExamSet(cert, examNumber);
+    questionsRef.current = list;
+    answersRef.current = {};
+    setQuestions(list);
     setAnswers({});
     setFlagged(new Set());
     setCurrent(0);
+    setAwayCount(0);
+    setCertificate(null);
     setTimeLeft(EXAM_MINUTES * 60);
     setExamState("running");
     timerRef.current = setInterval(() => {
@@ -89,17 +118,21 @@ export default function ExamSimulation() {
     }, 1000);
   }
 
-  function submitExam() {
+  async function submitExam() {
     clearInterval(timerRef.current);
-    // Score only counted for fully-answered questions; explanations revealed post-completion
+    // نقرأ الإجابات والأسئلة من الـ refs حتى يعمل التسليم التلقائي عند انتهاء الوقت بشكل صحيح
+    const qs = questionsRef.current;
+    const ans = answersRef.current;
     let correct = 0;
-    questions.forEach(q => {
+    qs.forEach(q => {
       const correctAns = q.correct_answer || q.correct;
-      const userAns = answers[q.id];
+      const userAns = ans[q.id];
       if (userAns === correctAns) correct++;
     });
-    const score = Math.round((correct / questions.length) * 100);
-    setResults({ correct, total: questions.length, score, examNumber });
+    const score = qs.length ? Math.round((correct / qs.length) * 100) : 0;
+    const wasFinal = Number(examNumber) === 10;
+    const total = qs.length;
+    setResults({ correct, total, score, examNumber });
     setExamState("review");
     if (user) {
       base44.entities.UserProgress.create({
@@ -107,6 +140,17 @@ export default function ExamSimulation() {
         progress_type: "quiz_completed", quiz_score: score,
         completed_at: new Date().toISOString(),
       });
+    }
+    // الامتحان النهائي (رقم 10): إصدار شهادة الإكمال عند الاجتياز بنسبة 70% أو أكثر
+    if (wasFinal && score >= PASS_SCORE && user) {
+      const cert = await issueCertificate({
+        user,
+        certType: course?.certificate_type || "SHRM-CP",
+        courseId,
+        score,
+        examNumber: 10,
+      });
+      setCertificate(cert);
     }
   }
 
@@ -154,22 +198,29 @@ export default function ExamSimulation() {
           <div className="bg-[#1a3a6b] px-4 sm:px-8 py-6 text-white text-center">
             <p className="text-blue-200 text-sm mb-1">SHRM Certification · Practice Exam Package</p>
             <h1 className="font-heading text-2xl font-bold">{course.certificate_type} Practice Exam</h1>
-            <p className="text-blue-200 text-sm mt-1">{questions.length || 134} سؤالاً لكل اختبار · 10 اختبارات</p>
+            <p className="text-blue-200 text-sm mt-1">{questions.length || 134} سؤالاً لكل اختبار · 10 اختبارات · الامتحان 10 هو الامتحان النهائي الرسمي</p>
           </div>
 
           <div className="px-4 sm:px-8 py-6 sm:py-8">
             {/* Exam number selector */}
             <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6 text-right">
-              <h3 className="font-bold text-[#1a3a6b] mb-3 text-sm">اختر رقم الاختبار (1 - 10)</h3>
+              <h3 className="font-bold text-[#1a3a6b] mb-3 text-sm">اختر رقم الاختبار (1 - 10) — الاختبار 10 هو الامتحان النهائي</h3>
               <div className="grid grid-cols-5 md:grid-cols-10 gap-2">
                 {Array.from({ length: 10 }, (_, i) => (
                   <button key={i + 1} onClick={() => setExamNumber(i + 1)}
-                    className={`py-2 rounded-lg text-sm font-semibold transition-colors ${examNumber === i + 1 ? "bg-[#1a3a6b] text-white" : "bg-white text-[#1a3a6b] border border-[#1a3a6b]/30 hover:bg-blue-50"}`}>
-                    {i + 1}
+                    className={`py-2 rounded-lg text-sm font-semibold transition-colors ${examNumber === i + 1 ? "bg-[#1a3a6b] text-white" : i === 9 ? "bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100" : "bg-white text-[#1a3a6b] border border-[#1a3a6b]/30 hover:bg-blue-50"}`}>
+                    {i === 9 ? "نهائي" : i + 1}
                   </button>
                 ))}
               </div>
-              <p className="text-gray-500 text-xs mt-2">الاختبار الحالي: رقم {examNumber} — {questions.length || 134} سؤالاً · 220 دقيقة</p>
+              <p className="text-gray-500 text-xs mt-2">
+                الاختبار الحالي: {isFinalExam ? "الامتحان النهائي (رقم 10)" : `رقم ${examNumber}`} — {questions.length || 134} سؤالاً · 220 دقيقة
+              </p>
+              {isFinalExam && (
+                <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 leading-relaxed">
+                  <b>الامتحان النهائي الرسمي:</b> بزمن محدد ومراقبة للخروج من الصفحة وتسليم تلقائي عند انتهاء الوقت، بدون إظهار الإجابات أثناء الامتحان. عند اجتيازه بنسبة {PASS_SCORE}% أو أكثر تُصدر شهادة إكمال باسمك فوراً.
+                </div>
+              )}
             </div>
 
             {/* Stats */}
@@ -229,7 +280,7 @@ export default function ExamSimulation() {
   if (examState === "review") return (
     <div className="min-h-screen font-body" style={{ background: "#f0f4f8" }} dir="rtl">
       <div className="bg-[#1a3a6b] text-white py-2 px-3 sm:px-6 text-xs flex flex-wrap justify-between gap-2">
-        <span>SHRM {course.certificate_type} — Practice Exam Results</span>
+        <span>SHRM {course.certificate_type} — {results.examNumber === 10 ? "Final Exam Results" : "Practice Exam Results"}</span>
         <Link to="/courses" className="underline text-blue-200">العودة للدورات</Link>
       </div>
       <div className="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
@@ -242,7 +293,9 @@ export default function ExamSimulation() {
             </div>
             <div className="flex-1 w-full">
               <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#1a3a6b] mb-2">
-                {results.score >= 70 ? "🎉 تهانينا! أداء ممتاز" : "للمزيد من المراجعة"}
+                {results.examNumber === 10
+                  ? (results.score >= PASS_SCORE ? "اجتزت الامتحان النهائي — شهادتك جاهزة" : "لم تجتز الامتحان النهائي بعد")
+                  : (results.score >= 70 ? "🎉 تهانينا! أداء ممتاز" : "للمزيد من المراجعة")}
               </h2>
               <div className="grid grid-cols-3 gap-3 mb-4">
                 <div className="bg-blue-50 rounded-xl p-3 text-center">
@@ -272,6 +325,32 @@ export default function ExamSimulation() {
             </div>
           </div>
         </div>
+
+        {results.examNumber === 10 && results.score >= PASS_SCORE && (
+          <div className="bg-white rounded-2xl border border-amber-200 shadow-md p-5 sm:p-6 mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
+                <GraduationCap className="w-6 h-6 text-[#b0761a]" />
+              </div>
+              <div>
+                <h3 className="font-heading font-bold text-[#1a3a6b]">شهادة الإكمال جاهزة</h3>
+                <p className="text-slate-500 text-xs mt-0.5">
+                  {certificate?.certificate_no ? `رقم الشهادة: ${certificate.certificate_no}` : "يمكنك عرض الشهادة وطباعتها الآن"}
+                </p>
+              </div>
+            </div>
+            <Link to="/certificate">
+              <button className="px-5 py-2.5 rounded-xl text-white text-sm font-bold inline-flex items-center gap-2" style={{ background: "#1a3a6b" }}>
+                <Award className="w-4 h-4" /> عرض الشهادة وطباعتها
+              </button>
+            </Link>
+          </div>
+        )}
+        {results.examNumber === 10 && results.score < PASS_SCORE && (
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6 text-sm text-amber-900">
+            لم تحقق درجة الاجتياز ({PASS_SCORE}%) في هذه المحاولة. أعد المحاولة لاحقاً — شهادة الإكمال تُصدر عند اجتياز الامتحان النهائي.
+          </div>
+        )}
 
         {/* تحليل الأداء حسب المجال ونوع السؤال */}
         {(() => {
@@ -315,7 +394,8 @@ export default function ExamSimulation() {
           );
         })()}
 
-        {/* Answer review */}
+        {/* Answer review — لا تُعرض في الامتحان النهائي حتى لا تُكشف الإجابات */}
+        {results.examNumber !== 10 && (
         <div className="bg-white rounded-2xl border border-gray-200 shadow-md p-4 sm:p-6">
           <h3 className="font-heading text-lg font-bold text-[#1a3a6b] mb-5 border-b pb-3">مراجعة الإجابات</h3>
           <div className="space-y-4">
@@ -354,6 +434,7 @@ export default function ExamSimulation() {
             })}
           </div>
         </div>
+        )}
       </div>
     </div>
   );
@@ -406,6 +487,14 @@ export default function ExamSimulation() {
           <div className="h-full bg-yellow-400 transition-all" style={{ width: `${(answeredCount / questions.length) * 100}%` }} />
         </div>
       </div>
+
+      {isFinalExam && awayCount > 0 && (
+        <div className="max-w-6xl w-full mx-auto px-3 sm:px-4 pt-3">
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 flex items-center gap-2">
+            <ShieldAlert className="w-3.5 h-3.5 shrink-0" /> تم تسجيل الخروج من صفحة الامتحان النهائي {awayCount} مرة أثناء الاختبار.
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-col lg:flex-row flex-1 max-w-6xl mx-auto w-full px-3 sm:px-4 py-4 sm:py-5 gap-4 sm:gap-5" dir="rtl">
 

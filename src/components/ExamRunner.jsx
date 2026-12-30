@@ -1,15 +1,18 @@
 import React, { useState, useRef, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, XCircle, ChevronLeft, ChevronRight, Clock, RotateCcw, Flag, Timer, Sparkles, ListChecks } from "lucide-react";
+import { CheckCircle, XCircle, ChevronLeft, ChevronRight, Clock, RotateCcw, Flag, Timer, Sparkles, ListChecks, GraduationCap, ShieldAlert, Maximize, Award } from "lucide-react";
 import { getExamQuestions, EXAM_MINUTES, SECTION_MINUTES, QUESTIONS_PER_EXAM, KNOWLEDGE_ITEMS, SJT_ITEMS } from "@/data/examQuestions";
 import { computeExamBreakdown } from "@/lib/examResults";
+import { issueCertificate, PASS_SCORE } from "@/lib/certificates";
 
 /**
  * مشغّل الامتحان الكامل — 134 سؤالاً (80 معرفياً + 54 ظرفياً) في 220 دقيقة على قسمين.
  * إن وُجدت مجموعة مولّدة فريدة لهذه الشهادة ورقم الامتحان في قاعدة البيانات فتُستخدم أولاً،
  * وإلا يُستخدم البنك المحلي وفق بنية SHRM.
  * feedbackMode: "instant" (شرح فوري بعد كل سؤال كوضع تدريب) أو "final" (محاكاة رسمية).
+ * finalExam: الامتحان النهائي الرسمي — بزمن ومراقبة، وعند الاجتياز (70%) تُصدر شهادة إكمال.
  */
 export default function ExamRunner({
   examNumber = 1,
@@ -17,6 +20,8 @@ export default function ExamRunner({
   totalQuestions = QUESTIONS_PER_EXAM,
   feedbackMode = "instant",
   certType = "SHRM-CP",
+  finalExam = false,
+  courseId = "",
   onBack,
 }) {
   const [phase, setPhase] = useState("intro"); // intro | loading | running | done
@@ -29,9 +34,25 @@ export default function ExamRunner({
   const [source, setSource] = useState("local");
   const [timeLeft, setTimeLeft] = useState(durationMinutes * 60);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [awayCount, setAwayCount] = useState(0);
+  const [issuing, setIssuing] = useState(false);
+  const [certificate, setCertificate] = useState(null);
   const timerRef = useRef(null);
+  const answersRef = useRef({});
+  const questionsRef = useRef([]);
+  const isFinalMode = feedbackMode === "final";
 
   useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
+  useEffect(() => { answersRef.current = answers; }, [answers]);
+  useEffect(() => { questionsRef.current = questions; }, [questions]);
+
+  // مراقبة مغادرة صفحة الامتحان الرسمي (تبديل التبويب أو تصغير النافذة)
+  useEffect(() => {
+    if (phase !== "running" || !isFinalMode) return;
+    const onVisibility = () => { if (document.hidden) setAwayCount((c) => c + 1); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [phase, isFinalMode]);
 
   const fmt = (s) => {
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
@@ -76,6 +97,8 @@ export default function ExamRunner({
     setFlagged(new Set());
     setInstant(null);
     setScore(0);
+    setAwayCount(0);
+    setCertificate(null);
     setTimeLeft(durationMinutes * 60);
     setShowSubmitModal(false);
     setPhase("running");
@@ -127,13 +150,29 @@ export default function ExamRunner({
     }
   }
 
-  function finishExam() {
+  async function finishExam() {
     clearInterval(timerRef.current);
+    // نقرأ الإجابات والأسئلة من الـ refs حتى يعمل التسليم التلقائي عند انتهاء الوقت بشكل صحيح
+    const qs = questionsRef.current;
+    const ans = answersRef.current;
     let correct = 0;
-    questions.forEach((q) => { if (answers[q.id] === q.correct) correct++; });
+    qs.forEach((q) => { if (ans[q.id] === q.correct) correct++; });
+    const pct = qs.length ? Math.round((correct / qs.length) * 100) : 0;
     setScore(correct);
     setShowSubmitModal(false);
     setPhase("done");
+    if (finalExam && pct >= PASS_SCORE) {
+      setIssuing(true);
+      try {
+        const u = await base44.auth.me().catch(() => null);
+        if (u) {
+          const cert = await issueCertificate({ user: u, certType, courseId, score: pct, examNumber });
+          setCertificate(cert);
+        }
+      } finally {
+        setIssuing(false);
+      }
+    }
   }
 
   // ===== INTRO SCREEN =====
@@ -141,11 +180,16 @@ export default function ExamRunner({
     return (
       <div className="bg-white border border-gray-200 rounded-xl p-4 sm:p-8" dir="rtl">
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-100 mb-4">
-            <Clock className="w-7 h-7 text-blue-700" />
+          <div className={`inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 ${finalExam ? "bg-amber-50 border border-amber-200" : "bg-blue-100"}`}>
+            {finalExam ? <Award className="w-7 h-7 text-[#b0761a]" /> : <Clock className="w-7 h-7 text-blue-700" />}
           </div>
+          {finalExam && (
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-3 py-1 mb-3">
+              <GraduationCap className="w-3.5 h-3.5" /> الامتحان النهائي الرسمي · شهادة إكمال
+            </div>
+          )}
           <h3 className="font-heading text-xl font-bold text-gray-900 mb-1">
-            امتحان {certType} الكامل — رقم {examNumber}
+            {finalExam ? `الامتحان النهائي — ${certType}` : `امتحان ${certType} الكامل — رقم ${examNumber}`}
           </h3>
           <p className="text-gray-500 text-sm mb-5">
             {totalQuestions} سؤالاً · {durationMinutes} دقيقة · قسمان × {SECTION_MINUTES} دقيقة
@@ -165,19 +209,32 @@ export default function ExamRunner({
           ))}
         </div>
 
-        <div className={`rounded-lg p-4 mb-6 text-right text-sm leading-relaxed ${feedbackMode === "instant" ? "bg-blue-50 border border-blue-200 text-blue-900" : "bg-purple-50 border border-purple-200 text-purple-900"}`}>
-          {feedbackMode === "instant" ? (
-            <>
-              <strong className="block mb-1">وضع التدريب والتعلّم الفوري:</strong>
-              عند الإجابة على كل سؤال تظهر النتيجة فوراً مع الإجابة الصحيحة والشرح المفصّل، ثم تنتقل إلى السؤال التالي. استخدم زر «إنهاء» في أي وقت لرؤية تحليل الأداء حسب المجال.
-            </>
-          ) : (
-            <>
-              <strong className="block mb-1">وضع المحاكاة الرسمية:</strong>
-              لا تُظهر النتيجة إلا بعد تسليم كامل الامتحان، مع مراجعة كاملة لكل الأسئلة والإجابات الصحيحة والشروحات وتحليل الأداء حسب المجال ونوع السؤال.
-            </>
-          )}
-        </div>
+        {finalExam ? (
+          <div className="rounded-lg p-4 mb-6 text-right text-sm leading-relaxed bg-amber-50 border border-amber-200 text-amber-900">
+            <strong className="block mb-1 text-amber-900">تعليمات الامتحان النهائي الرسمي:</strong>
+            <ul className="space-y-1.5">
+              <li>• {totalQuestions} سؤالاً على قسمين، والزمن المتاح {durationMinutes} دقيقة، ويتوقف الامتحان تلقائياً عند انتهاء الوقت.</li>
+              <li>• لا تظهر الإجابات الصحيحة أو الشرح أثناء الامتحان؛ تُعرض النتيجة فقط بعد التسليم.</li>
+              <li>• يمكنك تعليم الأسئلة للمراجعة والتنقل بينها بحرية قبل التسليم.</li>
+              <li>• يُسجَّل الخروج من صفحة الامتحان أثناء الاختبار (تبديل التبويب أو تصغير النافذة).</li>
+              <li className="font-semibold">• عند اجتياز الامتحان بنسبة {PASS_SCORE}% أو أكثر تُصدر شهادة إكمال باسمك فوراً مع باركود وتوقيعات معتمدة.</li>
+            </ul>
+          </div>
+        ) : (
+          <div className={`rounded-lg p-4 mb-6 text-right text-sm leading-relaxed ${feedbackMode === "instant" ? "bg-blue-50 border border-blue-200 text-blue-900" : "bg-purple-50 border border-purple-200 text-purple-900"}`}>
+            {feedbackMode === "instant" ? (
+              <>
+                <strong className="block mb-1">وضع التدريب والتعلّم الفوري:</strong>
+                عند الإجابة على كل سؤال تظهر النتيجة فوراً مع الإجابة الصحيحة والشرح المفصّل، ثم تنتقل إلى السؤال التالي. استخدم زر «إنهاء» في أي وقت لرؤية تحليل الأداء حسب المجال.
+              </>
+            ) : (
+              <>
+                <strong className="block mb-1">وضع المحاكاة الرسمية:</strong>
+                لا تُظهر النتيجة إلا بعد تسليم كامل الامتحان، مع مراجعة كاملة لكل الأسئلة والإجابات الصحيحة والشروحات وتحليل الأداء حسب المجال ونوع السؤال.
+              </>
+            )}
+          </div>
+        )}
 
         <p className="text-xs text-gray-400 text-center mb-4">
           ترتيب الأسئلة ثابت لرقم الامتحان {examNumber}. كل امتحان يُبنى بترتيب مختلف عن الامتحانات الأخرى.
@@ -185,7 +242,9 @@ export default function ExamRunner({
 
         <div className="flex flex-wrap justify-center gap-3">
           {onBack && <Button variant="outline" onClick={onBack}>رجوع</Button>}
-          <Button onClick={startExam} className="bg-blue-700 hover:bg-blue-800 text-white">ابدأ الامتحان الآن</Button>
+          <Button onClick={startExam} className={finalExam ? "bg-[#0a1f56] hover:bg-[#12306f] text-white" : "bg-blue-700 hover:bg-blue-800 text-white"}>
+            {finalExam ? "بدء الامتحان النهائي" : "ابدأ الامتحان الآن"}
+          </Button>
         </div>
       </div>
     );
@@ -215,14 +274,42 @@ export default function ExamRunner({
             <span className={`text-3xl font-bold ${passed ? "text-green-600" : "text-red-600"}`}>{pct}%</span>
           </div>
           <h3 className="font-heading text-2xl font-bold text-gray-900 mb-2">
-            {passed ? "أحسنت! مستوى واعد للاجتياز 🎉" : "محتاج مراجعة أكثر — لا تستسلم"}
+            {finalExam
+              ? (passed ? "أحسنت! اجتزت الامتحان النهائي" : "لم تجتز الامتحان النهائي بعد")
+              : (passed ? "أحسنت! مستوى واعد للاجتياز 🎉" : "محتاج مراجعة أكثر — لا تستسلم")}
           </h3>
           <p className="text-gray-500 text-sm">
-            {correct} / {total} إجابة صحيحة · امتحان رقم {examNumber} · {certType}
+            {correct} / {total} إجابة صحيحة · {finalExam ? `الامتحان النهائي · ${certType}` : `امتحان رقم ${examNumber} · ${certType}`}
             {source === "generated" ? " · مجموعة مولّدة فريدة" : " · بنك محلي"}
           </p>
-          <p className="text-xs text-gray-400 mt-1">المعيار التقديري 70% — المعيار الرسمي لـ SHRM يعتمد درجة مقيّسة 120–200 (الاجتياز = 200).</p>
+          <p className="text-xs text-gray-400 mt-1">
+            {finalExam
+              ? `درجة الاجتياز ${PASS_SCORE}% — عند الاجتياز تُصدر شهادة إكمال رسمية باسمك.`
+              : "المعيار التقديري 70% — المعيار الرسمي لـ SHRM يعتمد درجة مقيّسة 120–200 (الاجتياز = 200)."}
+          </p>
         </div>
+
+        {finalExam && passed && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 mb-7 text-center">
+            <GraduationCap className="w-10 h-10 text-[#b0761a] mx-auto mb-2" />
+            <h4 className="font-heading text-xl font-bold text-[#0a1f56] mb-1">شهادة الإكمال جاهزة</h4>
+            <p className="text-slate-600 text-sm mb-4">
+              {issuing
+                ? "جارٍ إصدار شهادتك…"
+                : (certificate?.certificate_no ? `رقم الشهادة: ${certificate.certificate_no}` : "تم تسجيل اجتيازك للامتحان النهائي.")}
+            </p>
+            <Link to="/certificate">
+              <Button className="bg-[#0a1f56] hover:bg-[#12306f] text-white font-semibold">
+                <Award className="w-4 h-4 ml-1.5" /> عرض الشهادة وطباعتها
+              </Button>
+            </Link>
+          </div>
+        )}
+        {finalExam && !passed && (
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 mb-7 text-center text-sm text-slate-600">
+            لم تحقق درجة الاجتياز ({PASS_SCORE}%) في هذه المحاولة. راجع الأداء أدناه ثم أعد المحاولة — شهادة الإكمال تُصدر عند اجتياز الامتحان النهائي.
+          </div>
+        )}
 
         {/* تحليل الأداء */}
         <div className="grid md:grid-cols-2 gap-4 mb-8">
@@ -263,7 +350,8 @@ export default function ExamRunner({
           </div>
         </div>
 
-        {/* Full review */}
+        {/* Full review — يُخفى في الامتحان النهائي حتى لا تُكشف الإجابات */}
+        {!finalExam && (
         <div className="space-y-4 mb-8">
           {questions.map((q, i) => {
             const userAnswer = answers[q.id];
@@ -310,11 +398,12 @@ export default function ExamRunner({
             );
           })}
         </div>
+        )}
 
         <div className="flex flex-wrap justify-center gap-3">
           {onBack && <Button onClick={onBack} variant="outline">رجوع لقائمة الامتحانات</Button>}
-          <Button onClick={startExam} className="bg-blue-700 hover:bg-blue-800 text-white">
-            <RotateCcw className="w-4 h-4 ml-1" /> إعادة المحاولة
+          <Button onClick={startExam} className={finalExam ? "bg-[#0a1f56] hover:bg-[#12306f] text-white" : "bg-blue-700 hover:bg-blue-800 text-white"}>
+            <RotateCcw className="w-4 h-4 ml-1" /> {finalExam ? "إعادة المحاولة" : "إعادة المحاولة"}
           </Button>
         </div>
       </div>
@@ -334,10 +423,25 @@ export default function ExamRunner({
         {/* Top bar */}
         <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-gray-100 flex-wrap">
           <div className="flex items-center gap-2 text-sm font-bold text-gray-700">
+            {finalExam && (
+              <span className="bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-2.5 py-1 text-xs flex items-center gap-1">
+                <ShieldAlert className="w-3.5 h-3.5" /> امتحان نهائي
+              </span>
+            )}
             <span className="bg-slate-100 rounded-lg px-2.5 py-1 text-xs">القسم {section} من 2</span>
             <span>السؤال {current + 1} / {questions.length}</span>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
+            {isFinal && (
+              <button
+                type="button"
+                onClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}
+                className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200"
+                title="تكبير الشاشة"
+              >
+                <Maximize className="w-3.5 h-3.5" /> تكبير
+              </button>
+            )}
             {isFinal ? (
               <div className={`flex items-center gap-1.5 text-sm font-bold px-3 py-1.5 rounded-lg ${timeLeft < 300 ? "bg-red-100 text-red-700" : "bg-blue-100 text-blue-700"}`}>
                 <Timer className="w-4 h-4" /> {fmt(timeLeft)}
@@ -368,6 +472,12 @@ export default function ExamRunner({
         <div className="w-full h-1.5 bg-gray-100 rounded-full mb-5 overflow-hidden">
           <div className="h-full bg-blue-700 transition-all" style={{ width: `${(answeredCount / questions.length) * 100}%` }} />
         </div>
+
+        {isFinal && awayCount > 0 && (
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 flex items-center gap-2">
+            <ShieldAlert className="w-3.5 h-3.5 shrink-0" /> تم تسجيل الخروج من صفحة الامتحان {awayCount} مرة أثناء الاختبار.
+          </div>
+        )}
 
         {/* Question + Options */}
         <div className="mb-6">

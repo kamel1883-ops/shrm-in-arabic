@@ -109,22 +109,21 @@ export default function OwnerContentExporter() {
   return (
     <div dir="rtl" className="space-y-6">
       {/* مفتاح الشهادة + إجراءات شاملة */}
-      <div className="rounded-xl border border-white/10 p-4 flex items-center justify-between flex-wrap gap-3" style={{ background: "rgba(10,15,30,0.55)" }}>
+      <div className="rounded-xl border border-slate-200 p-4 flex items-center justify-between flex-wrap gap-3 bg-slate-50/60">
         <div className="flex items-center gap-3 flex-wrap">
-          <span className="text-white/40 text-xs">الشهادة:</span>
+          <span className="text-slate-500 text-xs">الشهادة:</span>
           {CERTS.map((c) => (
             <button key={c} onClick={() => setCert(c)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-bold border transition ${cert === c ? "border-yellow-400 text-black" : "border-white/15 text-white/60 hover:text-white"}`}
-              style={cert === c ? { background: "linear-gradient(135deg,#F59E0B,#D97706)" } : { background: "rgba(255,255,255,0.04)" }}>
+              className={`px-3 py-1.5 rounded-lg text-sm font-bold border transition ${cert === c ? "border-[#0a1f56] bg-[#0a1f56] text-white" : "border-slate-300 bg-white text-slate-600 hover:text-slate-900"}`}>
               {c}
             </button>
           ))}
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <Button size="sm" variant="outline" className="border-white/20 text-white/70 hover:bg-white/10" onClick={downloadAllLessons}>
+          <Button size="sm" variant="outline" className="border-slate-300 text-slate-600 hover:bg-white" onClick={downloadAllLessons}>
             <Video className="w-4 h-4 ml-1" /> تحميل كل الدروس
           </Button>
-          <Button size="sm" variant="outline" className="border-white/20 text-white/70 hover:bg-white/10" onClick={downloadAllExams}>
+          <Button size="sm" variant="outline" className="border-slate-300 text-slate-600 hover:bg-white" onClick={downloadAllExams}>
             <ClipboardList className="w-4 h-4 ml-1" /> تحميل كل الامتحانات
           </Button>
         </div>
@@ -133,12 +132,12 @@ export default function OwnerContentExporter() {
       {/* قسم الدروس / الفيديوهات */}
       <div>
         <div className="flex items-center gap-2 mb-3">
-          <Video className="w-5 h-5 text-yellow-400" />
-          <h3 className="font-heading font-bold text-white text-base">الدروس التعليمية — {cert} ({lessons.length} درس)</h3>
+          <Video className="w-5 h-5 text-[#b0761a]" />
+          <h3 className="font-heading font-bold text-slate-900 text-base">الدروس التعليمية — {cert} ({lessons.length} درس)</h3>
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 text-yellow-400 animate-spin" /></div>
+          <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 text-[#0a1f56] animate-spin" /></div>
         ) : (
           <div className="grid md:grid-cols-2 gap-3">
             {lessons.map((lesson) => {
@@ -146,28 +145,27 @@ export default function OwnerContentExporter() {
               const ready = rec?.status === "ready" && rec.slides?.length;
               const key = `lesson-${cert}-${lesson.order}`;
               return (
-                <div key={lesson.order} className="rounded-lg border border-white/10 p-3 flex flex-col gap-2" style={{ background: "rgba(10,15,30,0.4)" }}>
+                <div key={lesson.order} className="rounded-lg border border-slate-200 p-3 flex flex-col gap-2 bg-white">
                   <div className="flex items-start gap-2">
-                    <span className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: "rgba(245,158,11,0.15)", color: "#F59E0B" }}>{lesson.order}</span>
+                    <span className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-[#0a1f56]/5 text-[#0a1f56]">{lesson.order}</span>
                     <div className="min-w-0 flex-1">
-                      <h4 className="text-white/90 text-sm font-medium">{lesson.title}</h4>
-                      <p className="text-white/35 text-xs mt-0.5 line-clamp-2">{lesson.summary}</p>
-                      <p className={`text-xs mt-1 ${ready ? "text-green-400" : "text-white/40"}`}>
+                      <h4 className="text-slate-900 text-sm font-medium">{lesson.title}</h4>
+                      <p className="text-slate-500 text-xs mt-0.5 line-clamp-2">{lesson.summary}</p>
+                      <p className={`text-xs mt-1 ${ready ? "text-emerald-700" : "text-slate-500"}`}>
                         {ready ? `جاهز · ${rec.slides.length} شريحة · ~${rec.duration_minutes || 20} د` : "غير مولّد بعد (سيُصدّر النص الاحتياطي)"}
                       </p>
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <Button size="sm" variant="outline" className="border-white/15 text-white/60 hover:bg-white/10" onClick={() => setPreviewLesson(lesson)}>
+                    <Button size="sm" variant="outline" className="border-slate-300 text-slate-600 hover:bg-slate-50" onClick={() => setPreviewLesson(lesson)}>
                       <Eye className="w-4 h-4 ml-1" /> معاينة
                     </Button>
-                    <Button size="sm" variant="outline" className="border-white/15 text-white/60 hover:bg-white/10" disabled={!ready}
+                    <Button size="sm" variant="outline" className="border-slate-300 text-slate-600 hover:bg-slate-50" disabled={!ready}
                       title={ready ? "توليد وتحميل فيديو MP4" : "ولّد الدرس أولاً"}
                       onClick={() => ready && setVideoLesson(resolveLesson(lesson))}>
                       <Film className="w-4 h-4 ml-1" /> MP4
                     </Button>
-                    <Button size="sm" className="flex-1" disabled={downloading === key}
-                      style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)", color: "#000" }}
+                    <Button size="sm" className="flex-1 bg-[#0a1f56] hover:bg-[#12306f] text-white" disabled={downloading === key}
                       onClick={() => downloadLesson(lesson)}>
                       {downloading === key ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4 ml-1" />} Word
                     </Button>
@@ -182,20 +180,19 @@ export default function OwnerContentExporter() {
       {/* قسم الامتحانات */}
       <div>
         <div className="flex items-center gap-2 mb-3">
-          <ClipboardList className="w-5 h-5 text-yellow-400" />
-          <h3 className="font-heading font-bold text-white text-base">الامتحانات — {cert} ({exams.length} امتحانات · {bank.length} سؤالاً لكل امتحان)</h3>
+          <ClipboardList className="w-5 h-5 text-[#b0761a]" />
+          <h3 className="font-heading font-bold text-slate-900 text-base">الامتحانات — {cert} ({exams.length} امتحانات · {bank.length} سؤالاً لكل امتحان)</h3>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           {exams.map((n) => {
             const key = `exam-${cert}-${n}`;
             return (
-              <div key={n} className="rounded-lg border border-white/10 p-4 flex flex-col items-center gap-2" style={{ background: "rgba(10,15,30,0.4)" }}>
-                <div className="w-11 h-11 rounded-full flex items-center justify-center" style={{ background: "rgba(245,158,11,0.15)" }}>
-                  <span className="text-yellow-400 font-bold text-lg">{n}</span>
+              <div key={n} className="rounded-lg border border-slate-200 p-4 flex flex-col items-center gap-2 bg-white">
+                <div className="w-11 h-11 rounded-full flex items-center justify-center bg-[#0a1f56]/5 border border-[#0a1f56]/10">
+                  <span className="text-[#0a1f56] font-bold text-lg">{n}</span>
                 </div>
-                <p className="text-white/70 text-xs text-center">امتحان {n}<br/>{bank.length} سؤالاً</p>
-                <Button size="sm" className="w-full" disabled={downloading === key}
-                  style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)", color: "#000" }}
+                <p className="text-slate-600 text-xs text-center">امتحان {n}<br/>{bank.length} سؤالاً</p>
+                <Button size="sm" className="w-full bg-[#0a1f56] hover:bg-[#12306f] text-white" disabled={downloading === key}
                   onClick={() => downloadExam(n)}>
                   {downloading === key ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4 ml-1" />} تحميل Word
                 </Button>
@@ -203,7 +200,7 @@ export default function OwnerContentExporter() {
             );
           })}
         </div>
-        <p className="text-white/30 text-xs mt-3 flex items-start gap-1.5">
+        <p className="text-slate-400 text-xs mt-3 flex items-start gap-1.5">
           <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
           كل ملف Word يحتوي الامتحان كاملاً (الأسئلة + الخيارات + الإجابة الصحيحة + الشرح) ضمن مستند واحد. ترتيب الأسئلة ثابت لكل رقم امتحان.
         </p>
@@ -212,31 +209,31 @@ export default function OwnerContentExporter() {
       {/* قسم الفلاش كاردز — PowerPoint */}
       <div>
         <div className="flex items-center gap-2 mb-3">
-          <Layers className="w-5 h-5 text-yellow-400" />
-          <h3 className="font-heading font-bold text-white text-base">الفلاش كاردز — {cert} (PowerPoint)</h3>
+          <Layers className="w-5 h-5 text-[#b0761a]" />
+          <h3 className="font-heading font-bold text-slate-900 text-base">الفلاش كاردز — {cert} (PowerPoint)</h3>
         </div>
         <FlashcardPptxExporter cert={cert} />
       </div>
 
       {/* نافذة معاينة الدرس */}
       {previewLesson && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.7)" }} onClick={() => setPreviewLesson(null)}>
-          <div className="max-w-3xl w-full max-h-[85vh] overflow-y-auto rounded-2xl border border-white/15 p-4 sm:p-6" style={{ background: "rgba(13,26,53,0.95)" }} onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50" onClick={() => setPreviewLesson(null)}>
+          <div className="max-w-3xl w-full max-h-[85vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between gap-3 mb-4">
-              <h3 className="font-heading font-bold text-white text-base sm:text-lg">{resolveLesson(previewLesson).title}</h3>
-              <button className="text-white/50 hover:text-white text-xl" onClick={() => setPreviewLesson(null)}>✕</button>
+              <h3 className="font-heading font-bold text-slate-900 text-base sm:text-lg">{resolveLesson(previewLesson).title}</h3>
+              <button className="text-slate-400 hover:text-slate-700 text-xl" onClick={() => setPreviewLesson(null)}>✕</button>
             </div>
-            <p className="text-white/50 text-sm mb-4">{resolveLesson(previewLesson).summary}</p>
+            <p className="text-slate-500 text-sm mb-4">{resolveLesson(previewLesson).summary}</p>
             <div className="space-y-4">
               {(resolveLesson(previewLesson).slides || []).map((s, i) => (
-                <div key={i} className="rounded-lg border border-white/10 p-3" style={{ background: "rgba(6,14,30,0.6)" }}>
-                  <h4 className="text-yellow-300 font-semibold text-sm">الشريحة {i + 1}: {s.heading}</h4>
+                <div key={i} className="rounded-lg border border-slate-200 p-3 bg-slate-50/60">
+                  <h4 className="text-[#0a1f56] font-semibold text-sm">الشريحة {i + 1}: {s.heading}</h4>
                   {s.bullets?.length > 0 && (
-                    <ul className="list-disc pr-5 mt-1 text-white/60 text-xs space-y-0.5">
+                    <ul className="list-disc pr-5 mt-1 text-slate-600 text-xs space-y-0.5">
                       {s.bullets.map((b, j) => <li key={j}>{b}</li>)}
                     </ul>
                   )}
-                  {s.narration && <p className="text-white/50 text-xs mt-2 leading-relaxed">{s.narration}</p>}
+                  {s.narration && <p className="text-slate-500 text-xs mt-2 leading-relaxed">{s.narration}</p>}
                 </div>
               ))}
             </div>

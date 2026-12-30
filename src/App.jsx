@@ -28,6 +28,7 @@ import CourseOutline from './pages/CourseOutline';
 import Books from './pages/Books';
 import ResourceLibrary from './pages/ResourceLibrary';
 import CertificationGuide from './pages/CertificationGuide';
+import Certificate from './pages/Certificate';
 import Notifications from './pages/Notifications';
 import Owner from './pages/Owner';
 import StudentLayout from './components/StudentLayout';
@@ -77,6 +78,7 @@ const AuthenticatedApp = () => {
           <Route path="/flashcards" element={<Flashcards />} />
           <Route path="/progress-report" element={<ProgressReport />} />
           <Route path="/certification-guide" element={<CertificationGuide />} />
+          <Route path="/certificate" element={<Certificate />} />
           <Route path="/course-outline" element={<CourseOutline />} />
           <Route path="/books" element={<Books />} />
           <Route path="/resource-library" element={<ResourceLibrary />} />

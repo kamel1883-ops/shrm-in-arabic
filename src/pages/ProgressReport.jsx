@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis } from "recharts";
-import { ArrowRight, TrendingUp, Award, Target, BookOpen } from "lucide-react";
+import { TrendingUp, Award, Target, BookOpen } from "lucide-react";
 
 export default function ProgressReport() {
   const [progress, setProgress] = useState([]);
@@ -34,77 +34,73 @@ export default function ProgressReport() {
   ].map(d => ({ ...d, score: Math.min(100, Math.round(d.score)) }));
 
   const stats = [
-    { icon: BookOpen, label: "الفيديوهات المشاهدة", val: completedVideos, color: "text-blue-400" },
-    { icon: Target, label: "الاختبارات المكتملة", val: completedQuizzes, color: "text-yellow-400" },
-    { icon: TrendingUp, label: "متوسط الدرجات", val: `${avgScore}%`, color: "text-green-400" },
-    { icon: Award, label: "الدورات المسجلة", val: enrollments.length, color: "text-purple-400" },
+    { icon: BookOpen, label: "الفيديوهات المشاهدة", val: completedVideos, tone: "bg-blue-50 text-blue-700" },
+    { icon: Target, label: "الاختبارات المكتملة", val: completedQuizzes, tone: "bg-amber-50 text-amber-700" },
+    { icon: TrendingUp, label: "متوسط الدرجات", val: `${avgScore}%`, tone: "bg-emerald-50 text-emerald-700" },
+    { icon: Award, label: "الدورات المسجلة", val: enrollments.length, tone: "bg-violet-50 text-violet-700" },
   ];
 
   return (
-    <div className="min-h-screen font-body" style={{ background: "linear-gradient(160deg,#0a0f1e 0%,#0d1a35 60%,#0a1628 100%)" }} dir="rtl">
-      <header className="border-b border-white/10 sticky top-0 z-40" style={{ background: "rgba(10,15,30,0.95)", backdropFilter: "blur(10px)" }}>
-        <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <TrendingUp className="w-6 h-6 text-yellow-400" />
-            <span className="font-heading font-bold text-white">تقارير التقدم</span>
-          </Link>
-          <Link to="/" className="text-sm text-white/50 hover:text-white flex items-center gap-1"><ArrowRight className="w-4 h-4" /> رجوع</Link>
-        </div>
-      </header>
-
-      <div className="max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-12">
-        {!user ? (
-          <div className="text-center py-20">
-            <p className="text-white/50 mb-4">يجب تسجيل الدخول لعرض تقاريرك</p>
-            <Link to="/login"><button className="px-6 py-2 rounded-lg text-sm font-semibold text-black" style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)" }}>تسجيل الدخول</button></Link>
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-8">
-              {stats.map(s => (
-                <div key={s.label} className="rounded-2xl border border-white/10 p-3 sm:p-5 text-center" style={{ background: "rgba(13,26,53,0.7)" }}>
-                  <s.icon className={`w-6 h-6 mx-auto mb-2 ${s.color}`} />
-                  <div className={`text-2xl sm:text-3xl font-bold font-heading ${s.color}`}>{s.val}</div>
-                  <div className="text-white/40 text-xs mt-1">{s.label}</div>
-                </div>
-              ))}
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="rounded-2xl border border-white/10 p-4 sm:p-6" style={{ background: "rgba(13,26,53,0.7)" }}>
-                <h3 className="text-white font-semibold mb-5">درجات الاختبارات</h3>
-                {chartData.length > 0 ? (
-                  <ResponsiveContainer width="100%" height={200}>
-                    <BarChart data={chartData}>
-                      <XAxis dataKey="name" stroke="#ffffff40" tick={{ fill: "#ffffff60", fontSize: 11 }} />
-                      <YAxis domain={[0, 100]} stroke="#ffffff40" tick={{ fill: "#ffffff60", fontSize: 11 }} />
-                      <Tooltip contentStyle={{ background: "#0d1a35", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8 }} />
-                      <Bar dataKey="score" fill="#3B82F6" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="h-48 flex items-center justify-center text-white/30 text-sm">لا توجد بيانات بعد — ابدأ الاختبارات</div>
-                )}
-              </div>
-
-              <div className="rounded-2xl border border-white/10 p-4 sm:p-6" style={{ background: "rgba(13,26,53,0.7)" }}>
-                <h3 className="text-white font-semibold mb-5">الأداء حسب المجالات</h3>
-                {avgScore > 0 ? (
-                  <ResponsiveContainer width="100%" height={200}>
-                    <RadarChart data={domainData}>
-                      <PolarGrid stroke="#ffffff20" />
-                      <PolarAngleAxis dataKey="domain" tick={{ fill: "#ffffff60", fontSize: 11 }} />
-                      <Radar dataKey="score" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.2} />
-                    </RadarChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="h-48 flex items-center justify-center text-white/30 text-sm">ابدأ الاختبارات لعرض الأداء</div>
-                )}
-              </div>
-            </div>
-          </>
-        )}
+    <div className="max-w-5xl mx-auto" dir="rtl">
+      <div className="mb-6">
+        <p className="text-[#1a4fa0] text-sm font-medium mb-1 flex items-center gap-2"><TrendingUp className="w-4 h-4" /> تقارير التقدم</p>
+        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-slate-900 mb-2">أداؤك التعليمي</h1>
+        <p className="text-slate-500 text-sm">تابع تقدمك ودرجاتك في الاختبارات</p>
       </div>
+
+      {!user ? (
+        <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
+          <p className="text-slate-500 mb-4">يجب تسجيل الدخول لعرض تقاريرك</p>
+          <Link to="/login"><button className="px-6 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#0a1f56] hover:bg-[#12306f]">تسجيل الدخول</button></Link>
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
+            {stats.map(s => (
+              <div key={s.label} className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 text-center">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mx-auto mb-2 ${s.tone}`}>
+                  <s.icon className="w-5 h-5" />
+                </div>
+                <div className="text-2xl sm:text-3xl font-bold font-heading text-slate-900">{s.val}</div>
+                <div className="text-slate-500 text-xs mt-1">{s.label}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+              <h3 className="text-slate-900 font-semibold mb-5">درجات الاختبارات</h3>
+              {chartData.length > 0 ? (
+                <ResponsiveContainer width="100%" height={200}>
+                  <BarChart data={chartData}>
+                    <XAxis dataKey="name" stroke="#cbd5e1" tick={{ fill: "#64748b", fontSize: 11 }} />
+                    <YAxis domain={[0, 100]} stroke="#cbd5e1" tick={{ fill: "#64748b", fontSize: 11 }} />
+                    <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 8 }} />
+                    <Bar dataKey="score" fill="#1a4fa0" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-48 flex items-center justify-center text-slate-400 text-sm">لا توجد بيانات بعد — ابدأ الاختبارات</div>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+              <h3 className="text-slate-900 font-semibold mb-5">الأداء حسب المجالات</h3>
+              {avgScore > 0 ? (
+                <ResponsiveContainer width="100%" height={200}>
+                  <RadarChart data={domainData}>
+                    <PolarGrid stroke="#e2e8f0" />
+                    <PolarAngleAxis dataKey="domain" tick={{ fill: "#64748b", fontSize: 11 }} />
+                    <Radar dataKey="score" stroke="#C8941E" fill="#C8941E" fillOpacity={0.2} />
+                  </RadarChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-48 flex items-center justify-center text-slate-400 text-sm">ابدأ الاختبارات لعرض الأداء</div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -114,11 +114,11 @@ export default function FlashcardPptxExporter({ cert }) {
     <div>
       <div className="flex items-end gap-3 flex-wrap mb-3">
         <div className="flex-1 min-w-[200px]">
-          <label className="text-white/50 text-xs mb-1 block">الدورة</label>
+          <label className="text-slate-600 text-xs mb-1 block">الدورة</label>
           <select
             value={selCourse}
             onChange={(e) => setSelCourse(e.target.value)}
-            className="w-full h-9 rounded-md border border-white/15 bg-[#0a1530] text-white text-sm px-3"
+            className="w-full h-9 rounded-md border border-slate-300 bg-white text-slate-900 text-sm px-3"
           >
             {courses.length === 0 && <option value="">لا توجد دورات</option>}
             {courses.map((c) => (
@@ -127,8 +127,7 @@ export default function FlashcardPptxExporter({ cert }) {
           </select>
         </div>
         <Button
-          className="border-0"
-          style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)", color: "#000" }}
+          className="bg-[#0a1f56] hover:bg-[#12306f] text-white"
           disabled={busy || loading || !cards.length}
           onClick={exportPptx}
         >
@@ -137,8 +136,8 @@ export default function FlashcardPptxExporter({ cert }) {
         </Button>
       </div>
 
-      <div className="flex items-center gap-2 text-xs text-white/45">
-        <Layers className="w-4 h-4 text-yellow-400" />
+      <div className="flex items-center gap-2 text-xs text-slate-500">
+        <Layers className="w-4 h-4 text-[#b0761a]" />
         {loading ? "جارٍ تحميل البطاقات…" : (
           cards.length
             ? <>{cards.length} بطاقة {selTitle ? `· ${selTitle}` : ""} · شريحة لكل بطاقة + غلاف</>
@@ -147,7 +146,7 @@ export default function FlashcardPptxExporter({ cert }) {
       </div>
 
       {err && (
-        <p className="text-red-400 text-xs mt-2 flex items-center gap-1.5">
+        <p className="text-red-600 text-xs mt-2 flex items-center gap-1.5">
           <AlertCircle className="w-3.5 h-3.5" /> {err}
         </p>
       )}

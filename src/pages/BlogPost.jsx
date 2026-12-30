@@ -26,7 +26,7 @@ export default function BlogPost() {
   return (
     <div className="min-h-screen font-body" style={{ background: "linear-gradient(160deg,#0a0f1e 0%,#0d1a35 55%,#0a1628 100%)" }} dir="rtl">
       <header className="border-b border-white/10 px-6 py-3 flex items-center justify-between sticky top-0 z-50" style={{ background: "rgba(10,15,30,0.95)", backdropFilter: "blur(10px)" }}>
-        <Link to="/" className="flex items-center gap-3"><SHRMLogo size={44} showText={true} /></Link>
+        <Link to="/" className="flex items-center gap-3"><SHRMLogo size={48} showText={true} /></Link>
         <Link to="/blog"><Button variant="ghost" size="sm" className="text-white/60 hover:text-white text-xs">كل المقالات</Button></Link>
       </header>
 

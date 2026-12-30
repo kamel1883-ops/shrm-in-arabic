@@ -278,12 +278,12 @@ export default function OwnerBookManager() {
 
   return (
     <div dir="rtl">
-      <div className="rounded-xl border border-white/10 p-4 mb-5 flex items-center justify-between flex-wrap gap-3" style={{ background: "rgba(10,15,30,0.5)" }}>
+      <div className="rounded-xl border border-slate-200 p-4 mb-5 flex items-center justify-between flex-wrap gap-3 bg-slate-50/60">
         <div className="flex items-center gap-3">
-          <BookOpen className="w-5 h-5 text-yellow-400" />
+          <BookOpen className="w-5 h-5 text-[#b0761a]" />
           <div>
-            <h3 className="font-heading font-bold text-white text-sm">المكتبة العلمية — كتب SHRM-CP وSHRM-SCP (5 أجزاء لكل شهادة)</h3>
-            <p className="text-white/40 text-xs mt-0.5">كل جزء ≈ 42 صفحة. التوليد يتم على نصفين (21 صفحة لكل نصف) ويُخزَّن في المنصة ليراه الطلاب.</p>
+            <h3 className="font-heading font-bold text-slate-900 text-sm">المكتبة العلمية — كتب SHRM-CP وSHRM-SCP (5 أجزاء لكل شهادة)</h3>
+            <p className="text-slate-500 text-xs mt-0.5">كل جزء ≈ 42 صفحة. التوليد يتم على نصفين (21 صفحة لكل نصف) ويُخزَّن في المنصة ليراه الطلاب.</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -291,8 +291,7 @@ export default function OwnerBookManager() {
             <button
               key={c}
               onClick={() => setCert(c)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-bold border transition ${cert === c ? "border-yellow-400 text-black" : "border-white/15 text-white/60 hover:text-white"}`}
-              style={cert === c ? { background: "linear-gradient(135deg,#F59E0B,#D97706)" } : { background: "rgba(255,255,255,0.04)" }}
+              className={`px-3 py-1.5 rounded-lg text-sm font-bold border transition ${cert === c ? "border-[#0a1f56] bg-[#0a1f56] text-white" : "border-slate-300 bg-white text-slate-600 hover:text-slate-900"}`}
             >
               {c}
             </button>
@@ -301,19 +300,19 @@ export default function OwnerBookManager() {
       </div>
 
       {err && (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 mb-4 flex items-center gap-2 text-red-300 text-sm">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-3 mb-4 flex items-center gap-2 text-red-700 text-sm">
           <AlertCircle className="w-4 h-4 shrink-0" /> {err}
         </div>
       )}
 
       {busyMsg && (
-        <div className="rounded-lg border border-yellow-400/30 bg-yellow-400/10 p-3 mb-4 flex items-center gap-2 text-yellow-200 text-sm">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 mb-4 flex items-center gap-2 text-amber-800 text-sm">
           <Loader2 className="w-4 h-4 animate-spin shrink-0" /> {busyMsg}
         </div>
       )}
 
       {loading ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 text-yellow-400 animate-spin" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 text-[#0a1f56] animate-spin" /></div>
       ) : (
         <div className="space-y-3">
           {parts.map((p) => {
@@ -323,34 +322,35 @@ export default function OwnerBookManager() {
             const ready = rec?.status === "ready";
             const isBusy = busy === key;
             return (
-              <div key={p.part} className="rounded-xl border border-white/10 p-4" style={{ background: "rgba(10,15,30,0.4)" }}>
+              <div key={p.part} className="rounded-xl border border-slate-200 p-4 bg-white">
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                   <div className="flex items-start gap-3 min-w-0 flex-1">
-                    <span className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style={{ background: "rgba(245,158,11,0.15)", color: "#F59E0B" }}>{p.part}</span>
+                    <span className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-[#0a1f56]/5 text-[#0a1f56] border border-[#0a1f56]/10">{p.part}</span>
                     <div className="min-w-0">
-                      <h4 className="text-white/90 text-sm font-semibold">{p.title}</h4>
-                      <p className="text-white/40 text-xs mt-0.5">{p.subtitle}</p>
-                      <p className={`text-xs mt-1.5 flex items-center gap-1.5 ${ready ? "text-green-400" : slides.length ? "text-amber-300" : "text-white/40"}`}>
+                      <h4 className="text-slate-900 text-sm font-semibold">{p.title}</h4>
+                      <p className="text-slate-500 text-xs mt-0.5">{p.subtitle}</p>
+                      <p className={`text-xs mt-1.5 flex items-center gap-1.5 ${ready ? "text-emerald-700" : slides.length ? "text-amber-700" : "text-slate-500"}`}>
                         {ready ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}
                         {ready ? `جاهز · ${slides.length} صفحة` : slides.length ? `معاينة مبدئية · ${slides.length} صفحة (لم يُولّد بعد)` : "غير مولّد بعد"}
                       </p>
                     </div>
                   </div>
                   <div className="flex gap-2 flex-wrap">
-                    <Button size="sm" variant="outline" className="border-white/15 text-white/60 hover:bg-white/10" onClick={() => setPreview({ cert, outline: p, slides })}>
+                    <Button size="sm" variant="outline" className="border-slate-300 text-slate-600 hover:bg-slate-50" onClick={() => setPreview({ cert, outline: p, slides })}>
                       <Eye className="w-4 h-4 ml-1" /> معاينة
                     </Button>
-                    <Button size="sm" variant="outline" className="border-white/15 text-white/60 hover:bg-white/10" onClick={() => exportWord(cert, p)}>
+                    <Button size="sm" variant="outline" className="border-slate-300 text-slate-600 hover:bg-slate-50" onClick={() => exportWord(cert, p)}>
                       <FileText className="w-4 h-4 ml-1" /> Word
                     </Button>
-                    <Button size="sm" variant="outline" className="border-white/15 text-white/60 hover:bg-white/10" disabled={!slides.length} onClick={() => exportPptx(cert, p)}>
+                    <Button size="sm" variant="outline" className="border-slate-300 text-slate-600 hover:bg-slate-50" disabled={!slides.length} onClick={() => exportPptx(cert, p)}>
                       <Download className="w-4 h-4 ml-1" /> PowerPoint
                     </Button>
                     <Button
                       size="sm"
                       disabled={isBusy || !!busy}
                       onClick={() => generatePart(cert, p, !!rec?.slides?.length)}
-                      style={ready ? { background: "transparent", border: "1px solid rgba(245,158,11,0.4)", color: "#F59E0B" } : { background: "linear-gradient(135deg,#F59E0B,#D97706)", color: "#000" }}
+                      variant={ready ? "outline" : "default"}
+                      className={ready ? "border-slate-300 text-slate-600 hover:bg-slate-50" : "bg-[#0a1f56] hover:bg-[#12306f] text-white"}
                     >
                       {isBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : ready ? <RefreshCw className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
                       <span className="mr-1">{isBusy ? "جارٍ التوليد…" : ready ? "إعادة توليد" : "توليد الجزء"}</span>
@@ -363,23 +363,23 @@ export default function OwnerBookManager() {
         </div>
       )}
 
-      <p className="text-white/30 text-xs mt-4">
+      <p className="text-slate-400 text-xs mt-4">
         التوليد يستخدم الذكاء الاصطناعي (21 صفحة لكل نصف) ويستهلك رصيد التكاملات. يُنصح بتوليد جزء واحد في كل مرة والتأكد من جودته قبل الانتقال للجزء التالي.
       </p>
 
       {preview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.7)" }} onClick={() => setPreview(null)}>
-          <div className="max-w-3xl w-full max-h-[85vh] overflow-y-auto rounded-2xl border border-white/15 p-4 sm:p-6" style={{ background: "rgba(13,26,53,0.97)" }} onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50" onClick={() => setPreview(null)}>
+          <div className="max-w-3xl w-full max-h-[85vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between gap-3 mb-4">
-              <h3 className="font-heading font-bold text-white text-base sm:text-lg">{preview.outline.title} · {preview.slides.length} صفحة</h3>
-              <button className="text-white/50 hover:text-white text-xl" onClick={() => setPreview(null)}>✕</button>
+              <h3 className="font-heading font-bold text-slate-900 text-base sm:text-lg">{preview.outline.title} · {preview.slides.length} صفحة</h3>
+              <button className="text-slate-400 hover:text-slate-700 text-xl" onClick={() => setPreview(null)}>✕</button>
             </div>
             <div className="space-y-4">
               {preview.slides.map((s, i) => (
-                <div key={i} className="rounded-lg border border-white/10 p-4" style={{ background: "rgba(6,14,30,0.6)" }}>
-                  <h4 className="text-yellow-300 font-semibold text-sm mb-1.5">{i + 1}. {s.heading}</h4>
-                  <p className="text-white/70 text-xs leading-relaxed">{s.body}</p>
-                  {s.takeaway && <p className="text-amber-200/80 text-xs mt-2">الخلاصة: {s.takeaway}</p>}
+                <div key={i} className="rounded-lg border border-slate-200 p-4 bg-slate-50/60">
+                  <h4 className="text-[#0a1f56] font-semibold text-sm mb-1.5">{i + 1}. {s.heading}</h4>
+                  <p className="text-slate-600 text-xs leading-relaxed">{s.body}</p>
+                  {s.takeaway && <p className="text-amber-700 text-xs mt-2">الخلاصة: {s.takeaway}</p>}
                 </div>
               ))}
             </div>

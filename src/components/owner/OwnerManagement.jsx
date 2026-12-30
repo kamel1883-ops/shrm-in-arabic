@@ -64,7 +64,7 @@ export default function OwnerManagement() {
   if (loading) {
     return (
       <div className="flex justify-center py-20">
-        <div className="w-8 h-8 border-4 border-blue-800 border-t-blue-400 rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-slate-200 border-t-[#0a1f56] rounded-full animate-spin" />
       </div>
     );
   }
@@ -82,13 +82,13 @@ export default function OwnerManagement() {
   ];
 
   return (
-    <div className="rounded-2xl border border-white/10 overflow-hidden" dir="rtl" style={{ background: "rgba(13,26,53,0.7)" }}>
+    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden" dir="rtl">
       {/* tabs */}
-      <div className="border-b border-white/10 px-2 sm:px-4" style={{ background: "rgba(10,15,30,0.6)" }}>
+      <div className="border-b border-slate-200 px-2 sm:px-4 bg-slate-50/70">
         <div className="flex gap-1 overflow-x-auto">
           {tabs.map(t => (
             <button key={t.key} onClick={() => setActiveTab(t.key)}
-              className={`flex items-center gap-2 px-3 sm:px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition ${activeTab === t.key ? "border-yellow-400 text-white" : "border-transparent text-white/40 hover:text-white/80"}`}>
+              className={`flex items-center gap-2 px-3 sm:px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition ${activeTab === t.key ? "border-[#0a1f56] text-[#0a1f56]" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
               <t.icon className="w-4 h-4" /> {t.label}
             </button>
           ))}
@@ -99,15 +99,17 @@ export default function OwnerManagement() {
         {activeTab === "overview" && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { label: "الدورات", val: courses.length, icon: BookOpen, color: "text-blue-600" },
-              { label: "الوحدات", val: counts.units, icon: Video, color: "text-green-600" },
-              { label: "الفلاش كاردز", val: counts.flashcards, icon: Brain, color: "text-yellow-600" },
-              { label: "الأسئلة", val: TOTAL_EXAM_QUESTIONS, icon: FileCheck, color: "text-purple-600" },
+              { label: "الدورات", val: courses.length, icon: BookOpen, color: "bg-blue-50 text-blue-700" },
+              { label: "الوحدات", val: counts.units, icon: Video, color: "bg-emerald-50 text-emerald-700" },
+              { label: "الفلاش كاردز", val: counts.flashcards, icon: Brain, color: "bg-amber-50 text-amber-700" },
+              { label: "الأسئلة", val: TOTAL_EXAM_QUESTIONS, icon: FileCheck, color: "bg-violet-50 text-violet-700" },
             ].map(s => (
-              <div key={s.label} className="rounded-xl border border-white/10 p-5" style={{ background: "rgba(10,15,30,0.5)" }}>
-                <s.icon className={`w-6 h-6 ${s.color} mb-3`} />
-                <div className="text-3xl font-bold text-white font-heading">{s.val}</div>
-                <div className="text-white/40 text-sm">{s.label}</div>
+              <div key={s.label} className="rounded-xl border border-slate-200 p-5 bg-white">
+                <div className={`w-9 h-9 rounded-lg flex items-center justify-center mb-3 ${s.color}`}>
+                  <s.icon className="w-5 h-5" />
+                </div>
+                <div className="text-3xl font-bold text-slate-900 font-heading">{s.val}</div>
+                <div className="text-slate-500 text-sm">{s.label}</div>
               </div>
             ))}
           </div>
@@ -116,48 +118,47 @@ export default function OwnerManagement() {
         {activeTab === "courses" && (
           <div className="space-y-4">
             {courses.map(course => (
-              <div key={course.id} className="rounded-xl border border-white/10 p-5" style={{ background: "rgba(10,15,30,0.5)" }}>
+              <div key={course.id} className="rounded-xl border border-slate-200 p-5 bg-white">
                 {editingCourse?.id === course.id ? (
                   <div className="space-y-3">
                     <div className="grid md:grid-cols-2 gap-3">
                       <div>
-                        <Label className="text-white/60 text-xs mb-1">السعر (ريال)</Label>
+                        <Label className="text-slate-600 text-xs mb-1">السعر (ريال)</Label>
                         <Input type="number" value={editingCourse.price || 0}
                           onChange={e => setEditingCourse({ ...editingCourse, price: parseFloat(e.target.value) })}
-                          className="bg-white/5 border-white/10 text-white" />
+                          className="bg-white border-slate-300 text-slate-900" />
                       </div>
                       <div>
-                        <Label className="text-white/60 text-xs mb-1">الحالة</Label>
-                        <select className="w-full rounded-md bg-white/5 border border-white/10 text-white px-3 py-2 text-sm"
+                        <Label className="text-slate-600 text-xs mb-1">الحالة</Label>
+                        <select className="w-full rounded-md bg-white border border-slate-300 text-slate-900 px-3 py-2 text-sm"
                           value={editingCourse.is_active ? "active" : "inactive"}
                           onChange={e => setEditingCourse({ ...editingCourse, is_active: e.target.value === "active" })}>
-                          <option value="active" className="bg-slate-800">مفعّل</option>
-                          <option value="inactive" className="bg-slate-800">معطّل</option>
+                          <option value="active">مفعّل</option>
+                          <option value="inactive">معطّل</option>
                         </select>
                       </div>
                     </div>
                     <div>
-                      <Label className="text-white/60 text-xs mb-1">الوصف</Label>
+                      <Label className="text-slate-600 text-xs mb-1">الوصف</Label>
                       <Textarea value={editingCourse.description || ""}
                         onChange={e => setEditingCourse({ ...editingCourse, description: e.target.value })}
-                        className="bg-white/5 border-white/10 text-white" rows={3} />
+                        className="bg-white border-slate-300 text-slate-900" rows={3} />
                     </div>
                     <div className="flex gap-2">
-                      <Button size="sm" disabled={saving} onClick={() => saveCourse(editingCourse)}
-                        style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)", color: "#000" }}>
+                      <Button size="sm" disabled={saving} onClick={() => saveCourse(editingCourse)} className="bg-[#0a1f56] hover:bg-[#12306f] text-white">
                         <Save className="w-4 h-4 ml-1" /> {saving ? "جاري الحفظ..." : "حفظ"}
                       </Button>
-                      <Button size="sm" variant="outline" className="border-white/20 text-white/60 hover:bg-white/10" onClick={() => setEditingCourse(null)}>إلغاء</Button>
+                      <Button size="sm" variant="outline" className="border-slate-300 text-slate-600 hover:bg-slate-50" onClick={() => setEditingCourse(null)}>إلغاء</Button>
                     </div>
                   </div>
                 ) : (
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div>
-                      <h3 className="font-bold text-white">{course.title}</h3>
-                      <p className="text-white/40 text-xs mt-1">{course.certificate_type} · {course.course_type === "main" ? "دورة تعليمية" : "محاكاة امتحان"}</p>
-                      <p className="text-yellow-400 font-bold text-sm mt-1">{course.price} ر.س</p>
+                      <h3 className="font-bold text-slate-900">{course.title}</h3>
+                      <p className="text-slate-500 text-xs mt-1">{course.certificate_type} · {course.course_type === "main" ? "دورة تعليمية" : "محاكاة امتحان"}</p>
+                      <p className="text-[#b0761a] font-bold text-sm mt-1">{course.price} ر.س</p>
                     </div>
-                    <Button size="sm" variant="outline" className="border-white/20 text-white/60 hover:bg-white/10" onClick={() => setEditingCourse(course)}>تعديل</Button>
+                    <Button size="sm" variant="outline" className="border-slate-300 text-slate-600 hover:bg-slate-50" onClick={() => setEditingCourse(course)}>تعديل</Button>
                   </div>
                 )}
               </div>

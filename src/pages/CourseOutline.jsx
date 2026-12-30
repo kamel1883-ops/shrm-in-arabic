@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { BookOpen, ChevronDown, ChevronLeft, Play, FileCheck, ArrowRight } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronLeft, Play } from "lucide-react";
 
 const DOMAINS = [
   { label: "ORGANIZATION", labelAr: "التنظيم", color: "#3B82F6", topics: ["Structure of the HR Function", "Organizational Effectiveness & Development", "Workforce Management", "Employee & Labor Relations", "Technology Management"] },
@@ -25,84 +25,72 @@ export default function CourseOutline() {
   const courseUnits = units.filter(u => u.course_id === course?.id).sort((a, b) => a.order - b.order);
 
   return (
-    <div className="min-h-screen font-body" style={{ background: "linear-gradient(160deg,#0a0f1e 0%,#0d1a35 60%,#0a1628 100%)" }} dir="rtl">
-      <header className="border-b border-white/10 sticky top-0 z-40" style={{ background: "rgba(10,15,30,0.95)", backdropFilter: "blur(10px)" }}>
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <BookOpen className="w-6 h-6 text-yellow-400" />
-            <span className="font-heading font-bold text-white">قائمة المحتويات</span>
-          </Link>
-          <Link to="/" className="text-sm text-white/50 hover:text-white flex items-center gap-1"><ArrowRight className="w-4 h-4" /> رجوع</Link>
-        </div>
-      </header>
+    <div className="max-w-4xl mx-auto" dir="rtl">
+      <div className="mb-6">
+        <p className="text-[#1a4fa0] text-sm font-medium mb-1 flex items-center gap-2"><BookOpen className="w-4 h-4" /> قائمة المحتويات</p>
+        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-slate-900 mb-2">منهج SHRM Learning System</h1>
+        <p className="text-slate-500 text-sm">المحتوى مستوحى من الكتب الرسمية لـ SHRM</p>
+      </div>
 
-      <div className="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-12">
-        {/* Tab */}
-        <div className="flex justify-center mb-8">
-          <div className="border border-white/10 rounded-xl p-1 flex gap-1" style={{ background: "rgba(13,26,53,0.7)" }}>
-            {["SHRM-CP", "SHRM-SCP"].map(t => (
-              <button key={t} onClick={() => setSelectedCert(t)}
-                className="px-5 sm:px-8 py-2.5 rounded-lg text-sm font-bold transition-all"
-                style={selectedCert === t ? { background: "linear-gradient(135deg,#1e3a8a,#1d4ed8)", color: "#fff" } : { color: "rgba(255,255,255,0.4)" }}>
-                {t}
-              </button>
+      {/* Tab */}
+      <div className="flex justify-start mb-6">
+        <div className="bg-white border border-slate-200 rounded-xl p-1 flex gap-1 shadow-sm">
+          {["SHRM-CP", "SHRM-SCP"].map(t => (
+            <button key={t} onClick={() => setSelectedCert(t)}
+              className={`px-5 sm:px-8 py-2 rounded-lg text-sm font-bold transition-all ${selectedCert === t ? "bg-[#0a1f56] text-white" : "text-slate-500 hover:text-slate-900"}`}>
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Official SHRM Domains */}
+      <div className="space-y-3 mb-8">
+        {DOMAINS.map((d, i) => (
+          <div key={d.label} className="rounded-2xl border border-slate-200 overflow-hidden bg-white">
+            <button className="w-full flex items-center justify-between gap-2 p-4 sm:p-5 text-right hover:bg-slate-50 transition-colors" onClick={() => setOpenDomain(openDomain === i ? -1 : i)}>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-1.5 h-9 rounded-full shrink-0" style={{ background: d.color }} />
+                <div>
+                  <p className="text-slate-900 font-semibold">{d.labelAr}</p>
+                  <p className="text-slate-500 text-xs">{d.label} · {d.topics.length} موضوع</p>
+                </div>
+              </div>
+              <ChevronDown className={`w-5 h-5 text-slate-400 transition-transform shrink-0 ${openDomain === i ? "rotate-180" : ""}`} />
+            </button>
+            {openDomain === i && (
+              <div className="px-3 sm:px-5 pb-4 sm:pb-5 space-y-2 border-t border-slate-100 pt-3">
+                {d.topics.map((t, j) => (
+                  <div key={t} className="flex items-center gap-3 rounded-xl p-3 border border-slate-200 bg-slate-50/60">
+                    <span className="text-slate-400 text-xs w-5 text-center shrink-0">{j + 1}</span>
+                    <Play className="w-3.5 h-3.5 text-[#1a4fa0] shrink-0" />
+                    <span className="text-slate-700 text-sm min-w-0 break-words">{t}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Units from DB if exist */}
+      {courseUnits.length > 0 && (
+        <div>
+          <h3 className="text-slate-900 font-semibold mb-4">الوحدات التعليمية المتاحة</h3>
+          <div className="space-y-2">
+            {courseUnits.map((u, i) => (
+              <div key={u.id} className="flex items-center gap-4 rounded-xl p-4 border border-slate-200 bg-white">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-700 text-sm font-bold shrink-0">{i + 1}</div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-slate-900 font-medium text-sm">{u.title}</p>
+                  {u.video_duration_minutes && <p className="text-slate-500 text-xs">{u.video_duration_minutes} دقيقة</p>}
+                </div>
+                {course?.id && <Link to={`/course/${course.id}`}><ChevronLeft className="w-5 h-5 text-slate-400 hover:text-[#0a1f56]" /></Link>}
+              </div>
             ))}
           </div>
         </div>
-
-        <div className="mb-3">
-          <h2 className="font-heading text-white font-bold text-xl mb-1">منهج SHRM Learning System</h2>
-          <p className="text-white/40 text-sm">المحتوى مستوحى من الكتب الرسمية لـ SHRM</p>
-        </div>
-
-        {/* Official SHRM Domains */}
-        <div className="space-y-3 mb-8">
-          {DOMAINS.map((d, i) => (
-            <div key={d.label} className="rounded-2xl border border-white/10 overflow-hidden" style={{ background: "rgba(13,26,53,0.7)" }}>
-              <button className="w-full flex items-center justify-between gap-2 p-4 sm:p-5 text-right" onClick={() => setOpenDomain(openDomain === i ? -1 : i)}>
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-2 h-8 rounded-full" style={{ background: d.color }} />
-                  <div>
-                    <p className="text-white font-semibold">{d.labelAr}</p>
-                    <p className="text-white/40 text-xs">{d.label} · {d.topics.length} موضوع</p>
-                  </div>
-                </div>
-                <ChevronDown className={`w-5 h-5 text-white/40 transition-transform ${openDomain === i ? "rotate-180" : ""}`} />
-              </button>
-              {openDomain === i && (
-                <div className="px-3 sm:px-5 pb-4 sm:pb-5 space-y-2">
-                  {d.topics.map((t, j) => (
-                    <div key={t} className="flex items-center gap-3 rounded-xl p-3 border border-white/5" style={{ background: "rgba(10,15,30,0.5)" }}>
-                      <span className="text-white/20 text-xs w-5 text-center">{j + 1}</span>
-                      <Play className="w-3.5 h-3.5 text-white/30 shrink-0" />
-                      <span className="text-white/70 text-sm min-w-0 break-words">{t}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* Units from DB if exist */}
-        {courseUnits.length > 0 && (
-          <div>
-            <h3 className="text-white font-semibold mb-4">الوحدات التعليمية المتاحة</h3>
-            <div className="space-y-2">
-              {courseUnits.map((u, i) => (
-                <div key={u.id} className="flex items-center gap-4 rounded-xl p-4 border border-white/10" style={{ background: "rgba(13,26,53,0.7)" }}>
-                  <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400 text-sm font-bold shrink-0">{i + 1}</div>
-                  <div className="flex-1">
-                    <p className="text-white font-medium text-sm">{u.title}</p>
-                    {u.video_duration_minutes && <p className="text-white/40 text-xs">{u.video_duration_minutes} دقيقة</p>}
-                  </div>
-                  {course?.id && <Link to={`/course/${course.id}`}><ChevronLeft className="w-5 h-5 text-white/30" /></Link>}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+      )}
     </div>
   );
 }

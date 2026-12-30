@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Play, FileCheck, Brain, ChevronLeft, ChevronRight, Lock, CheckCircle, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { getLesson } from "@/data/courseLessons";
 export default function CourseView() {
   const { courseId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [course, setCourse] = useState(null);
   const [units, setUnits] = useState([]);
   const [user, setUser] = useState(null);
@@ -26,6 +27,14 @@ export default function CourseView() {
   useEffect(() => {
     loadData();
   }, [courseId]);
+
+  // الدخول المباشر إلى الامتحان النهائي من صفحة الشهادة: /course/:id?final=1
+  useEffect(() => {
+    if (searchParams.get("final") === "1") {
+      setView("exams");
+      setOpenExam(10);
+    }
+  }, [searchParams]);
 
   async function loadData() {
     setLoading(true);
@@ -64,23 +73,21 @@ export default function CourseView() {
   if (!course) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50 font-body" dir="rtl">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-100 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex items-center gap-2 sm:gap-4">
-          <Link to="/courses" className="flex items-center gap-1 text-gray-500 hover:text-blue-700 text-sm transition-colors">
-            <ChevronRight className="w-4 h-4" />
-            الدورات
-          </Link>
-          <span className="text-gray-300">/</span>
-          <span className="text-sm font-medium text-gray-800 truncate">{course.title}</span>
-          <div className="mr-auto flex items-center gap-2">
-            <Badge variant="outline" className="text-xs">{course.certificate_type}</Badge>
-          </div>
+    <div className="font-body" dir="rtl">
+      {/* Breadcrumb */}
+      <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6 flex-wrap">
+        <Link to="/courses" className="flex items-center gap-1 text-slate-500 hover:text-[#0a1f56] text-sm transition-colors">
+          <ChevronRight className="w-4 h-4" />
+          الدورات
+        </Link>
+        <span className="text-slate-300">/</span>
+        <span className="text-sm font-medium text-slate-800 truncate">{course.title}</span>
+        <div className="mr-auto flex items-center gap-2">
+          <Badge variant="outline" className="text-xs border-slate-300 text-slate-600">{course.certificate_type}</Badge>
         </div>
-      </header>
+      </div>
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6 flex flex-col md:flex-row gap-4 md:gap-6">
+      <div className="flex flex-col md:flex-row gap-4 md:gap-6">
         {/* Sidebar */}
         <aside className="w-full md:w-64 shrink-0">
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -155,11 +162,22 @@ export default function CourseView() {
           {view === "scenario" ? (
             <ScenarioExamRunner certType={course.certificate_type} onBack={() => setView("units")} />
           ) : view === "exams" ? (
-            openExam ? (
+            openExam === 10 && !enrolled ? (
+              <div className="bg-white rounded-xl border border-amber-200 p-8 text-center">
+                <Lock className="w-10 h-10 text-amber-600 mx-auto mb-3" />
+                <h3 className="font-heading text-lg font-bold text-gray-900 mb-1">الامتحان النهائي متاح للمشتركين</h3>
+                <p className="text-gray-500 text-sm mb-5">اشترك في الدورة للدخول إلى الامتحان النهائي الرسمي والحصول على شهادة الإكمال.</p>
+                <Link to={`/checkout/${courseId}`}>
+                  <Button className="bg-[#0a1f56] hover:bg-[#12306f] text-white">اشترك الآن</Button>
+                </Link>
+              </div>
+            ) : openExam ? (
               <ExamRunner
                 examNumber={openExam}
                 durationMinutes={220}
-                feedbackMode="instant"
+                feedbackMode={openExam === 10 ? "final" : "instant"}
+                finalExam={openExam === 10}
+                courseId={courseId}
                 certType={course.certificate_type}
                 onBack={() => setOpenExam(null)}
               />
@@ -167,22 +185,25 @@ export default function CourseView() {
               <div>
                 <div className="bg-white rounded-xl border border-gray-200 p-5 mb-5">
                   <h3 className="font-heading text-lg font-bold text-gray-900 mb-1">الامتحانات الكاملة — {course.certificate_type}</h3>
-                  <p className="text-gray-500 text-sm mb-4">10 امتحانات لكل امتحان 134 سؤالاً (80 معرفياً + 54 ظرفياً) و220 دقيقة على قسمين. وضع التعلم الفوري يُظهر النتيجة والشرح فور الإجابة على كل سؤال.</p>
+                  <p className="text-gray-500 text-sm mb-4">10 امتحانات لكل امتحان 134 سؤالاً (80 معرفياً + 54 ظرفياً) و220 دقيقة على قسمين. الامتحانات 1–9 وضع تدريب فوري يُظهر النتيجة والشرح فور الإجابة، والامتحان رقم 10 هو <b className="text-slate-700">الامتحان النهائي الرسمي</b> بشهادة إكمال.</p>
                   <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                     {Array.from({ length: 10 }, (_, i) => i + 1).map(n => (
                       <button
                         key={n}
                         onClick={() => setOpenExam(n)}
-                        className="border border-gray-200 rounded-xl p-4 hover:border-blue-400 hover:bg-blue-50 transition text-center"
+                        className={`border rounded-xl p-4 transition text-center ${n === 10 ? "border-amber-300 bg-amber-50/60 hover:border-amber-400" : "border-gray-200 hover:border-blue-400 hover:bg-blue-50"}`}
                       >
-                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-2">
-                          <span className="text-blue-700 font-bold">{n}</span>
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 ${n === 10 ? "bg-amber-100" : "bg-blue-100"}`}>
+                          <span className={`font-bold ${n === 10 ? "text-[#b0761a]" : "text-blue-700"}`}>{n}</span>
                         </div>
-                        <p className="text-sm font-medium text-gray-800">امتحان {n}</p>
-                        <p className="text-xs text-gray-400">134 سؤال</p>
+                        <p className="text-sm font-medium text-gray-800">{n === 10 ? "الامتحان النهائي" : `امتحان ${n}`}</p>
+                        <p className={`text-xs ${n === 10 ? "text-amber-700" : "text-gray-400"}`}>{n === 10 ? "رسمي · شهادة إكمال" : "134 سؤال"}</p>
                       </button>
                     ))}
                   </div>
+                  <p className="text-xs text-slate-400 mt-3">
+                    اجتياز الامتحان النهائي بنسبة 70% أو أكثر يصدر لك شهادة إكمال من صفحة <Link to="/certificate" className="text-[#0a1f56] font-medium hover:underline">الشهادة النهائية</Link>.
+                  </p>
                 </div>
               </div>
             )
