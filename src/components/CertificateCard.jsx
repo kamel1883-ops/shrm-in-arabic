@@ -5,7 +5,6 @@ import QRCode from "@/components/QRCode";
 import Signature from "@/components/Signature";
 import { LogoSeal, RedSeal } from "@/components/Stamp";
 import {
-  SIGNATORIES,
   formatGregorianDate,
   getVerifyUrl,
   getSiteOrigin,
@@ -30,7 +29,7 @@ function Corner({ pos }) {
  * شهادة الإكمال الرسمية — A4 أفقية (1120×792) تتكيّف مع عرض الشاشة.
  * تحتوي: الشعار، اسم الطالب، نوع الشهادة، الدرجة، التاريخ، رقم الشهادة الفريد،
  * باركود ورمز QR في أسفل اليمين يفتحان صفحة التحقق من الشهادة في الموقع،
- * وتوقيعي نائب الرئيس والمدير العام (توقيع بالقلم) مع مؤهلاتهما.
+ * وتوقيعان بالقلم (بدون أسماء أو مناصب)، وختمان على خلفية بيضاء نقية.
  */
 export default function CertificateCard({ certificate }) {
   const wrapRef = useRef(null);
@@ -68,9 +67,6 @@ export default function CertificateCard({ certificate }) {
   const issuedAt = certificate.issued_at || certificate.created_date;
   const score = Math.round(Number(certificate.score) || 0);
   const gregorian = formatGregorianDate(issuedAt);
-
-  const vp = SIGNATORIES.vp;
-  const gm = SIGNATORIES.gm;
 
   return (
     <div ref={wrapRef} className="cert-wrap w-full overflow-hidden" style={{ height: DESIGN_H * scale }}>
@@ -153,13 +149,7 @@ export default function CertificateCard({ certificate }) {
               <div style={{ height: 76, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
                 <Signature variant="vp" width={240} />
               </div>
-              <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 2, paddingTop: 8 }}>
-                <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 20, fontWeight: 800, color: "#0a1f56" }}>{vp.nameAr}</div>
-                <div style={{ fontSize: 12.5, color: "#475569", marginTop: 1 }}>{vp.roleAr} · {vp.roleEn}</div>
-                <div style={{ display: "inline-block", marginTop: 6, fontSize: 11.5, fontWeight: 700, color: "#0a1f56", border: "1px solid rgba(10,31,86,0.25)", background: "rgba(10,31,86,0.05)", borderRadius: 999, padding: "3px 12px", direction: "ltr" }}>
-                  {vp.credential}
-                </div>
-              </div>
+              <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 2 }} />
             </div>
 
             {/* التواريخ ورقم الشهادة */}
@@ -179,13 +169,7 @@ export default function CertificateCard({ certificate }) {
               <div style={{ height: 76, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
                 <Signature variant="gm" width={240} />
               </div>
-              <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 2, paddingTop: 8 }}>
-                <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 20, fontWeight: 800, color: "#0a1f56" }}>{gm.nameAr}</div>
-                <div style={{ fontSize: 12.5, color: "#475569", marginTop: 1 }}>{gm.roleAr} · {gm.roleEn}</div>
-                <div style={{ display: "inline-block", marginTop: 6, fontSize: 11.5, fontWeight: 700, color: "#0a1f56", border: "1px solid rgba(10,31,86,0.25)", background: "rgba(10,31,86,0.05)", borderRadius: 999, padding: "3px 12px", direction: "ltr" }}>
-                  {gm.credential}
-                </div>
-              </div>
+              <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 2 }} />
             </div>
           </div>
 
@@ -219,35 +203,47 @@ export default function CertificateCard({ certificate }) {
           <QRCode value={verifyUrl} size={74} />
         </div>
 
-        {/* الختم الرسمي الحراري الأحمر — فوق توقيع نائب الرئيس */}
+        {/* الختمان — في الركن الأيسر السفلي على خلفية بيضاء نقية، بعيدان عن كل النصوص والتوقيعات */}
         <div
           aria-hidden="true"
           style={{
             position: "absolute",
-            right: 26,
-            bottom: 264,
-            transform: "rotate(-11deg)",
-            opacity: 0.8,
-            mixBlendMode: "multiply",
+            left: 38,
+            bottom: 34,
+            width: 98,
+            height: 98,
+            borderRadius: "50%",
+            background: "#ffffff",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
             pointerEvents: "none",
           }}
         >
-          <RedSeal size={104} />
+          <div style={{ transform: "rotate(7deg)", display: "flex", opacity: 0.95 }}>
+            <LogoSeal size={94} />
+          </div>
         </div>
 
-        {/* الختم الرقمي بالشعار — فوق توقيع المدير العام */}
         <div
           aria-hidden="true"
           style={{
             position: "absolute",
-            left: 26,
-            bottom: 266,
-            transform: "rotate(7deg)",
-            opacity: 0.95,
+            left: 150,
+            bottom: 32,
+            width: 102,
+            height: 102,
+            borderRadius: "50%",
+            background: "#ffffff",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
             pointerEvents: "none",
           }}
         >
-          <LogoSeal size={98} />
+          <div style={{ transform: "rotate(-11deg)", display: "flex", opacity: 0.85 }}>
+            <RedSeal size={96} />
+          </div>
         </div>
       </div>
     </div>
