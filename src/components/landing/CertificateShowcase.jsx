@@ -30,7 +30,7 @@ export default function CertificateShowcase() {
           <div className="lg:col-span-3">
             <div className="rounded-2xl border-2 border-[#C8941E]/50 bg-[#f4f7fb] p-3 sm:p-4 shadow-sm">
               <img
-                src="/certificate-sample.png"
+                src="/certificate-sample.png?v=7"
                 alt="نموذج شهادة إكمال شرم بالعربي"
                 className="w-full h-auto rounded-lg block"
                 loading="lazy"

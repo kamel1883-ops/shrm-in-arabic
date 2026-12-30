@@ -52,17 +52,16 @@ export function getVerifyUrl(certNo) {
   return `${getSiteOrigin()}/verify/${encodeURIComponent(normalizeCertNo(certNo))}`;
 }
 
-// تاريخ الإصدار بحروف إنجليزية (مثل: 15 July 2026) كما في الشهادات الرسمية
+// تاريخ الإصدار بالأرقام الإنجليزية (يوم/شهر/سنة مثل: 20/12/2026) بدون كلمات وبدون هجري
 // تُرجع "" إذا كان التاريخ غير صالح (مثل بيانات التحقق العامة بدون تاريخ).
 export function formatGregorianDate(iso) {
   if (!iso) return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  try {
-    return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-  } catch {
-    return d.toLocaleDateString("en-GB");
-  }
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yyyy = d.getFullYear();
+  return `${dd}/${mm}/${yyyy}`;
 }
 
 
