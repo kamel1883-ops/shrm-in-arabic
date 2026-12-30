@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import Stripe from 'npm:stripe@14.21.0';
 import { secrets } from 'base44:runtime';
+import { calcExpiresAt } from '../../shared/enrollmentUtils.ts';
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -24,6 +25,7 @@ export default async function(req: Request): Promise<Response> {
           await base44.asServiceRole.entities.Enrollment.update(enrollments[0].id, {
             payment_status: 'paid',
             customer_email: email || enrollments[0].customer_email,
+            expires_at: enrollments[0].expires_at || calcExpiresAt(new Date()),
           });
         }
         return Response.json({ enrolled: true, customer_email: email || enrollments[0].customer_email });
@@ -34,6 +36,7 @@ export default async function(req: Request): Promise<Response> {
         customer_email: email,
         payment_status: 'paid',
         enrolled_at: new Date().toISOString(),
+        expires_at: calcExpiresAt(new Date()),
       });
       return Response.json({ enrolled: true, customer_email: email });
     }

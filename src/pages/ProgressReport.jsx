@@ -2,19 +2,23 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis } from "recharts";
-import { TrendingUp, Award, Target, BookOpen } from "lucide-react";
+import { TrendingUp, Award, Target, BookOpen, Clock } from "lucide-react";
+import { fetchPaidEnrollments, activeEnrollments, expiredEnrollments, formatExpiryDate, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
 
 export default function ProgressReport() {
   const [progress, setProgress] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
+  const [expired, setExpired] = useState([]);
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    base44.auth.me().then(u => {
+    base44.auth.me().then(async (u) => {
       setUser(u);
       if (u) {
         base44.entities.UserProgress.filter({ user_id: u.id }).then(setProgress);
-        base44.entities.Enrollment.filter({ user_id: u.id, payment_status: "paid" }).then(setEnrollments);
+        const mine = await fetchPaidEnrollments(u);
+        setEnrollments(activeEnrollments(mine));
+        setExpired(expiredEnrollments(mine));
       }
     }).catch(() => {});
   }, []);
@@ -37,7 +41,7 @@ export default function ProgressReport() {
     { icon: BookOpen, label: "الفيديوهات المشاهدة", val: completedVideos, tone: "bg-blue-50 text-blue-700" },
     { icon: Target, label: "الاختبارات المكتملة", val: completedQuizzes, tone: "bg-amber-50 text-amber-700" },
     { icon: TrendingUp, label: "متوسط الدرجات", val: `${avgScore}%`, tone: "bg-emerald-50 text-emerald-700" },
-    { icon: Award, label: "الدورات المسجلة", val: enrollments.length, tone: "bg-violet-50 text-violet-700" },
+    { icon: Award, label: "الدورات النشطة", val: enrollments.length, tone: "bg-violet-50 text-violet-700" },
   ];
 
   return (
@@ -55,6 +59,16 @@ export default function ProgressReport() {
         </div>
       ) : (
         <>
+          {enrollments.length === 0 && expired.length > 0 && (
+            <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3.5 flex items-start gap-3 text-sm text-red-800 leading-relaxed">
+              <Clock className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+              <span>
+                <b>انتهى اشتراكك</b> {formatExpiryDate(expired[0]) ? `بتاريخ ${formatExpiryDate(expired[0])}` : ""} — مدة الاشتراك {SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل.
+                بيانات تقدمك محفوظة، وجدّد الاشتراك من <Link to="/courses" className="font-bold underline">صفحة الدورات</Link> لمواصلة التعلّم.
+              </span>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
             {stats.map(s => (
               <div key={s.label} className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 text-center">

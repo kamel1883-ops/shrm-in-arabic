@@ -1,20 +1,37 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, GraduationCap, Clock } from "lucide-react";
+import { SUBSCRIPTION_MONTHS } from "@/data/brand";
 
 export default function CTA() {
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-      <div className="relative overflow-hidden rounded-3xl border border-yellow-400/20 p-6 sm:p-10 md:p-16 text-center" style={{ background: "linear-gradient(135deg,#1e3a8a 0%,#0d1a35 60%,#4c1d95 100%)" }}>
-        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 30% 20%,#F59E0B 0%,transparent 50%)" }} />
+      <div className="relative overflow-hidden rounded-3xl border border-[#C8941E]/35 p-6 sm:p-10 md:p-14 text-center" style={{ background: "linear-gradient(140deg,#ffffff 0%,#f4f7fb 55%,#fdf6e7 100%)" }}>
+        <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: "radial-gradient(circle at 12% 15%,rgba(200,148,30,0.12) 0%,transparent 40%), radial-gradient(circle at 88% 85%,rgba(10,31,86,0.08) 0%,transparent 42%)" }} />
         <div className="relative">
-          <h2 className="font-heading text-2xl sm:text-3xl md:text-5xl font-bold text-white mb-4">ابدأ رحلتك نحو اعتماد SHRM</h2>
-          <p className="text-white/70 max-w-2xl mx-auto mb-8">انضم إلى مئات المتخصّصين الذين حضّروا بمنصّتنا واجتازوا امتحان SHRM بثقة. رحلتك تبدأ بخطوة واحدة.</p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Link to="/courses"><Button size="lg" className="text-black font-bold" style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)" }}>اشترك في دورة الآن <ArrowLeft className="w-4 h-4 mr-1" /></Button></Link>
-            <Link to="/blog"><Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10">اقرأ المدونة</Button></Link>
+          <div className="inline-flex items-center gap-2 text-[#b0761a] text-xs sm:text-sm font-semibold bg-white border border-[#C8941E]/30 rounded-full px-3.5 py-1.5 mb-4">
+            <GraduationCap className="w-4 h-4" /> شهادة إكمال رسمية بانتظارك
           </div>
+          <h2 className="font-heading text-2xl sm:text-3xl md:text-4xl font-bold text-[#0a1f56] mb-4">ابدأ رحلتك نحو اعتماد SHRM</h2>
+          <p className="text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+            انضم إلى المتخصّصين الذين حضّروا بمنصّتنا بثقة. رحلتك تبدأ بخطوة واحدة — واشتراكك يمنحك وصولاً كاملاً لمدة {SUBSCRIPTION_MONTHS} شهراً.
+          </p>
+          <div className="flex flex-wrap gap-3 justify-center">
+            <Link to="/courses">
+              <Button size="lg" className="bg-[#0a1f56] hover:bg-[#12306f] text-white font-bold shadow-sm">
+                اشترك في دورة الآن <ArrowLeft className="w-4 h-4 mr-1" />
+              </Button>
+            </Link>
+            <a href="#certificate">
+              <Button size="lg" variant="outline" className="border-[#C8941E] text-[#8a5c12] bg-white hover:bg-[#C8941E]/10 font-semibold">
+                نموذج الشهادة
+              </Button>
+            </a>
+          </div>
+          <p className="text-xs text-slate-500 mt-5 inline-flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-[#b0761a]" /> مدة الاشتراك {SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل، ثم يُقفل الوصول حتى التجديد.
+          </p>
         </div>
       </div>
     </section>

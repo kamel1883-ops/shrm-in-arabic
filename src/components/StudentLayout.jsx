@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import SHRMLogo from "@/components/SHRMLogo";
-import { LayoutDashboard, Zap, BookOpen, ListTree, BarChart3, Award, GraduationCap, Library, User, Bell, LogOut, Store, Home, Menu, X } from "lucide-react";
+import { LayoutDashboard, Zap, BookOpen, ListTree, BarChart3, Award, GraduationCap, Library, User, Bell, LogOut, Store, Home, Menu, X, AlertTriangle } from "lucide-react";
+import { fetchPaidEnrollments, expiredEnrollments, activeEnrollments, formatExpiryDate, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
 
 
 const NAV = [
@@ -21,9 +22,27 @@ const NAV = [
 export default function StudentLayout() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [expired, setExpired] = useState([]);
 
   useEffect(() => {
     setMenuOpen(false);
+  }, [location.pathname]);
+
+  // تنبيه انتهاء الاشتراك (مدة الاشتراك 12 شهراً ثم يُقفل الوصول)
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const u = await base44.auth.me().catch(() => null);
+        if (!u) return;
+        const enrs = await fetchPaidEnrollments(u);
+        const exp = expiredEnrollments(enrs);
+        const act = activeEnrollments(enrs);
+        // نُظهر التنبيه فقط إذا لم يبقَ اشتراك فعّال
+        if (alive) setExpired(act.length === 0 ? exp : []);
+      } catch { /* تجاهل */ }
+    })();
+    return () => { alive = false; };
   }, [location.pathname]);
 
   async function handleLogout() {
@@ -121,6 +140,20 @@ export default function StudentLayout() {
 
         {/* Main */}
         <main className="flex-1 min-w-0 p-4 md:p-7">
+          {expired.length > 0 && (
+            <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="flex items-start gap-3 flex-1">
+                <AlertTriangle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                <div className="text-sm text-red-800 leading-relaxed">
+                  <b>انتهى اشتراكك.</b> مدة الاشتراك {SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل، وقد أُقفل الوصول إلى المحتوى
+                  {expired[0] && formatExpiryDate(expired[0]) ? ` بتاريخ ${formatExpiryDate(expired[0])}` : ""}. جدّد الاشتراك لمواصلة التعلّم والوصول إلى الامتحانات.
+                </div>
+              </div>
+              <Link to="/courses" className="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#0a1f56] hover:bg-[#12306f] text-white text-sm font-semibold">
+                تجديد الاشتراك
+              </Link>
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

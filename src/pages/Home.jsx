@@ -2,41 +2,80 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import SHRMLogo from "@/components/SHRMLogo";
-import { Bell } from "lucide-react";
 import Hero from "@/components/landing/Hero";
-import Features from "@/components/landing/Features";
 import HomeCourses from "@/components/HomeCourses";
+import Features from "@/components/landing/Features";
+import CertificateShowcase from "@/components/landing/CertificateShowcase";
 import LearningSystem from "@/components/landing/LearningSystem";
+import AboutInstructor from "@/components/landing/AboutInstructor";
+import Systems from "@/components/landing/Systems";
 import HowItWorks from "@/components/landing/HowItWorks";
+import AuthoredBooks from "@/components/landing/AuthoredBooks";
 import BlogPreview from "@/components/landing/BlogPreview";
 import Testimonials from "@/components/landing/Testimonials";
 import Faq from "@/components/landing/Faq";
 import CTA from "@/components/landing/CTA";
 import Footer from "@/components/landing/Footer";
 
+const NAV_LINKS = [
+  { to: "/courses", label: "الدورات" },
+  { to: "/instructor-about", label: "عن المدرب" },
+  { to: "/blog", label: "المدونة" },
+];
+
 export default function Home() {
   return (
-    <div className="min-h-screen font-body" style={{ background: "linear-gradient(160deg,#0a0f1e 0%,#0d1a35 55%,#0a1628 100%)" }} dir="rtl">
-
-      <header className="border-b border-white/10 px-3 sm:px-6 py-3 flex items-center justify-between gap-2 sticky top-0 z-50" style={{ background: "rgba(10,15,30,0.95)", backdropFilter: "blur(10px)" }}>
-        <Link to="/" className="flex items-center gap-2 min-w-0"><SHRMLogo size={54} showText={true} /></Link>
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <Link to="/books" className="hidden md:inline text-white/50 hover:text-white text-sm transition-colors">الكتب العلمية</Link>
-          <Link to="/blog" className="hidden md:inline text-white/50 hover:text-white text-sm transition-colors">المدونة</Link>
-          <Link to="/login"><Button size="sm" variant="outline" className="border-white/20 text-white/70 hover:bg-white/10 text-xs">دخول</Button></Link>
-          <Link to="/register"><Button size="sm" className="text-xs font-semibold text-black" style={{ background: "linear-gradient(135deg,#F59E0B,#D97706)" }}>سجّل الآن</Button></Link>
+    <div className="min-h-screen bg-[#f4f7fb] font-body text-slate-800" dir="rtl">
+      <header className="bg-white/95 border-b border-slate-200 sticky top-0 z-50 backdrop-blur">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+          <Link to="/" className="flex items-center gap-2 min-w-0">
+            <SHRMLogo size={52} />
+          </Link>
+          <nav className="hidden lg:flex items-center gap-1">
+            {NAV_LINKS.map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                className="px-3 py-2 rounded-lg text-sm text-slate-600 hover:text-[#0a1f56] hover:bg-slate-50 font-medium transition-colors"
+              >
+                {l.label}
+              </Link>
+            ))}
+            <a href="#certificate" className="px-3 py-2 rounded-lg text-sm text-slate-600 hover:text-[#0a1f56] hover:bg-slate-50 font-medium transition-colors">
+              شهادة الإكمال
+            </a>
+            <a href="#books" className="px-3 py-2 rounded-lg text-sm text-slate-600 hover:text-[#0a1f56] hover:bg-slate-50 font-medium transition-colors">
+              المؤلفات
+            </a>
+          </nav>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link to="/login">
+              <Button size="sm" variant="outline" className="border-slate-300 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm">
+                دخول
+              </Button>
+            </Link>
+            <Link to="/register">
+              <Button size="sm" className="bg-[#0a1f56] hover:bg-[#12306f] text-white font-semibold text-xs sm:text-sm">
+                سجّل الآن
+              </Button>
+            </Link>
+          </div>
         </div>
       </header>
 
       <Hero />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 -mt-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 -mt-2 sm:-mt-4">
         <HomeCourses />
       </div>
 
       <Features />
+      <CertificateShowcase />
       <LearningSystem />
+      <AboutInstructor />
+      <Systems />
       <HowItWorks />
+      <AuthoredBooks />
       <BlogPreview />
       <Testimonials />
       <Faq />

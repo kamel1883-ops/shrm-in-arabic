@@ -6,6 +6,7 @@ import SHRMLogo from "@/components/SHRMLogo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useLocalizedPrice, formatLocalizedPrice, COURSE_PRICES_SAR } from "@/utils/currency";
+import { fetchPaidEnrollments, activeEnrollments, expiredEnrollments, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
 
 // SHRM Learning System 2025 — Official Structure
 const SHRM_BOOKS = [
@@ -89,8 +90,7 @@ export default function Courses() {
         const u = await base44.auth.me();
         setUser(u);
         if (u) {
-          const enrs = await base44.entities.Enrollment.filter({ user_id: u.id, payment_status: "paid" });
-          setEnrollments(enrs);
+          setEnrollments(await fetchPaidEnrollments(u));
         }
       } catch {}
     } catch (e) {
@@ -99,7 +99,10 @@ export default function Courses() {
     setLoading(false);
   }
 
-  const isEnrolled = (courseId) => enrollments.some(e => e.course_id === courseId);
+  const activeEnr = activeEnrollments(enrollments);
+  const expiredEnr = expiredEnrollments(enrollments);
+  const isEnrolled = (courseId) => activeEnr.some(e => e.course_id === courseId);
+  const isExpired = (courseId) => !isEnrolled(courseId) && expiredEnr.some(e => e.course_id === courseId);
   const filtered = courses.filter(c => c.certificate_type === activeTab);
   const mainCourse = filtered.find(c => c.course_type === "main");
   const examCourse = filtered.find(c => c.course_type === "exam_simulation");
@@ -159,8 +162,8 @@ export default function Courses() {
           <>
             {/* Course Cards */}
             <div className="grid md:grid-cols-2 gap-6 mb-14">
-              <CourseCard course={mainCourse} enrolled={isEnrolled(mainCourse?.id)} user={user} type="main" certType={activeTab} />
-              <CourseCard course={examCourse} enrolled={isEnrolled(examCourse?.id)} user={user} type="exam_simulation" certType={activeTab} />
+              <CourseCard course={mainCourse} enrolled={isEnrolled(mainCourse?.id)} expired={isExpired(mainCourse?.id)} user={user} type="main" certType={activeTab} />
+              <CourseCard course={examCourse} enrolled={isEnrolled(examCourse?.id)} expired={isExpired(examCourse?.id)} user={user} type="exam_simulation" certType={activeTab} />
             </div>
 
             {/* SHRM Books Section */}
@@ -235,7 +238,7 @@ function BookCard({ book }) {
   );
 }
 
-function CourseCard({ course, enrolled, user, type, certType }) {
+function CourseCard({ course, enrolled, expired, user, type, certType }) {
   const isMain = type === "main";
   const { currency } = useLocalizedPrice();
   const sarAmount = COURSE_PRICES_SAR[certType][isMain ? "main" : "simulation"];
@@ -295,10 +298,15 @@ function CourseCard({ course, enrolled, user, type, certType }) {
 
         <div className="flex items-baseline justify-between mb-4">
           <span className="text-2xl font-bold text-[#b0761a]">{priceInfo.full}</span>
-          <span className="text-xs text-slate-400">وصول مدى الحياة</span>
+          <span className="text-xs text-slate-500">اشتراك {SUBSCRIPTION_MONTHS} شهراً</span>
         </div>
 
         <div className="mt-auto">
+          {expired && (
+            <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-3">
+              انتهى اشتراكك في هذه الدورة — جدّد للوصول من جديد.
+            </p>
+          )}
           {enrolled ? (
             <Link to={course?.id ? (type === "exam_simulation" ? `/exam/${course.id}` : `/course/${course.id}`) : "#"}>
               <Button className={`w-full text-white font-semibold ${headerBg} hover:opacity-90`}>
@@ -314,7 +322,7 @@ function CourseCard({ course, enrolled, user, type, certType }) {
           ) : course?.id ? (
             <Link to={`/checkout/${course.id}`}>
               <Button className={`w-full text-white font-semibold ${headerBg} hover:opacity-90`}>
-                اشترك الآن — {priceInfo.full}
+                {expired ? `جدّد الاشتراك — ${priceInfo.full}` : `اشترك الآن — ${priceInfo.full}`}
               </Button>
             </Link>
           ) : (

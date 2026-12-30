@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { CheckCircle, Award, ArrowLeft, Loader2, UserPlus, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SHRMLogo from "@/components/SHRMLogo";
+import { SUBSCRIPTION_MONTHS } from "@/data/brand";
 
 export default function EnrollmentSuccess() {
   const [status, setStatus] = useState("verifying");
@@ -64,6 +65,9 @@ export default function EnrollmentSuccess() {
             </div>
             <h2 className="font-heading text-2xl font-bold text-gray-900 mb-3">تم الدفع بنجاح! 🎉</h2>
             <p className="text-gray-500 text-sm mb-2">تم تسجيل اشتراكك. للوصول إلى دورتك:</p>
+            <p className="text-xs text-[#8a5c12] bg-[#C8941E]/10 border border-[#C8941E]/25 rounded-lg px-3 py-2 mb-2">
+              اشتراكك فعّال لمدة {SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل، ثم يُقفل الوصول تلقائياً حتى التجديد.
+            </p>
 
             {loggedInAndMatches ? (
               <div className="space-y-3 mt-6">

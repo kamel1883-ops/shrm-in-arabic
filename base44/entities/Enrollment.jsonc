@@ -27,6 +27,10 @@
       "type": "string",
       "format": "date-time"
     },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
     "coupon_code": {
       "type": "string"
     }

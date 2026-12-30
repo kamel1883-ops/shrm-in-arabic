@@ -8,6 +8,7 @@ import {
   CheckCircle2, Library, Layers,
 } from "lucide-react";
 import { getBook, getBookParts, getSeedSlides } from "@/data/bookLibrary";
+import { fetchPaidEnrollments, activeEnrollments, expiredEnrollments, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
 
 /**
  * المكتبة العلمية العربية لشهادتي SHRM-CP وSHRM-SCP:
@@ -19,6 +20,7 @@ export default function Books() {
   const [dbParts, setDbParts] = useState({}); // `cert:part` -> record
   const [courses, setCourses] = useState([]);
   const [enrolledCerts, setEnrolledCerts] = useState([]);
+  const [expiredCerts, setExpiredCerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [openPart, setOpenPart] = useState(null);
 
@@ -36,13 +38,18 @@ export default function Books() {
         try {
           const u = await base44.auth.me();
           if (u) {
-            const enrs = await base44.entities.Enrollment.filter({ customer_email: u.email, payment_status: "paid" }).catch(() => []);
-            const valid = (enrs || []).filter((e) => (e.customer_email || "").trim().toLowerCase() === (u.email || "").trim().toLowerCase());
+            const enrs = await fetchPaidEnrollments(u);
+            const active = activeEnrollments(enrs);
+            const expired = expiredEnrollments(enrs);
             const certs = new Set();
+            const expCerts = new Set();
             (courseList || []).forEach((c) => {
-              if (c.course_type === "main" && valid.some((e) => e.course_id === c.id)) certs.add(c.certificate_type);
+              if (c.course_type !== "main") return;
+              if (active.some((e) => e.course_id === c.id)) certs.add(c.certificate_type);
+              else if (expired.some((e) => e.course_id === c.id)) expCerts.add(c.certificate_type);
             });
             setEnrolledCerts([...certs]);
+            setExpiredCerts([...expCerts].filter((x) => !certs.has(x)));
           }
         } catch (e) { console.error(e); }
       } catch (e) { console.error(e); }
@@ -107,6 +114,11 @@ export default function Books() {
         {enrolledCerts.includes(cert) && (
           <span className="text-xs text-green-700 bg-green-50 border border-green-200 rounded-lg px-2.5 py-1 flex items-center gap-1">
             <CheckCircle2 className="w-3.5 h-3.5" /> وصول كامل
+          </span>
+        )}
+        {expiredCerts.includes(cert) && (
+          <span className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1 flex items-center gap-1">
+            <Lock className="w-3.5 h-3.5" /> انتهى الاشتراك
           </span>
         )}
       </div>
@@ -180,11 +192,13 @@ export default function Books() {
         <div className="mt-6 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3 flex-wrap">
           <Lock className="w-5 h-5 text-amber-700 shrink-0" />
           <p className="text-sm text-amber-800 flex-1">
-            أنت في وضع المعاينة: أول 3 صفحات من كل جزء متاحة. اشترك في دورة {cert} للوصول إلى الكتب كاملة مع الفيديوهات والامتحانات.
+            {expiredCerts.includes(cert)
+              ? `انتهى اشتراكك (مدة الاشتراك ${SUBSCRIPTION_MONTHS} شهراً) — الوصول الآن للمعاينة فقط: أول 3 صفحات من كل جزء. جدّد الاشتراك لفتح الكتب كاملة.`
+              : `أنت في وضع المعاينة: أول 3 صفحات من كل جزء متاحة. اشترك في دورة ${cert} للوصول إلى الكتب كاملة مع الفيديوهات والامتحانات (اشتراك ${SUBSCRIPTION_MONTHS} شهراً).`}
           </p>
           {mainCourse?.id && (
             <Link to={`/checkout/${mainCourse.id}`}>
-              <Button size="sm" className="bg-amber-600 hover:bg-amber-700 text-white">اشترك الآن</Button>
+              <Button size="sm" className="bg-amber-600 hover:bg-amber-700 text-white">{expiredCerts.includes(cert) ? "تجديد الاشتراك" : "اشترك الآن"}</Button>
             </Link>
           )}
         </div>

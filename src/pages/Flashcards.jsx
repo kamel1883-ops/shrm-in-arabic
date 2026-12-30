@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { ArrowRight, RotateCcw, CheckCircle, XCircle, Brain, Lock, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { fetchPaidEnrollments, activeEnrollments, expiredEnrollments, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
 
 export default function Flashcards() {
   const [cards, setCards] = useState([]);
@@ -13,6 +14,7 @@ export default function Flashcards() {
   const [known, setKnown] = useState([]);
   const [unknown, setUnknown] = useState([]);
   const [done, setDone] = useState(false);
+  const [expired, setExpired] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -20,11 +22,10 @@ export default function Flashcards() {
         const u = await base44.auth.me();
         const email = (u.email || "").trim().toLowerCase();
 
-        // 1) مشتريات الطالب المدفوعة
-        const enrs = email
-          ? await base44.entities.Enrollment.filter({ customer_email: email, payment_status: "paid" })
-          : await base44.entities.Enrollment.filter({ user_id: u.id, payment_status: "paid" });
-        const validEnrs = (enrs || []).filter(e => email && (e.customer_email || "").trim().toLowerCase() === email);
+        // 1) مشتريات الطالب المدفوعة — الاشتراك فعّال 12 شهراً فقط ثم يُقفل
+        const allMine = await fetchPaidEnrollments(u);
+        const validEnrs = activeEnrollments(allMine);
+        setExpired(validEnrs.length === 0 && expiredEnrollments(allMine).length > 0);
 
         // 2) ربط كل دورة بشهادتها
         const courses = await base44.entities.Course.list();
@@ -93,8 +94,12 @@ export default function Flashcards() {
           ) : (
             <>
               <Lock className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-              <p className="text-gray-500 mb-1">الفلاش كاردز متاحة لأصحاب الاشتراك</p>
-              <p className="text-gray-400 text-sm mb-5">اشترك في دورة SHRM-CP أو SHRM-SCP للوصول إلى البطاقات المخصصة.</p>
+              <p className="text-gray-500 mb-1">{expired ? "انتهى اشتراكك — الفلاش كاردز متاحة لأصحاب الاشتراك الفعّال" : "الفلاش كاردز متاحة لأصحاب الاشتراك"}</p>
+              <p className="text-gray-400 text-sm mb-5">
+                {expired
+                  ? `مدة الاشتراك ${SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل، وقد أُقفل الوصول حتى التجديد.`
+                  : `اشترك في دورة SHRM-CP أو SHRM-SCP للوصول إلى البطاقات المخصصة (اشتراك ${SUBSCRIPTION_MONTHS} شهراً).`}
+              </p>
               <Link to="/courses"><Button className="bg-blue-700 hover:bg-blue-800 text-white">تصفّح الدورات</Button></Link>
             </>
           )}

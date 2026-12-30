@@ -5,6 +5,7 @@ import { Clock, ChevronLeft, ChevronRight, Flag, CheckCircle, XCircle, Lock, Ale
 import { getExamQuestions, EXAM_MINUTES } from "@/data/examQuestions";
 import { computeExamBreakdown } from "@/lib/examResults";
 import { issueCertificate, PASS_SCORE } from "@/lib/certificates";
+import { fetchPaidEnrollments, activeEnrollments, expiredEnrollments, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
 
 export default function ExamSimulation() {
   const { courseId } = useParams();
@@ -14,6 +15,7 @@ export default function ExamSimulation() {
   const [questions, setQuestions] = useState([]);
   const [user, setUser] = useState(null);
   const [enrolled, setEnrolled] = useState(false);
+  const [expired, setExpired] = useState(false);
   const [loading, setLoading] = useState(true);
   const [examState, setExamState] = useState("intro");
   const [answers, setAnswers] = useState({});
@@ -89,8 +91,10 @@ export default function ExamSimulation() {
       setCourse(c);
       setUser(u);
       if (u) {
-        const enr = await base44.entities.Enrollment.filter({ user_id: u.id, course_id: courseId, payment_status: "paid" });
-        setEnrolled(enr.length > 0);
+        const enrs = (await fetchPaidEnrollments(u)).filter((e) => e.course_id === courseId);
+        const active = activeEnrollments(enrs).length > 0;
+        setEnrolled(active);
+        setExpired(!active && expiredEnrollments(enrs).length > 0);
       }
       setQuestions(await fetchExamSet(c.certificate_type, examNumber));
     } catch (e) { console.error(e); }
@@ -253,12 +257,16 @@ export default function ExamSimulation() {
 
             {!enrolled ? (
               <div>
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 flex items-center gap-2 text-sm text-amber-700">
-                  <Lock className="w-4 h-4 shrink-0" />
-                  يجب الاشتراك في الدورة للبدء
+                <div className={`${expired ? "bg-red-50 border-red-200 text-red-800" : "bg-amber-50 border-amber-200 text-amber-700"} border rounded-xl p-3 mb-4 flex items-start gap-2 text-sm leading-relaxed`}>
+                  <Lock className="w-4 h-4 shrink-0 mt-0.5" />
+                  {expired
+                    ? `انتهى اشتراكك في هذه الدورة. مدة الاشتراك ${SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل، وقد أُقفل الوصول حتى التجديد.`
+                    : "يجب الاشتراك في الدورة للبدء"}
                 </div>
                 <Link to={`/checkout/${courseId}`}>
-                  <button className="w-full py-3 rounded-xl font-semibold text-white" style={{ background: "#1a3a6b" }}>اشترك الآن</button>
+                  <button className="w-full py-3 rounded-xl font-semibold text-white" style={{ background: "#1a3a6b" }}>
+                    {expired ? "تجديد الاشتراك" : "اشترك الآن"}
+                  </button>
                 </Link>
               </div>
             ) : (

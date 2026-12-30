@@ -8,6 +8,7 @@ import ExamRunner from "@/components/ExamRunner";
 import ScenarioExamRunner from "@/components/ScenarioExamRunner";
 import VideoLessonPlayer from "@/components/VideoLessonPlayer";
 import { getLesson } from "@/data/courseLessons";
+import { fetchPaidEnrollments, activeEnrollments, expiredEnrollments, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
 
 export default function CourseView() {
   const { courseId } = useParams();
@@ -17,6 +18,7 @@ export default function CourseView() {
   const [units, setUnits] = useState([]);
   const [user, setUser] = useState(null);
   const [enrolled, setEnrolled] = useState(false);
+  const [expired, setExpired] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeUnit, setActiveUnit] = useState(null);
   const [activeTab, setActiveTab] = useState("video");
@@ -51,8 +53,10 @@ export default function CourseView() {
       if (sorted.length > 0) setActiveUnit(sorted[0]);
 
       if (u) {
-        const enr = await base44.entities.Enrollment.filter({ user_id: u.id, course_id: courseId, payment_status: "paid" });
-        setEnrolled(enr.length > 0);
+        const enrs = (await fetchPaidEnrollments(u)).filter((e) => e.course_id === courseId);
+        const active = activeEnrollments(enrs).length > 0;
+        setEnrolled(active);
+        setExpired(!active && expiredEnrollments(enrs).length > 0);
         const prog = await base44.entities.UserProgress.filter({ user_id: u.id, course_id: courseId });
         setProgress(prog);
       }
@@ -125,14 +129,25 @@ export default function CourseView() {
         {/* Main Content */}
         <main className="flex-1 min-w-0">
           {!enrolled && (
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex flex-wrap items-center gap-3">
-              <Lock className="w-5 h-5 text-amber-600 shrink-0" />
+            <div className={`${expired ? "bg-red-50 border-red-200" : "bg-amber-50 border-amber-200"} border rounded-xl p-4 mb-6 flex flex-wrap items-center gap-3`}>
+              <Lock className={`w-5 h-5 shrink-0 ${expired ? "text-red-600" : "text-amber-600"}`} />
               <div className="text-sm">
-                <span className="font-medium text-amber-800">أنت في وضع المعاينة. </span>
-                <span className="text-amber-700">اشترك للوصول الكامل لجميع الوحدات والمحتوى.</span>
+                {expired ? (
+                  <>
+                    <span className="font-medium text-red-800">انتهى اشتراكك في هذه الدورة. </span>
+                    <span className="text-red-700">مدة الاشتراك {SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل، وقد أُقفل الوصول حتى التجديد.</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="font-medium text-amber-800">أنت في وضع المعاينة. </span>
+                    <span className="text-amber-700">اشترك للوصول الكامل لجميع الوحدات والمحتوى (اشتراك {SUBSCRIPTION_MONTHS} شهراً).</span>
+                  </>
+                )}
               </div>
               <Link to={`/checkout/${courseId}`} className="mr-auto shrink-0">
-                <Button size="sm" className="bg-amber-600 hover:bg-amber-700 text-white">اشترك الآن</Button>
+                <Button size="sm" className={`${expired ? "bg-[#0a1f56] hover:bg-[#12306f]" : "bg-amber-600 hover:bg-amber-700"} text-white`}>
+                  {expired ? "تجديد الاشتراك" : "اشترك الآن"}
+                </Button>
               </Link>
             </div>
           )}
@@ -166,9 +181,13 @@ export default function CourseView() {
               <div className="bg-white rounded-xl border border-amber-200 p-8 text-center">
                 <Lock className="w-10 h-10 text-amber-600 mx-auto mb-3" />
                 <h3 className="font-heading text-lg font-bold text-gray-900 mb-1">الامتحان النهائي متاح للمشتركين</h3>
-                <p className="text-gray-500 text-sm mb-5">اشترك في الدورة للدخول إلى الامتحان النهائي الرسمي والحصول على شهادة الإكمال.</p>
+                <p className="text-gray-500 text-sm mb-5">
+                  {expired
+                    ? `انتهى اشتراكك في هذه الدورة (مدة الاشتراك ${SUBSCRIPTION_MONTHS} شهراً) — جدّد الاشتراك للدخول إلى الامتحان النهائي والحصول على شهادة الإكمال.`
+                    : "اشترك في الدورة للدخول إلى الامتحان النهائي الرسمي والحصول على شهادة الإكمال."}
+                </p>
                 <Link to={`/checkout/${courseId}`}>
-                  <Button className="bg-[#0a1f56] hover:bg-[#12306f] text-white">اشترك الآن</Button>
+                  <Button className="bg-[#0a1f56] hover:bg-[#12306f] text-white">{expired ? "تجديد الاشتراك" : "اشترك الآن"}</Button>
                 </Link>
               </div>
             ) : openExam ? (

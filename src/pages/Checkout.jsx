@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { Award, ShieldCheck, ArrowRight, Loader2, BookOpen, FileCheck, Mail, Ticket, CheckCircle2, XCircle } from "lucide-react";
+import { ShieldCheck, ArrowRight, Loader2, BookOpen, FileCheck, Mail, Ticket, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { SUBSCRIPTION_MONTHS } from "@/data/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -193,6 +194,10 @@ export default function Checkout() {
             <span>الإجمالي</span>
             <span>{isFree ? "مجاني" : formatAmount(finalLocal, currency)}</span>
           </div>
+          <p className="mt-3 flex items-start gap-2 text-xs text-slate-600 bg-slate-50 border border-gray-200 rounded-lg px-3 py-2 leading-relaxed">
+            <Clock className="w-3.5 h-3.5 text-[#b0761a] shrink-0 mt-0.5" />
+            <span>مدة الاشتراك {SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل، ثم يُقفل الوصول تلقائياً حتى التجديد.</span>
+          </p>
         </div>
 
         <form onSubmit={handleCheckout} className="space-y-4 mb-4">

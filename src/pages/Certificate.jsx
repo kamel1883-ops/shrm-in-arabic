@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import CertificateCard from "@/components/CertificateCard";
 import { GraduationCap, Printer, Clock, ArrowLeft, Lock, CheckCircle2, Award } from "lucide-react";
 import { PASS_SCORE, FINAL_EXAM_NUMBER } from "@/lib/certificates";
+import { fetchPaidEnrollments, activeEnrollments, expiredEnrollments, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
 
 /**
  * صفحة الشهادة النهائية للطالب:
@@ -15,6 +16,7 @@ export default function Certificate() {
   const [user, setUser] = useState(null);
   const [courses, setCourses] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
+  const [expired, setExpired] = useState([]);
   const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -26,13 +28,9 @@ export default function Certificate() {
         const allCourses = await base44.entities.Course.filter({ is_active: true }).catch(() => []);
         setCourses(allCourses || []);
         if (u) {
-          const email = (u.email || "").trim().toLowerCase();
-          const enrs = await base44.entities.Enrollment.filter({ payment_status: "paid" }).catch(() => []);
-          const mine = (enrs || []).filter((e) => {
-            const eEmail = (e.customer_email || "").trim().toLowerCase();
-            return e.user_id === u.id || (email && eEmail === email);
-          });
-          setEnrollments(mine);
+          const mine = await fetchPaidEnrollments(u);
+          setEnrollments(activeEnrollments(mine));
+          setExpired(expiredEnrollments(mine));
           const certs = await base44.entities.Certificate.filter({ user_id: u.id }).catch(() => []);
           setCertificates(certs || []);
         }
@@ -56,7 +54,13 @@ export default function Certificate() {
   const enrolledCourses = courses.filter((c) => enrollments.some((e) => e.course_id === c.id));
   const certTypes = [...new Set(enrolledCourses.map((c) => c.certificate_type))];
   const pendingCerts = certTypes.filter((t) => !certByType[t]);
-  const earnedCerts = certTypes.filter((t) => certByType[t]).map((t) => certByType[t]);
+  const earnedCerts = [...new Set([...certTypes, ...expired.map((e) => courses.find((c) => c.id === e.course_id)?.certificate_type).filter(Boolean)])]
+    .filter((t) => certByType[t])
+    .map((t) => certByType[t]);
+  const expiredCourseIds = new Set(expired.map((e) => e.course_id));
+  const expiredCertTypes = [...new Set(
+    courses.filter((c) => expiredCourseIds.has(c.id)).map((c) => c.certificate_type)
+  )].filter((t) => !certTypes.includes(t) && !certByType[t]);
 
   function finalExamLink(certType) {
     const main = enrolledCourses.find((c) => c.certificate_type === certType && c.course_type === "main");
@@ -76,11 +80,33 @@ export default function Certificate() {
         </p>
       </div>
 
-      {certTypes.length === 0 && (
+      {expiredCertTypes.map((certType) => (
+        <div key={`exp-${certType}`} className="bg-red-50 rounded-2xl border border-red-200 p-5 sm:p-7 mb-5">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-white border border-red-200 flex items-center justify-center shrink-0">
+                <Lock className="w-6 h-6 text-red-600" />
+              </div>
+              <div>
+                <h2 className="font-heading text-lg font-bold text-red-900">الامتحان النهائي — {certType}</h2>
+                <p className="text-red-800 text-sm leading-relaxed mt-1 max-w-xl">
+                  انتهى اشتراكك في هذه الشهادة (مدة الاشتراك {SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل)، وأُقفل الوصول إلى الامتحان النهائي.
+                  جدّد الاشتراك لتتمكّن من أداء الامتحان النهائي والحصول على شهادة الإكمال.
+                </p>
+              </div>
+            </div>
+            <Link to="/courses" className="shrink-0">
+              <Button className="w-full sm:w-auto bg-[#0a1f56] hover:bg-[#12306f] text-white font-semibold">تجديد الاشتراك</Button>
+            </Link>
+          </div>
+        </div>
+      ))}
+
+      {certTypes.length === 0 && expiredCertTypes.length === 0 && (
         <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-8 sm:p-12 text-center">
           <Lock className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-700 font-medium mb-1">لا تملك دورة مشتراة بعد</p>
-          <p className="text-slate-500 text-sm mb-5">اشترك في دورة SHRM-CP أو SHRM-SCP للوصول إلى الامتحان النهائي وشهادة الإكمال.</p>
+          <p className="text-slate-700 font-medium mb-1">لا تملك دورة نشطة حالياً</p>
+          <p className="text-slate-500 text-sm mb-5">اشترك في دورة SHRM-CP أو SHRM-SCP (اشتراك {SUBSCRIPTION_MONTHS} شهراً) للوصول إلى الامتحان النهائي وشهادة الإكمال.</p>
           <Link to="/courses"><Button className="bg-[#0a1f56] hover:bg-[#12306f] text-white">تصفّح الدورات</Button></Link>
         </div>
       )}

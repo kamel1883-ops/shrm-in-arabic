@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import SHRMLogo from "@/components/SHRMLogo";
 import Barcode from "@/components/Barcode";
 import Signature from "@/components/Signature";
+import { LogoSeal, RedSeal } from "@/components/Stamp";
 import { SIGNATORIES, formatGregorianDate, formatHijriDate } from "@/lib/certificates";
 
 const DESIGN_W = 1120;
@@ -179,6 +180,37 @@ export default function CertificateCard({ certificate }) {
           <div style={{ textAlign: "center", marginTop: 14, fontSize: 11.5, color: "#94a3b8", letterSpacing: 0.4 }}>
             شرم بالعربي — SHRM in Arabic · shrm-in-arabic.base44.app
           </div>
+        </div>
+
+        {/* الختم الرسمي الحراري الأحمر — فوق توقيع نائب الرئيس */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            right: 58,
+            bottom: 62,
+            transform: "rotate(-11deg)",
+            opacity: 0.8,
+            mixBlendMode: "multiply",
+            pointerEvents: "none",
+          }}
+        >
+          <RedSeal size={118} />
+        </div>
+
+        {/* الختم الرقمي بالشعار — فوق توقيع المدير العام */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: 60,
+            bottom: 64,
+            transform: "rotate(7deg)",
+            opacity: 0.95,
+            pointerEvents: "none",
+          }}
+        >
+          <LogoSeal size={112} />
         </div>
       </div>
     </div>
