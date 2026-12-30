@@ -33,9 +33,8 @@ export default function QRCode({ value, size = 76, className = "" }) {
       role="img"
       aria-label="رمز QR للتحقق من الشهادة"
       className={className}
-      style={{ display: "block", background: "#ffffff" }}
+      style={{ display: "block", background: "transparent" }}
     >
-      <rect width={total} height={total} fill="#ffffff" />
       <path d={path} fill="#0b1220" />
     </svg>
   );

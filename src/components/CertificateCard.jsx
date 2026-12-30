@@ -1,7 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import SHRMLogo from "@/components/SHRMLogo";
 import QRCode from "@/components/QRCode";
-import Signature from "@/components/Signature";
 import { LogoSeal, RedSeal } from "@/components/Stamp";
 import {
   SIGNATORIES,
@@ -28,8 +27,8 @@ function Corner({ pos }) {
 /**
  * شهادة الإكمال الرسمية — A4 أفقية (1120×792) تتكيّف مع عرض الشاشة.
  * تحتوي: الشعار، اسم الطالب، نوع الشهادة، الدرجة، التاريخ، رقم الشهادة الفريد،
- * رمز QR مربع صغير في أسفل اليمين يفتح صفحة التحقق من الشهادة في الموقع،
- * وختمان أعلى الشهادة، ثم توقيعان بالقلم وتحتهما اسم كل موقّع ومنصبه ومؤهله.
+ * رمز QR مربع صغير بخلفية شفافة أسفل اليمين يفتح صفحة التحقق،
+ * وتحت كل اسم ختمٌ رسمي ثم خط ثم الاسم والمنصب والمؤهل (بدون توقيعات).
  */
 export default function CertificateCard({ certificate }) {
   const wrapRef = useRef(null);
@@ -57,8 +56,9 @@ export default function CertificateCard({ certificate }) {
   }, []);
 
   const certNo = certificate?.certificate_no || "";
-  const verifyUrl = useMemo(() => (certNo ? getVerifyUrl(certNo) : ""), [certNo]);
-  const verifyHost = useMemo(() => getSiteOrigin().replace(/^https?:\/\//, ""), []);
+  const verifyUrl = certNo ? getVerifyUrl(certNo) : "";
+  // النطاق يُقرأ من رابط الموقع الحي، فيتحدّث تلقائياً عند تغيير الدومين
+  const verifyHost = getSiteOrigin().replace(/^https?:\/\//, "");
 
   if (!certificate) return null;
 
@@ -146,12 +146,14 @@ export default function CertificateCard({ certificate }) {
 
           {/* الجزء السفلي: التوقيعات + التواريخ */}
           <div style={{ marginTop: "auto", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 20 }}>
-            {/* توقيع نائب الرئيس */}
+            {/* ختم نائب الرئيس كامل الشيخ فوق الخط */}
             <div style={{ textAlign: "center", width: 280 }}>
-              <div style={{ height: 76, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-                <Signature variant="vp" width={240} />
+              <div style={{ height: 96, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ transform: "rotate(-11deg)", display: "flex", mixBlendMode: "multiply", opacity: 0.9 }}>
+                  <RedSeal size={90} />
+                </div>
               </div>
-              <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 2, paddingTop: 8 }}>
+              <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 0, paddingTop: 8 }}>
                 <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 20, fontWeight: 800, color: "#0a1f56" }}>{vp.nameAr}</div>
                 <div style={{ fontSize: 12.5, color: "#475569", marginTop: 1 }}>{vp.roleAr} · {vp.roleEn}</div>
                 <div style={{ display: "inline-block", marginTop: 6, fontSize: 11.5, fontWeight: 700, color: "#0a1f56", border: "1px solid rgba(10,31,86,0.25)", background: "rgba(10,31,86,0.05)", borderRadius: 999, padding: "3px 12px", direction: "ltr" }}>
@@ -172,12 +174,14 @@ export default function CertificateCard({ certificate }) {
               </div>
             </div>
 
-            {/* توقيع المدير العام */}
+            {/* ختم المدير العام محمد المجتبي فوق الخط */}
             <div style={{ textAlign: "center", width: 280 }}>
-              <div style={{ height: 76, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-                <Signature variant="gm" width={240} />
+              <div style={{ height: 96, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ transform: "rotate(7deg)", display: "flex", mixBlendMode: "multiply", opacity: 0.95 }}>
+                  <LogoSeal size={88} />
+                </div>
               </div>
-              <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 2, paddingTop: 8 }}>
+              <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 0, paddingTop: 8 }}>
                 <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 20, fontWeight: 800, color: "#0a1f56" }}>{gm.nameAr}</div>
                 <div style={{ fontSize: 12.5, color: "#475569", marginTop: 1 }}>{gm.roleAr} · {gm.roleEn}</div>
                 <div style={{ display: "inline-block", marginTop: 6, fontSize: 11.5, fontWeight: 700, color: "#0a1f56", border: "1px solid rgba(10,31,86,0.25)", background: "rgba(10,31,86,0.05)", borderRadius: 999, padding: "3px 12px", direction: "ltr" }}>
@@ -193,7 +197,7 @@ export default function CertificateCard({ certificate }) {
           </div>
         </div>
 
-        {/* رمز QR المربع الصغير — أسفل الشهادة يميناً، يفتح صفحة التحقق */}
+        {/* رمز QR المربع الصغير — أسفل الشهادة يميناً بخلفية شفافة مثل خلفية الشهادة */}
         <div
           style={{
             position: "absolute",
@@ -201,57 +205,13 @@ export default function CertificateCard({ certificate }) {
             bottom: 26,
             textAlign: "center",
             direction: "ltr",
-            background: "rgba(255,255,255,0.95)",
-            borderRadius: 6,
-            padding: "4px 6px",
+            background: "transparent",
+            padding: 0,
           }}
         >
           <QRCode value={verifyUrl} size={72} />
           <div style={{ marginTop: 2, fontSize: 8.5, color: "#475569", lineHeight: 1.35 }}>
             Verify: <span style={{ direction: "ltr", fontWeight: 600 }}>{verifyHost}/verify</span>
-          </div>
-        </div>
-
-        {/* الختمان — أعلى الشهادة فوق الأسماء والمناصب على خلفية بيضاء نقية */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            left: 44,
-            top: 124,
-            width: 98,
-            height: 98,
-            borderRadius: "50%",
-            background: "#ffffff",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            pointerEvents: "none",
-          }}
-        >
-          <div style={{ transform: "rotate(7deg)", display: "flex", opacity: 0.95 }}>
-            <LogoSeal size={94} />
-          </div>
-        </div>
-
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            right: 44,
-            top: 122,
-            width: 102,
-            height: 102,
-            borderRadius: "50%",
-            background: "#ffffff",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            pointerEvents: "none",
-          }}
-        >
-          <div style={{ transform: "rotate(-11deg)", display: "flex", opacity: 0.85 }}>
-            <RedSeal size={96} />
           </div>
         </div>
       </div>

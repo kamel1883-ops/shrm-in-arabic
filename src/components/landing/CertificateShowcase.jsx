@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import CertificateCard from "@/components/CertificateCard";
 import { GraduationCap, Award, TrendingUp, Briefcase, BadgeCheck, ShieldCheck, ArrowLeft } from "lucide-react";
 
 const POINTS = [
@@ -9,6 +10,14 @@ const POINTS = [
   { icon: Briefcase, title: "ثقة أصحاب العمل", desc: "شهادة تفخر بعرضها في ملفك المهني، وتمنح جهة العمل دليلًا واضحًا على جدّيتك واحترافك." },
   { icon: BadgeCheck, title: "تميّز يبقى معك", desc: "استثمار في نفسك لا ينتهي: شهادة باسمك تشاركها وتفخر بها في كل مرحلة من مسيرتك." },
 ];
+
+const SAMPLE_CERTIFICATE = {
+  student_name: "محمد بن عبدالله العتيبي",
+  certificate_type: "SHRM-CP",
+  score: 86,
+  certificate_no: "SHRMCP-2026-SAMPLE",
+  issued_at: "2026-07-15T10:00:00Z",
+};
 
 export default function CertificateShowcase() {
   return (
@@ -29,12 +38,9 @@ export default function CertificateShowcase() {
           {/* نموذج الشهادة */}
           <div className="lg:col-span-3">
             <div className="rounded-2xl border-2 border-[#C8941E]/50 bg-[#f4f7fb] p-3 sm:p-4 shadow-sm">
-              <img
-                src="/certificate-sample.png?v=7"
-                alt="نموذج شهادة إكمال شرم بالعربي"
-                className="w-full h-auto rounded-lg block"
-                loading="lazy"
-              />
+              <div aria-label="نموذج شهادة إكمال شرم بالعربي">
+                <CertificateCard certificate={SAMPLE_CERTIFICATE} />
+              </div>
             </div>
             <p className="text-xs text-slate-500 text-center mt-3">
               نموذج استرشادي من شهادة الإكمال (الاسم والبيانات في الشهادة الفعلية تخص الطالب ودرجته وتاريخ إصداره).
