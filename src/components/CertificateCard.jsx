@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import SHRMLogo from "@/components/SHRMLogo";
-import Barcode from "@/components/Barcode";
 import QRCode from "@/components/QRCode";
 import Signature from "@/components/Signature";
 import { LogoSeal, RedSeal } from "@/components/Stamp";
@@ -28,8 +27,8 @@ function Corner({ pos }) {
 /**
  * شهادة الإكمال الرسمية — A4 أفقية (1120×792) تتكيّف مع عرض الشاشة.
  * تحتوي: الشعار، اسم الطالب، نوع الشهادة، الدرجة، التاريخ، رقم الشهادة الفريد،
- * باركود ورمز QR في أسفل اليمين يفتحان صفحة التحقق من الشهادة في الموقع،
- * وتوقيعان بالقلم (بدون أسماء أو مناصب)، وختمان على خلفية بيضاء نقية.
+ * رمز QR مربع صغير في أسفل اليمين يفتح صفحة التحقق من الشهادة في الموقع،
+ * وتوقيعان بالقلم (بدون أسماء أو مناصب)، وختمان أعلى الشهادة على خلفية بيضاء نقية.
  */
 export default function CertificateCard({ certificate }) {
   const wrapRef = useRef(null);
@@ -179,37 +178,32 @@ export default function CertificateCard({ certificate }) {
           </div>
         </div>
 
-        {/* الباركود ورمز QR — أسفل الشهادة يميناً (على طريقة الشهادات الجامعية البريطانية) */}
+        {/* رمز QR المربع الصغير — أسفل الشهادة يميناً، يفتح صفحة التحقق */}
         <div
           style={{
             position: "absolute",
             right: 42,
             bottom: 26,
-            display: "flex",
-            alignItems: "flex-end",
-            gap: 10,
+            textAlign: "center",
             direction: "ltr",
-            background: "rgba(255,255,255,0.92)",
+            background: "rgba(255,255,255,0.95)",
             borderRadius: 6,
             padding: "4px 6px",
           }}
         >
-          <div style={{ textAlign: "center" }}>
-            <Barcode value={certNo} height={30} maxWidth={170} />
-            <div style={{ marginTop: 2, fontSize: 8.5, color: "#475569", lineHeight: 1.35 }}>
-              Verify: <span style={{ direction: "ltr", fontWeight: 600 }}>{verifyHost}/verify</span>
-            </div>
+          <QRCode value={verifyUrl} size={72} />
+          <div style={{ marginTop: 2, fontSize: 8.5, color: "#475569", lineHeight: 1.35 }}>
+            Verify: <span style={{ direction: "ltr", fontWeight: 600 }}>{verifyHost}/verify</span>
           </div>
-          <QRCode value={verifyUrl} size={74} />
         </div>
 
-        {/* الختمان — في الركن الأيسر السفلي على خلفية بيضاء نقية، بعيدان عن كل النصوص والتوقيعات */}
+        {/* الختمان — أعلى الشهادة فوق الأسماء والمناصب على خلفية بيضاء نقية */}
         <div
           aria-hidden="true"
           style={{
             position: "absolute",
-            left: 38,
-            bottom: 34,
+            left: 44,
+            top: 124,
             width: 98,
             height: 98,
             borderRadius: "50%",
@@ -229,8 +223,8 @@ export default function CertificateCard({ certificate }) {
           aria-hidden="true"
           style={{
             position: "absolute",
-            left: 150,
-            bottom: 32,
+            right: 44,
+            top: 122,
             width: 102,
             height: 102,
             borderRadius: "50%",
