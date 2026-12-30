@@ -4,7 +4,7 @@ import SHRMLogo from "@/components/SHRMLogo";
 import CertificateCard from "@/components/CertificateCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { verifyCertificate, normalizeCertNo, formatGregorianDate, formatHijriDate } from "@/lib/certificates";
+import { verifyCertificate, normalizeCertNo, formatGregorianDate } from "@/lib/certificates";
 import { ShieldCheck, ShieldAlert, Search, Loader2, GraduationCap, ArrowLeft, Home, BadgeCheck, User } from "lucide-react";
 
 /**
@@ -188,9 +188,8 @@ export default function VerifyCertificate() {
                 </div>
                 <div className="rounded-xl bg-[#f4f7fb] border border-slate-200 p-3.5">
                   <div className="text-[11px] text-slate-500">تاريخ الإصدار</div>
-                  <div className="text-sm font-semibold text-[#0a1f56] mt-1">
-                    {formatGregorianDate(cert.issued_at)}
-                    {formatHijriDate(cert.issued_at) ? ` · ${formatHijriDate(cert.issued_at)}` : ""}
+                  <div className="text-sm font-semibold text-[#0a1f56] mt-1" dir="ltr">
+                    {formatGregorianDate(cert.issued_at) || "—"}
                   </div>
                 </div>
                 <div className="rounded-xl bg-[#f4f7fb] border border-slate-200 p-3.5 sm:col-span-3">

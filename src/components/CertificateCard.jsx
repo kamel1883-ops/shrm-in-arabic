@@ -7,7 +7,6 @@ import { LogoSeal, RedSeal } from "@/components/Stamp";
 import {
   SIGNATORIES,
   formatGregorianDate,
-  formatHijriDate,
   getVerifyUrl,
   getSiteOrigin,
   normalizeCertNo,
@@ -69,7 +68,6 @@ export default function CertificateCard({ certificate }) {
   const issuedAt = certificate.issued_at || certificate.created_date;
   const score = Math.round(Number(certificate.score) || 0);
   const gregorian = formatGregorianDate(issuedAt);
-  const hijri = formatHijriDate(issuedAt);
 
   const vp = SIGNATORIES.vp;
   const gm = SIGNATORIES.gm;
@@ -167,7 +165,7 @@ export default function CertificateCard({ certificate }) {
             {/* التواريخ ورقم الشهادة */}
             <div style={{ textAlign: "center", width: 280, paddingTop: 34 }}>
               <div style={{ fontSize: 12.5, color: "#475569", lineHeight: 1.9 }}>
-                <div><b style={{ color: "#0a1f56" }}>تاريخ الإصدار:</b> {gregorian}{hijri ? ` · ${hijri}` : ""}</div>
+                <div><b style={{ color: "#0a1f56" }}>تاريخ الإصدار:</b> <span style={{ direction: "ltr", display: "inline-block" }}>{gregorian}</span></div>
                 <div style={{ direction: "ltr", fontSize: 12, color: "#64748b", marginTop: 2 }}>Certificate No: <b style={{ color: "#0a1f56" }}>{normalizeCertNo(certNo)}</b></div>
               </div>
               <div style={{ marginTop: 14, display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, color: "#475569", border: "1px solid rgba(200,148,30,0.45)", background: "rgba(200,148,30,0.08)", borderRadius: 8, padding: "5px 10px" }}>
@@ -226,8 +224,8 @@ export default function CertificateCard({ certificate }) {
           aria-hidden="true"
           style={{
             position: "absolute",
-            right: 36,
-            bottom: 196,
+            right: 26,
+            bottom: 264,
             transform: "rotate(-11deg)",
             opacity: 0.8,
             mixBlendMode: "multiply",
@@ -242,8 +240,8 @@ export default function CertificateCard({ certificate }) {
           aria-hidden="true"
           style={{
             position: "absolute",
-            left: 34,
-            bottom: 198,
+            left: 26,
+            bottom: 266,
             transform: "rotate(7deg)",
             opacity: 0.95,
             pointerEvents: "none",

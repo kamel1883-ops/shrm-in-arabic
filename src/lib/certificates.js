@@ -52,23 +52,19 @@ export function getVerifyUrl(certNo) {
   return `${getSiteOrigin()}/verify/${encodeURIComponent(normalizeCertNo(certNo))}`;
 }
 
+// تاريخ الإصدار بحروف إنجليزية (مثل: 15 July 2026) كما في الشهادات الرسمية
+// تُرجع "" إذا كان التاريخ غير صالح (مثل بيانات التحقق العامة بدون تاريخ).
 export function formatGregorianDate(iso) {
-  const d = iso ? new Date(iso) : new Date();
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
   try {
-    return d.toLocaleDateString("ar-SA-u-ca-gregory", { day: "numeric", month: "long", year: "numeric" });
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   } catch {
-    return d.toLocaleDateString("ar-SA");
+    return d.toLocaleDateString("en-GB");
   }
 }
 
-export function formatHijriDate(iso) {
-  const d = iso ? new Date(iso) : new Date();
-  try {
-    return d.toLocaleDateString("ar-SA-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" });
-  } catch {
-    return "";
-  }
-}
 
 /**
  * التحقق من صحة الشهادة عبر رقمها الفريد (دالة عامة تعمل بدون تسجيل دخول).

@@ -1,16 +1,13 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { GraduationCap, QrCode, PenLine, Stamp, CalendarDays, Printer, FileCheck, BadgeCheck, ShieldCheck, ArrowLeft } from "lucide-react";
-import { FINAL_EXAM_NUMBER, PASS_SCORE } from "@/lib/certificates";
+import { GraduationCap, Award, TrendingUp, Briefcase, BadgeCheck, ShieldCheck, ArrowLeft } from "lucide-react";
 
 const POINTS = [
-  { icon: FileCheck, title: "الامتحان النهائي الرسمي", desc: `هو الامتحان رقم ${FINAL_EXAM_NUMBER} (الأخير) من الامتحانات الموجودة نفسها: 134 سؤالاً، 220 دقيقة، بزمن محدد ومراقبة للخروج من الصفحة وتسليم تلقائي. درجة الاجتياز ${PASS_SCORE}%.` },
-  { icon: QrCode, title: "باركود ورمز QR للتحقق", desc: "لكل شهادة رقم تسلسلي فريد، وفي أسفلها يميناً باركود ورمز QR مثل الشهادات الجامعية البريطانية؛ مسح الرمز يفتح صفحة التحقق من الشهادة في موقعنا." },
-  { icon: PenLine, title: "توقيعان بالقلم", desc: "توقيع نائب الرئيس كامل الشيخ (Vice President — SHRM-SCP Certified)، وتوقيع المدير العام محمد المجتبي (General Manager — CIPD Level 5 Certified)." },
-  { icon: Stamp, title: "ختمان رسميان", desc: "ختم رقمي دائري بهوية وشعار شرم بالعربي، وختم حراري أحمر بأسلوب الأختام الرسمية." },
-  { icon: CalendarDays, title: "التواريخ", desc: "تاريخ الإصدار بالتقويم الميلادي والهجري، واسم الطالب والدرجة ونوع الشهادة (SHRM-CP أو SHRM-SCP)." },
-  { icon: Printer, title: "جاهزة للطباعة", desc: "الشهادة بمقاس A4 أفقي تُطبع أو تُحفظ PDF بضغطة واحدة من صفحة «الشهادة النهائية» في لوحة الطالب." },
+  { icon: Award, title: "اعتماد مهني موثوق", desc: "شهادة اعتماد رسمية من منصة شرم بالعربي تثبت إتقانك لمعايير الموارد البشرية وتضيف وزنًا حقيقيًا لسيرتك المهنية." },
+  { icon: TrendingUp, title: "إنجاز مهني يرفع قيمتك", desc: "خطوة نوعية تفتح لك فرصًا أوسع في سوق العمل، وتضعك في مقدمة المرشحين للوظائف والترقيات." },
+  { icon: Briefcase, title: "ثقة أصحاب العمل", desc: "شهادة تفخر بعرضها في ملفك المهني، وتمنح جهة العمل دليلًا واضحًا على جدّيتك واحترافك." },
+  { icon: BadgeCheck, title: "تميّز يبقى معك", desc: "استثمار في نفسك لا ينتهي: شهادة باسمك تشاركها وتفخر بها في كل مرحلة من مسيرتك." },
 ];
 
 export default function CertificateShowcase() {
@@ -21,10 +18,10 @@ export default function CertificateShowcase() {
           <p className="inline-flex items-center gap-2 text-[#b0761a] text-sm font-semibold mb-2">
             <GraduationCap className="w-4 h-4" /> شهادة الإكمال — Certificate of Completion
           </p>
-          <h2 className="font-heading text-3xl md:text-4xl font-bold text-[#0a1f56] mb-3">شهادة إكمال رسمية باسمك بعد الامتحان النهائي</h2>
+          <h2 className="font-heading text-3xl md:text-4xl font-bold text-[#0a1f56] mb-3">شهادة إكمال رسمية باسمك — إنجاز مهني تفخر به</h2>
           <p className="text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            أكمل برنامج التحضير واجتز الامتحان النهائي (رقم {FINAL_EXAM_NUMBER}) بنسبة {PASS_SCORE}% أو أكثر،
-            فتصدر لك المنصة شهادة إكمال موقّعة ومختومة ومرقّمة بباركود — نموذجها أدناه.
+            شهادة إكمال رسمية باسمك من منصة شرم بالعربي — تتويج لاجتهادك، واعتماد مهني يفتح لك آفاقًا أوسع،
+            وإنجاز تفخر به. نموذجها أدناه.
           </p>
         </div>
 
@@ -34,7 +31,7 @@ export default function CertificateShowcase() {
             <div className="rounded-2xl border-2 border-[#C8941E]/50 bg-[#f4f7fb] p-3 sm:p-4 shadow-sm">
               <img
                 src="/certificate-sample.png"
-                alt="نموذج شهادة إكمال شرم بالعربي — موقّعة ومختومة وفيها باركود"
+                alt="نموذج شهادة إكمال شرم بالعربي"
                 className="w-full h-auto rounded-lg block"
                 loading="lazy"
               />
