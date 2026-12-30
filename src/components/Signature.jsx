@@ -1,33 +1,54 @@
 import React from "react";
 
 /**
- * توقيع ثابت محفوظ لكل شهادة:
- *  - vp: كامل الشيخ (نائب الرئيس)
- *  - gm: محمد المشتبه (المدير العام)
+ * توقيعان ثابتان مرسومان بخط اليد (مسارات SVG بالقلم) — بدون كتابة الأسماء:
+ *  - vp: توقيع كامل الشيخ (نائب الرئيس)
+ *  - gm: توقيع محمد المجتبي (المدير العام)
  */
-export default function Signature({ variant = "vp" }) {
-  const name = variant === "vp" ? "كامل الشيخ" : "محمد المشتبه";
-  const d = variant === "vp"
-    ? "M4 11 C 36 3, 74 15, 112 7 S 160 11, 176 5"
-    : "M6 9 C 34 14, 70 3, 108 9 S 156 5, 178 10";
+const SIGNATURES = {
+  vp: {
+    label: "توقيع نائب الرئيس كامل الشيخ",
+    strokes: [
+      { d: "M18 70 C 34 66 46 50 58 28 C 63 18 72 14 77 20 C 82 28 70 46 64 60 C 60 70 66 76 78 72 C 92 67 102 50 112 34 C 116 26 124 24 127 32 C 131 43 122 60 118 70 C 115 78 123 82 135 76 C 150 68 160 48 172 30 C 176 22 184 22 187 30 C 191 42 182 58 180 68", w: 2.8 },
+      { d: "M180 68 C 192 74 208 66 220 54 C 228 46 238 44 244 50 C 250 56 242 68 234 72 C 226 77 230 86 246 83 C 264 80 280 66 294 52 C 290 64 292 74 304 72", w: 2.6 },
+      { d: "M222 38 C 225 33 228 30 232 29", w: 2.8, o: 1 },
+      { d: "M252 40 C 255 36 258 34 262 33", w: 2.8, o: 1 },
+      { d: "M270 28 C 273 24 276 22 280 21", w: 2.6, o: 1 },
+      { d: "M298 52 C 303 48 308 46 312 45", w: 2.4 },
+      { d: "M40 88 C 96 78 156 88 212 80 C 244 76 268 80 292 70 C 298 67 303 64 306 60", w: 1.5, o: 0.75 },
+    ],
+  },
+  gm: {
+    label: "توقيع المدير العام محمد المجتبي",
+    strokes: [
+      { d: "M22 62 C 20 44 38 30 58 34 C 76 38 80 60 64 72 C 50 82 28 80 24 68 C 20 55 36 42 54 44 C 66 45 74 54 78 64 C 84 74 98 76 108 64 C 114 57 114 42 112 30 C 111 22 118 20 122 28 C 128 42 126 62 122 76 C 120 86 130 90 142 84 C 156 76 164 56 176 38 C 180 30 188 30 190 38 C 193 50 184 64 178 76 C 174 86 186 88 198 80 C 210 72 218 56 228 42 C 232 36 240 36 242 44 C 245 56 236 70 240 78", w: 2.8 },
+      { d: "M240 78 C 252 92 278 96 300 88 C 308 85 314 80 318 74", w: 2.5 },
+      { d: "M122 18 C 125 14 128 12 132 11", w: 2.8, o: 1 },
+      { d: "M206 40 C 209 36 213 34 217 33", w: 2.8, o: 1 },
+      { d: "M264 46 C 268 42 272 40 276 39", w: 2.8, o: 1 },
+      { d: "M290 54 C 294 50 298 48 302 47", w: 2.6, o: 1 },
+      { d: "M50 92 C 100 84 154 92 208 84 C 244 78 274 82 300 74", w: 1.5, o: 0.75 },
+    ],
+  },
+};
+
+export default function Signature({ variant = "vp", color = "#0a1f56", width = 248 }) {
+  const sig = SIGNATURES[variant] || SIGNATURES.vp;
   return (
-    <div className="relative inline-block px-2 select-none" style={{ transform: "rotate(-4deg)" }} aria-hidden="true">
-      <span
-        style={{
-          fontFamily: "'Aref Ruqaa', 'Tajawal', 'Times New Roman', serif",
-          fontSize: 30,
-          fontWeight: 700,
-          color: "#0b1f4b",
-          lineHeight: 1.5,
-          display: "inline-block",
-          whiteSpace: "nowrap",
-        }}
-      >
-        {name}
-      </span>
-      <svg viewBox="0 0 184 16" className="absolute -bottom-1.5 right-0 w-full" style={{ height: 14 }}>
-        <path d={d} fill="none" stroke="#0b1f4b" strokeWidth="1.6" strokeLinecap="round" opacity="0.85" />
-      </svg>
-    </div>
+    <svg
+      viewBox="0 0 320 100"
+      width={width}
+      height={Math.round((width * 100) / 320)}
+      role="img"
+      aria-label={sig.label}
+      className="select-none"
+      style={{ display: "block", overflow: "visible" }}
+    >
+      <g fill="none" stroke={color} strokeLinecap="round" strokeLinejoin="round">
+        {sig.strokes.map((s, i) => (
+          <path key={i} d={s.d} strokeWidth={s.w} opacity={s.o ?? 0.92} />
+        ))}
+      </g>
+    </svg>
   );
 }

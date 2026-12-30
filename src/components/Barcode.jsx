@@ -4,7 +4,7 @@ import { buildCode39Bars, sanitizeCode39 } from "@/lib/barcode";
 /**
  * باركود Code 39 مرسوم كـ SVG — ثابت الحجم ومطبوع بوضوح في الشهادة.
  */
-export default function Barcode({ value, height = 56, className = "" }) {
+export default function Barcode({ value, height = 56, maxWidth = 260, className = "" }) {
   const { bars, totalUnits } = useMemo(() => {
     const list = buildCode39Bars(value);
     const total = list.reduce((sum, b) => sum + b.width + b.gapAfter, 0);
@@ -33,11 +33,11 @@ export default function Barcode({ value, height = 56, className = "" }) {
         preserveAspectRatio="none"
         role="img"
         aria-label={`باركود الشهادة ${value}`}
-        style={{ maxWidth: 260 }}
+        style={{ maxWidth }}
       >
         {rects}
       </svg>
-      <span className="mt-1 font-mono text-[10px] tracking-[0.18em] text-slate-700" dir="ltr">
+      <span className="mt-0.5 font-mono text-[9px] tracking-[0.14em] text-slate-700" dir="ltr">
         {sanitizeCode39(value)}
       </span>
     </div>

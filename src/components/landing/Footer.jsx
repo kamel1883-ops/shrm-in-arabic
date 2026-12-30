@@ -9,6 +9,7 @@ const COLS = [
     { label: "المدونة", to: "/blog" },
     { label: "عن المدرب", to: "/instructor-about" },
     { label: "شهادة الإكمال", to: "/#certificate" },
+    { label: "التحقق من شهادة", to: "/verify" },
     { label: "المؤلفات", to: "/#books" },
   ] },
   { title: "الطالب", links: [

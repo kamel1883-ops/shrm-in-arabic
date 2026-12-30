@@ -123,8 +123,14 @@ export default function Certificate() {
             </Button>
           </div>
           <CertificateCard certificate={cert} />
-          <p className="text-xs text-slate-400 mt-3 no-print">
-            اختر «حفظ بتنسيق PDF» من نافذة الطباعة للحصول على نسخة PDF جاهزة للطباعة (A4 أفقي). الباركود يحتوي رقم الشهادة.
+          <p className="text-xs text-slate-500 mt-3 no-print">
+            اختر «حفظ بتنسيق PDF» من نافذة الطباعة للحصول على نسخة PDF جاهزة للطباعة (A4 أفقي).
+            الباركود ورمز QR أسفل الشهادة يميناً يفتحان صفحة التحقق من شهادتك، ويمكن لأي جهة التحقق منها عبر{" "}
+            <Link to={`/verify/${cert.certificate_no || ""}`} className="text-[#0a1f56] font-semibold underline">
+              صفحة التحقق من الشهادات
+            </Link>{" "}
+            برقم الشهادة {" "}
+            <span className="font-mono" dir="ltr">{cert.certificate_no}</span>.
           </p>
         </div>
       ))}

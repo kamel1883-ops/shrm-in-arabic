@@ -34,6 +34,7 @@ import Owner from './pages/Owner';
 import StudentLayout from './components/StudentLayout';
 import Blog from './pages/Blog';
 import BlogPost from './pages/BlogPost';
+import VerifyCertificate from './pages/VerifyCertificate';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -61,6 +62,8 @@ const AuthenticatedApp = () => {
       <Route path="/courses" element={<Courses />} />
       <Route path="/blog" element={<Blog />} />
       <Route path="/blog/:slug" element={<BlogPost />} />
+      <Route path="/verify" element={<VerifyCertificate />} />
+      <Route path="/verify/:certNo" element={<VerifyCertificate />} />
       <Route path="/owner-portal" element={<Owner />} />
       <Route path="/owner" element={<Navigate to="/owner-portal" replace />} />
       <Route path="/login" element={<Login />} />

@@ -1,9 +1,17 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import SHRMLogo from "@/components/SHRMLogo";
 import Barcode from "@/components/Barcode";
+import QRCode from "@/components/QRCode";
 import Signature from "@/components/Signature";
 import { LogoSeal, RedSeal } from "@/components/Stamp";
-import { SIGNATORIES, formatGregorianDate, formatHijriDate } from "@/lib/certificates";
+import {
+  SIGNATORIES,
+  formatGregorianDate,
+  formatHijriDate,
+  getVerifyUrl,
+  getSiteOrigin,
+  normalizeCertNo,
+} from "@/lib/certificates";
 
 const DESIGN_W = 1120;
 const DESIGN_H = 792;
@@ -21,8 +29,9 @@ function Corner({ pos }) {
 
 /**
  * شهادة الإكمال الرسمية — A4 أفقية (1120×792) تتكيّف مع عرض الشاشة.
- * تحتوي: الشعار، اسم الطالب، نوع الشهادة، الدرجة، التاريخ، رقم الشهادة،
- * باركود Code 39، وتوقيعي نائب الرئيس والمدير العام مع مؤهلاتهما.
+ * تحتوي: الشعار، اسم الطالب، نوع الشهادة، الدرجة، التاريخ، رقم الشهادة الفريد،
+ * باركود ورمز QR في أسفل اليمين يفتحان صفحة التحقق من الشهادة في الموقع،
+ * وتوقيعي نائب الرئيس والمدير العام (توقيع بالقلم) مع مؤهلاتهما.
  */
 export default function CertificateCard({ certificate }) {
   const wrapRef = useRef(null);
@@ -49,11 +58,14 @@ export default function CertificateCard({ certificate }) {
     };
   }, []);
 
+  const certNo = certificate?.certificate_no || "";
+  const verifyUrl = useMemo(() => (certNo ? getVerifyUrl(certNo) : ""), [certNo]);
+  const verifyHost = useMemo(() => getSiteOrigin().replace(/^https?:\/\//, ""), []);
+
   if (!certificate) return null;
 
   const certType = certificate.certificate_type || "SHRM-CP";
   const studentName = certificate.student_name || "الطالب";
-  const certNo = certificate.certificate_no || "";
   const issuedAt = certificate.issued_at || certificate.created_date;
   const score = Math.round(Number(certificate.score) || 0);
   const gregorian = formatGregorianDate(issuedAt);
@@ -90,10 +102,10 @@ export default function CertificateCard({ certificate }) {
         <div style={{ position: "absolute", top: -120, left: -120, width: 360, height: 360, borderRadius: "50%", background: "radial-gradient(circle, rgba(26,79,160,0.07), transparent 70%)" }} />
         <div style={{ position: "absolute", bottom: -140, right: -120, width: 380, height: 380, borderRadius: "50%", background: "radial-gradient(circle, rgba(200,148,30,0.09), transparent 70%)" }} />
 
-        <div style={{ position: "relative", padding: "46px 62px 36px", height: "100%", display: "flex", flexDirection: "column" }}>
+        <div style={{ position: "relative", padding: "42px 62px 112px", height: "100%", display: "flex", flexDirection: "column" }}>
           {/* الرأس: اللوغو + عنوان الشهادة */}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <SHRMLogo size={54} />
+            <SHRMLogo size={52} />
             <div style={{ textAlign: "left", direction: "ltr" }}>
               <div style={{ fontSize: 12, letterSpacing: 3.2, color: "#b0761a", fontWeight: 700 }}>SHRM IN ARABIC</div>
               <div style={{ fontSize: 12, color: "#64748b", marginTop: 3 }}>Professional Learning Platform · Saudi Arabia</div>
@@ -101,11 +113,11 @@ export default function CertificateCard({ certificate }) {
           </div>
 
           {/* العنوان */}
-          <div style={{ textAlign: "center", marginTop: 18 }}>
+          <div style={{ textAlign: "center", marginTop: 14 }}>
             <div style={{ fontSize: 14, letterSpacing: 5, color: "#b0761a", fontWeight: 700, direction: "ltr" }}>
               CERTIFICATE OF COMPLETION
             </div>
-            <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 54, fontWeight: 800, color: "#0a1f56", lineHeight: 1.15, marginTop: 4 }}>
+            <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 52, fontWeight: 800, color: "#0a1f56", lineHeight: 1.12, marginTop: 4 }}>
               شهادة إكمال
             </div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 6 }}>
@@ -116,17 +128,17 @@ export default function CertificateCard({ certificate }) {
           </div>
 
           {/* اسم الطالب */}
-          <div style={{ textAlign: "center", marginTop: 16 }}>
+          <div style={{ textAlign: "center", marginTop: 12 }}>
             <div style={{ fontSize: 19, color: "#475569" }}>تشهد منصة شرم بالعربي بأن</div>
-            <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 46, fontWeight: 800, color: "#0a1f56", lineHeight: 1.3, margin: "8px 0 2px" }}>
+            <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 46, fontWeight: 800, color: "#0a1f56", lineHeight: 1.3, margin: "6px 0 2px" }}>
               {studentName}
             </div>
             <div style={{ width: 320, height: 2, margin: "0 auto", background: "linear-gradient(90deg, transparent, #C8941E, transparent)" }} />
           </div>
 
           {/* نص الشهادة */}
-          <div style={{ textAlign: "center", maxWidth: 850, margin: "16px auto 0" }}>
-            <p style={{ fontSize: 19, lineHeight: 1.9, color: "#334155" }}>
+          <div style={{ textAlign: "center", maxWidth: 850, margin: "12px auto 0" }}>
+            <p style={{ fontSize: 19, lineHeight: 1.85, color: "#334155" }}>
               قد أتمّ بنجاح متطلبات برنامج التحضير لشهادة <b style={{ color: "#0a1f56" }}>{certType}</b> في منصة شرم بالعربي،
               واجتاز <b style={{ color: "#0a1f56" }}>الامتحان النهائي</b> بنسبة <b style={{ color: "#b0761a" }}>{score}%</b>.
             </p>
@@ -136,14 +148,14 @@ export default function CertificateCard({ certificate }) {
             </p>
           </div>
 
-          {/* الجزء السفلي: التوقيعات + الباركود والتواريخ */}
-          <div style={{ marginTop: "auto", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 24 }}>
+          {/* الجزء السفلي: التوقيعات + التواريخ */}
+          <div style={{ marginTop: "auto", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 20 }}>
             {/* توقيع نائب الرئيس */}
-            <div style={{ textAlign: "center", width: 300 }}>
-              <div style={{ height: 58, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-                <Signature variant="vp" />
+            <div style={{ textAlign: "center", width: 280 }}>
+              <div style={{ height: 76, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+                <Signature variant="vp" width={240} />
               </div>
-              <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 4, paddingTop: 8 }}>
+              <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 2, paddingTop: 8 }}>
                 <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 20, fontWeight: 800, color: "#0a1f56" }}>{vp.nameAr}</div>
                 <div style={{ fontSize: 12.5, color: "#475569", marginTop: 1 }}>{vp.roleAr} · {vp.roleEn}</div>
                 <div style={{ display: "inline-block", marginTop: 6, fontSize: 11.5, fontWeight: 700, color: "#0a1f56", border: "1px solid rgba(10,31,86,0.25)", background: "rgba(10,31,86,0.05)", borderRadius: 999, padding: "3px 12px", direction: "ltr" }}>
@@ -152,21 +164,24 @@ export default function CertificateCard({ certificate }) {
               </div>
             </div>
 
-            {/* الباركود + التواريخ */}
-            <div style={{ textAlign: "center", width: 300, paddingBottom: 2 }}>
-              <Barcode value={certNo} height={54} />
-              <div style={{ marginTop: 10, fontSize: 12.5, color: "#475569", lineHeight: 1.8 }}>
+            {/* التواريخ ورقم الشهادة */}
+            <div style={{ textAlign: "center", width: 280, paddingTop: 34 }}>
+              <div style={{ fontSize: 12.5, color: "#475569", lineHeight: 1.9 }}>
                 <div><b style={{ color: "#0a1f56" }}>تاريخ الإصدار:</b> {gregorian}{hijri ? ` · ${hijri}` : ""}</div>
-                <div style={{ direction: "ltr", fontSize: 11.5, color: "#64748b" }}>Certificate No: {certNo}</div>
+                <div style={{ direction: "ltr", fontSize: 12, color: "#64748b", marginTop: 2 }}>Certificate No: <b style={{ color: "#0a1f56" }}>{normalizeCertNo(certNo)}</b></div>
+              </div>
+              <div style={{ marginTop: 14, display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, color: "#475569", border: "1px solid rgba(200,148,30,0.45)", background: "rgba(200,148,30,0.08)", borderRadius: 8, padding: "5px 10px" }}>
+                <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#b0761a" }} />
+                شهادة موثّقة — يمكن التحقق منها عبر الموقع
               </div>
             </div>
 
             {/* توقيع المدير العام */}
-            <div style={{ textAlign: "center", width: 300 }}>
-              <div style={{ height: 58, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-                <Signature variant="gm" />
+            <div style={{ textAlign: "center", width: 280 }}>
+              <div style={{ height: 76, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+                <Signature variant="gm" width={240} />
               </div>
-              <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 4, paddingTop: 8 }}>
+              <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 2, paddingTop: 8 }}>
                 <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 20, fontWeight: 800, color: "#0a1f56" }}>{gm.nameAr}</div>
                 <div style={{ fontSize: 12.5, color: "#475569", marginTop: 1 }}>{gm.roleAr} · {gm.roleEn}</div>
                 <div style={{ display: "inline-block", marginTop: 6, fontSize: 11.5, fontWeight: 700, color: "#0a1f56", border: "1px solid rgba(10,31,86,0.25)", background: "rgba(10,31,86,0.05)", borderRadius: 999, padding: "3px 12px", direction: "ltr" }}>
@@ -177,9 +192,33 @@ export default function CertificateCard({ certificate }) {
           </div>
 
           {/* التذييل */}
-          <div style={{ textAlign: "center", marginTop: 14, fontSize: 11.5, color: "#94a3b8", letterSpacing: 0.4 }}>
-            شرم بالعربي — SHRM in Arabic · shrm-in-arabic.base44.app
+          <div style={{ textAlign: "center", marginTop: 10, fontSize: 11.5, color: "#94a3b8", letterSpacing: 0.4 }}>
+            شرم بالعربي — SHRM in Arabic · {verifyHost}
           </div>
+        </div>
+
+        {/* الباركود ورمز QR — أسفل الشهادة يميناً (على طريقة الشهادات الجامعية البريطانية) */}
+        <div
+          style={{
+            position: "absolute",
+            right: 42,
+            bottom: 26,
+            display: "flex",
+            alignItems: "flex-end",
+            gap: 10,
+            direction: "ltr",
+            background: "rgba(255,255,255,0.92)",
+            borderRadius: 6,
+            padding: "4px 6px",
+          }}
+        >
+          <div style={{ textAlign: "center" }}>
+            <Barcode value={certNo} height={30} maxWidth={170} />
+            <div style={{ marginTop: 2, fontSize: 8.5, color: "#475569", lineHeight: 1.35 }}>
+              Verify: <span style={{ direction: "ltr", fontWeight: 600 }}>{verifyHost}/verify</span>
+            </div>
+          </div>
+          <QRCode value={verifyUrl} size={74} />
         </div>
 
         {/* الختم الرسمي الحراري الأحمر — فوق توقيع نائب الرئيس */}
@@ -187,15 +226,15 @@ export default function CertificateCard({ certificate }) {
           aria-hidden="true"
           style={{
             position: "absolute",
-            right: 58,
-            bottom: 62,
+            right: 36,
+            bottom: 196,
             transform: "rotate(-11deg)",
             opacity: 0.8,
             mixBlendMode: "multiply",
             pointerEvents: "none",
           }}
         >
-          <RedSeal size={118} />
+          <RedSeal size={104} />
         </div>
 
         {/* الختم الرقمي بالشعار — فوق توقيع المدير العام */}
@@ -203,14 +242,14 @@ export default function CertificateCard({ certificate }) {
           aria-hidden="true"
           style={{
             position: "absolute",
-            left: 60,
-            bottom: 64,
+            left: 34,
+            bottom: 198,
             transform: "rotate(7deg)",
             opacity: 0.95,
             pointerEvents: "none",
           }}
         >
-          <LogoSeal size={112} />
+          <LogoSeal size={98} />
         </div>
       </div>
     </div>

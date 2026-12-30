@@ -44,6 +44,9 @@ export default function Home() {
             <a href="#certificate" className="px-3 py-2 rounded-lg text-sm text-slate-600 hover:text-[#0a1f56] hover:bg-slate-50 font-medium transition-colors">
               شهادة الإكمال
             </a>
+            <Link to="/verify" className="px-3 py-2 rounded-lg text-sm text-slate-600 hover:text-[#0a1f56] hover:bg-slate-50 font-medium transition-colors">
+              التحقق من شهادة
+            </Link>
             <a href="#books" className="px-3 py-2 rounded-lg text-sm text-slate-600 hover:text-[#0a1f56] hover:bg-slate-50 font-medium transition-colors">
               المؤلفات
             </a>

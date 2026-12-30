@@ -6,8 +6,8 @@ import { FINAL_EXAM_NUMBER, PASS_SCORE } from "@/lib/certificates";
 
 const POINTS = [
   { icon: FileCheck, title: "الامتحان النهائي الرسمي", desc: `هو الامتحان رقم ${FINAL_EXAM_NUMBER} (الأخير) من الامتحانات الموجودة نفسها: 134 سؤالاً، 220 دقيقة، بزمن محدد ومراقبة للخروج من الصفحة وتسليم تلقائي. درجة الاجتياز ${PASS_SCORE}%.` },
-  { icon: QrCode, title: "باركود ورقم شهادة", desc: "لكل شهادة رقم تسلسلي فريد وباركود Code 39 مطبوع عليها لتوثيقها." },
-  { icon: PenLine, title: "توقيعان ثابتان", desc: "توقيع نائب الرئيس كامل الشيخ (SHRM SCCB Certified)، وتوقيع المدير العام محمد المشتبه (CIPD Level 5 Certified)." },
+  { icon: QrCode, title: "باركود ورمز QR للتحقق", desc: "لكل شهادة رقم تسلسلي فريد، وفي أسفلها يميناً باركود ورمز QR مثل الشهادات الجامعية البريطانية؛ مسح الرمز يفتح صفحة التحقق من الشهادة في موقعنا." },
+  { icon: PenLine, title: "توقيعان بالقلم", desc: "توقيع نائب الرئيس كامل الشيخ (Vice President — SHRM-SCP Certified)، وتوقيع المدير العام محمد المجتبي (General Manager — CIPD Level 5 Certified)." },
   { icon: Stamp, title: "ختمان رسميان", desc: "ختم رقمي دائري بهوية وشعار شرم بالعربي، وختم حراري أحمر بأسلوب الأختام الرسمية." },
   { icon: CalendarDays, title: "التواريخ", desc: "تاريخ الإصدار بالتقويم الميلادي والهجري، واسم الطالب والدرجة ونوع الشهادة (SHRM-CP أو SHRM-SCP)." },
   { icon: Printer, title: "جاهزة للطباعة", desc: "الشهادة بمقاس A4 أفقي تُطبع أو تُحفظ PDF بضغطة واحدة من صفحة «الشهادة النهائية» في لوحة الطالب." },
@@ -63,9 +63,9 @@ export default function CertificateShowcase() {
                   اشترك وابدأ التحضير <ArrowLeft className="w-4 h-4 mr-1" />
                 </Button>
               </Link>
-              <Link to="/certificate" className="flex-1">
+              <Link to="/verify" className="flex-1">
                 <Button variant="outline" className="w-full border-[#C8941E] text-[#8a5c12] bg-white hover:bg-[#C8941E]/10">
-                  <BadgeCheck className="w-4 h-4 ml-1.5" /> صفحة الشهادة
+                  <BadgeCheck className="w-4 h-4 ml-1.5" /> التحقق من شهادة
                 </Button>
               </Link>
             </div>
