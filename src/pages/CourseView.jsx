@@ -9,6 +9,7 @@ import ScenarioExamRunner from "@/components/ScenarioExamRunner";
 import VideoLessonPlayer from "@/components/VideoLessonPlayer";
 import { getLesson } from "@/data/courseLessons";
 import { fetchPaidEnrollments, activeEnrollments, expiredEnrollments, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
+import { getTrainingCompletion } from "@/lib/courseCompletion";
 
 export default function CourseView() {
   const { courseId } = useParams();
@@ -25,6 +26,7 @@ export default function CourseView() {
   const [progress, setProgress] = useState([]);
   const [view, setView] = useState("units"); // units | exams
   const [openExam, setOpenExam] = useState(null); // exam number 1..10
+  const [finalGate, setFinalGate] = useState({ loading: true, complete: false, enrolledInMain: false, done: 0, total: 0, mainCourseId: null, firstIncompleteOrder: null });
 
   useEffect(() => {
     loadData();
@@ -60,6 +62,12 @@ export default function CourseView() {
         const prog = await base44.entities.UserProgress.filter({ user_id: u.id, course_id: courseId });
         setProgress(prog);
       }
+      if (u && c?.certificate_type) {
+        const gate = await getTrainingCompletion(u, c.certificate_type).catch(() => null);
+        setFinalGate({ loading: false, complete: false, enrolledInMain: false, done: 0, total: 0, mainCourseId: null, firstIncompleteOrder: null, ...(gate || {}) });
+      } else {
+        setFinalGate((g) => ({ ...g, loading: false }));
+      }
     } catch (e) {
       console.error(e);
     }
@@ -75,6 +83,8 @@ export default function CourseView() {
   );
 
   if (!course) return null;
+
+  const finalLocked = enrolled && !finalGate.loading && !finalGate.complete;
 
   return (
     <div className="font-body" dir="rtl">
@@ -190,6 +200,38 @@ export default function CourseView() {
                   <Button className="bg-[#0a1f56] hover:bg-[#12306f] text-white">{expired ? "تجديد الاشتراك" : "اشترك الآن"}</Button>
                 </Link>
               </div>
+            ) : openExam === 10 && (finalGate.loading || !finalGate.complete) ? (
+              finalGate.loading ? (
+                <div className="bg-white rounded-xl border border-gray-200 p-12 flex justify-center">
+                  <div className="w-7 h-7 border-4 border-blue-200 border-t-blue-700 rounded-full animate-spin" />
+                </div>
+              ) : (
+                <div className="bg-white rounded-xl border border-amber-200 p-6 sm:p-8 text-center">
+                  <Lock className="w-10 h-10 text-amber-600 mx-auto mb-3" />
+                  <h3 className="font-heading text-lg font-bold text-gray-900 mb-1">الامتحان النهائي مغلق حتى إكمال الدورة التدريبية</h3>
+                  <p className="text-gray-500 text-sm leading-relaxed max-w-xl mx-auto mb-3">
+                    لإتاحة الامتحان النهائي الرسمي يجب مشاهدة جميع دروس الدورة التدريبية كاملة.
+                    {finalGate.total > 0 && (
+                      <> أكملت <b className="text-slate-700">{finalGate.done}</b> من <b className="text-slate-700">{finalGate.total}</b> درساً.</>
+                    )}
+                    {!finalGate.enrolledInMain && " ويلزم أيضاً اشتراك فعّال في الدورة التدريبية الشاملة."}
+                  </p>
+                  <p className="text-xs text-slate-400 mb-5">الاختبارات التجريبية (1–9) والسيناريو متاحة لك بدون هذا الشرط.</p>
+                  {finalGate.mainCourseId && finalGate.mainCourseId !== courseId ? (
+                    <Link to={`/course/${finalGate.mainCourseId}`}>
+                      <Button className="bg-[#0a1f56] hover:bg-[#12306f] text-white">الانتقال إلى الدورة التدريبية</Button>
+                    </Link>
+                  ) : (
+                    <Button onClick={() => {
+                      const nextUnit = units.find((u) => finalGate.firstIncompleteOrder != null ? u.order === finalGate.firstIncompleteOrder : true) || units[0];
+                      if (nextUnit) setActiveUnit(nextUnit);
+                      setView("units"); setOpenExam(null); setActiveTab("video");
+                    }} className="bg-[#0a1f56] hover:bg-[#12306f] text-white">
+                      متابعة مشاهدة الدروس
+                    </Button>
+                  )}
+                </div>
+              )
             ) : openExam ? (
               <ExamRunner
                 examNumber={openExam}
@@ -216,12 +258,13 @@ export default function CourseView() {
                           <span className={`font-bold ${n === 10 ? "text-[#b0761a]" : "text-blue-700"}`}>{n}</span>
                         </div>
                         <p className="text-sm font-medium text-gray-800">{n === 10 ? "الامتحان النهائي" : `امتحان ${n}`}</p>
-                        <p className={`text-xs ${n === 10 ? "text-amber-700" : "text-gray-400"}`}>{n === 10 ? "رسمي · شهادة إكمال" : "134 سؤال"}</p>
+                        <p className={`text-xs ${n === 10 ? (finalLocked ? "text-red-600 font-semibold" : "text-amber-700") : "text-gray-400"}`}>{n === 10 ? (finalLocked ? "مغلق · يتطلب إكمال الدورة" : "رسمي · شهادة إكمال") : "134 سؤال"}</p>
                       </button>
                     ))}
                   </div>
                   <p className="text-xs text-slate-400 mt-3">
                     اجتياز الامتحان النهائي بنسبة 70% أو أكثر يصدر لك شهادة إكمال من صفحة <Link to="/certificate" className="text-[#0a1f56] font-medium hover:underline">الشهادة النهائية</Link>.
+                    {" "}الامتحان النهائي (10) يتطلب مشاهدة جميع دروس الدورة التدريبية أولاً، أما الاختبارات التجريبية (1–9) والسيناريو فمتاحة بدون شرط.
                   </p>
                 </div>
               </div>

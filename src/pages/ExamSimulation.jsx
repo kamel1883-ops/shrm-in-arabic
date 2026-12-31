@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
 import { Clock, ChevronLeft, ChevronRight, Flag, CheckCircle, XCircle, Lock, AlertTriangle, GraduationCap, Award, ShieldAlert } from "lucide-react";
 import { getExamQuestions, EXAM_MINUTES } from "@/data/examQuestions";
 import { computeExamBreakdown } from "@/lib/examResults";
 import { issueCertificate, PASS_SCORE } from "@/lib/certificates";
 import { fetchPaidEnrollments, activeEnrollments, expiredEnrollments, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
+import { getTrainingCompletion } from "@/lib/courseCompletion";
 
 export default function ExamSimulation() {
   const { courseId } = useParams();
@@ -27,6 +29,7 @@ export default function ExamSimulation() {
   const [examNumber, setExamNumber] = useState(1);
   const [awayCount, setAwayCount] = useState(0);
   const [certificate, setCertificate] = useState(null);
+  const [finalGate, setFinalGate] = useState({ loading: true, complete: false, enrolledInMain: false, done: 0, total: 0, mainCourseId: null });
   const timerRef = useRef(null);
   const answersRef = useRef({});
   const questionsRef = useRef([]);
@@ -95,6 +98,10 @@ export default function ExamSimulation() {
         const active = activeEnrollments(enrs).length > 0;
         setEnrolled(active);
         setExpired(!active && expiredEnrollments(enrs).length > 0);
+        const gate = await getTrainingCompletion(u, c.certificate_type).catch(() => null);
+        setFinalGate({ loading: false, complete: false, enrolledInMain: false, done: 0, total: 0, mainCourseId: null, ...(gate || {}) });
+      } else {
+        setFinalGate((g) => ({ ...g, loading: false }));
       }
       setQuestions(await fetchExamSet(c.certificate_type, examNumber));
     } catch (e) { console.error(e); }
@@ -102,6 +109,7 @@ export default function ExamSimulation() {
   }
 
   async function startExam() {
+    if (Number(examNumber) === 10 && !finalGate.complete) return;
     const cert = course?.certificate_type;
     const list = await fetchExamSet(cert, examNumber);
     questionsRef.current = list;
@@ -223,6 +231,7 @@ export default function ExamSimulation() {
               {isFinalExam && (
                 <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 leading-relaxed">
                   <b>الامتحان النهائي الرسمي:</b> بزمن محدد ومراقبة للخروج من الصفحة وتسليم تلقائي عند انتهاء الوقت، بدون إظهار الإجابات أثناء الامتحان. عند اجتيازه بنسبة {PASS_SCORE}% أو أكثر تُصدر شهادة إكمال باسمك فوراً.
+                  <div className="mt-1">يتطلب مشاهدة جميع دروس الدورة التدريبية كاملة. الاختبارات التجريبية (1–9) متاحة بدون شرط.</div>
                 </div>
               )}
             </div>
@@ -269,6 +278,27 @@ export default function ExamSimulation() {
                   </button>
                 </Link>
               </div>
+            ) : isFinalExam && (finalGate.loading || !finalGate.complete) ? (
+              finalGate.loading ? (
+                <div className="flex justify-center py-6"><div className="w-7 h-7 border-4 border-blue-200 border-t-[#1a3a6b] rounded-full animate-spin" /></div>
+              ) : (
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-right space-y-3">
+                  <div className="flex items-start gap-2 text-sm text-amber-900 leading-relaxed">
+                    <Lock className="w-4 h-4 shrink-0 mt-0.5" />
+                    <div>
+                      <b>الامتحان النهائي مغلق حتى إكمال الدورة التدريبية.</b> يجب مشاهدة جميع دروس الدورة التدريبية كاملة.
+                      {finalGate.total > 0 && (
+                        <span> أكملت <b>{finalGate.done}</b> من <b>{finalGate.total}</b> درساً.</span>
+                      )}
+                      {!finalGate.enrolledInMain && <span> ويلزم أيضاً اشتراك فعّال في الدورة التدريبية الشاملة.</span>}
+                    </div>
+                  </div>
+                  <p className="text-xs text-amber-800">الاختبارات التجريبية (1–9) متاحة لك بدون هذا الشرط.</p>
+                  <Link to={finalGate.mainCourseId ? `/course/${finalGate.mainCourseId}` : "/courses"}>
+                    <Button className="bg-[#0a1f56] hover:bg-[#12306f] text-white font-semibold">الانتقال إلى الدورة التدريبية</Button>
+                  </Link>
+                </div>
+              )
             ) : (
               <button
                 onClick={startExam}

@@ -7,6 +7,7 @@ import { GraduationCap, Printer, Clock, ArrowLeft, Lock, CheckCircle2, Award } f
 import { PASS_SCORE, FINAL_EXAM_NUMBER } from "@/lib/certificates";
 import { fetchPaidEnrollments, activeEnrollments, expiredEnrollments, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
 import { isFourPartName } from "@/lib/studentName";
+import { getTrainingCompletion } from "@/lib/courseCompletion";
 
 /**
  * صفحة الشهادة النهائية للطالب:
@@ -19,6 +20,7 @@ export default function Certificate() {
   const [enrollments, setEnrollments] = useState([]);
   const [expired, setExpired] = useState([]);
   const [certificates, setCertificates] = useState([]);
+  const [completion, setCompletion] = useState({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -30,10 +32,18 @@ export default function Certificate() {
         setCourses(allCourses || []);
         if (u) {
           const mine = await fetchPaidEnrollments(u);
-          setEnrollments(activeEnrollments(mine));
+          const activeList = activeEnrollments(mine);
+          setEnrollments(activeList);
           setExpired(expiredEnrollments(mine));
           const certs = await base44.entities.Certificate.filter({ user_id: u.id }).catch(() => []);
           setCertificates(certs || []);
+          const activeCourses = (allCourses || []).filter((c) => activeList.some((e) => e.course_id === c.id));
+          const types = [...new Set(activeCourses.map((c) => c.certificate_type).filter(Boolean))];
+          const gates = {};
+          for (const t of types) {
+            gates[t] = await getTrainingCompletion(u, t).catch(() => null);
+          }
+          setCompletion(gates);
         }
       } catch (e) { console.error(e); }
       setLoading(false);
@@ -144,6 +154,8 @@ export default function Certificate() {
       {/* الامتحان النهائي المطلوب */}
       {pendingCerts.map((certType) => {
         const link = finalExamLink(certType);
+        const gate = completion[certType];
+        const locked = gate != null && !gate.complete;
         return (
           <div key={certType} className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 mb-5">
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
@@ -163,9 +175,22 @@ export default function Certificate() {
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600">درجة الاجتياز {PASS_SCORE}%</span>
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800">من نفس الامتحانات الموجودة — الامتحان رقم {FINAL_EXAM_NUMBER}</span>
                   </div>
+                  {locked && (
+                    <p className="mt-3 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">
+                      الامتحان النهائي مغلق حتى مشاهدة جميع دروس الدورة التدريبية كاملة
+                      {gate.total > 0 ? ` (أكملت ${gate.done} من ${gate.total} درساً)` : ""}.
+                      {" "}الاختبارات التجريبية (1–9) متاحة لك الآن بدون هذا الشرط.
+                    </p>
+                  )}
                 </div>
               </div>
-              {link && (
+              {locked ? (
+                <Link to={gate.mainCourseId ? `/course/${gate.mainCourseId}` : "/courses"} className="shrink-0">
+                  <Button className="w-full sm:w-auto bg-[#0a1f56] hover:bg-[#12306f] text-white font-semibold">
+                    إكمال الدورة التدريبية
+                  </Button>
+                </Link>
+              ) : link && (
                 <Link to={link} className="shrink-0">
                   <Button className="w-full sm:w-auto bg-[#0a1f56] hover:bg-[#12306f] text-white font-semibold">
                     بدء الامتحان النهائي <ArrowLeft className="w-4 h-4 mr-1.5" />
