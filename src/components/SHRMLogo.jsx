@@ -57,7 +57,8 @@ export default function SHRMLogo({ size = 40, showText = true, className = "" })
       direction="ltr"
       role="img"
       aria-label="شرم بالعربي — SHRM in Arabic"
-      className={`shrink-0 ${className}`}
+      className={`shrink-0 max-w-full ${className}`}
+      style={{ height: "auto" }}
     >
       <defs>
         <linearGradient id={navy} x1="568" y1="28" x2="732" y2="192" gradientUnits="userSpaceOnUse">

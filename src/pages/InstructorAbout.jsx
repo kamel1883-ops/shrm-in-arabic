@@ -1,14 +1,15 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Target, BookMarked, Building2, Award, ArrowRight, ExternalLink, Users, Calculator, Clock, GraduationCap as Cap } from "lucide-react";
+import { Target, BookMarked, Building2, Award, ArrowRight, ExternalLink, Users, Calculator, Clock, GraduationCap as Cap, BookOpen } from "lucide-react";
 import SHRMLogo from "@/components/SHRMLogo";
 import { JADARA_SYSTEMS, JADARA_URL, JADARA_DOMAIN, SUBSCRIPTION_MONTHS } from "@/data/brand";
 import { FINAL_EXAM_NUMBER, PASS_SCORE } from "@/lib/certificates";
+import { FOUNDER_CREDENTIALS, FOUNDER_BOOKS, FOUNDER_JADARA } from "@/data/founder";
 
 const standards = [
   { icon: BookMarked, title: "مبنية على SHRM Learning System", desc: "محتوانا مستوحى مباشرة من الكتب الرسمية ليضمن مطابقة كاملة لما يُختبر فيه فعلاً." },
   { icon: Target, title: "محاكاة حقيقية للامتحان", desc: "كل امتحان محاكاة: 134 سؤالاً (80 معرفياً + 54 ظرفياً) في 220 دقيقة على قسمين، تماماً كما في الامتحان الرسمي، مع شرح كامل بعد الانتهاء." },
-  { icon: Cap, title: "شهادة إكمال رسمية", desc: `اجتز الامتحان النهائي (رقم ${FINAL_EXAM_NUMBER}) بنسبة ${PASS_SCORE}% أو أكثر لتصدر لك شهادة إكمال باسمك، فيها باركود ورمز QR للتحقق، وتوقيعان بالقلم، وختمان رسميان.` },
+  { icon: Cap, title: "شهادة إكمال رسمية", desc: `اجتز الامتحان النهائي (رقم ${FINAL_EXAM_NUMBER}) بنسبة ${PASS_SCORE}% أو أكثر لتصدر لك شهادة إكمال باسمك، فيها ختمان رسميان ورمز QR للتحقق.` },
   { icon: Clock, title: `اشتراك ${SUBSCRIPTION_MONTHS} شهراً`, desc: `وصول كامل لمحتوى الدورة والامتحانات لمدة ${SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل، ثم يُقفل الوصول تلقائياً حتى التجديد.` },
 ];
 
@@ -27,7 +28,7 @@ export default function InstructorAbout() {
       <div className="max-w-4xl mx-auto px-4 py-10 sm:py-12">
         <div className="text-center mb-10">
           <p className="text-[#b0761a] text-sm font-semibold mb-2">نبذة عني</p>
-          <h1 className="font-heading text-4xl font-bold mb-3 text-[#0a1f56]">شرم بالعربي</h1>
+          <h1 className="font-heading text-3xl sm:text-4xl font-bold mb-3 text-[#0a1f56]">شرم بالعربي</h1>
           <p className="text-slate-600 text-base max-w-2xl mx-auto leading-relaxed">
             منصة تعليمية متخصّصة في تحضير المتخصّصين العرب لاجتياز امتحاني SHRM-CP و SHRM-SCP، بشرح عربي كامل ومحاكاة مطابقة للامتحان الرسمي،
             مع شهادة إكمال بعد اجتياز الامتحان النهائي.
@@ -35,17 +36,68 @@ export default function InstructorAbout() {
         </div>
 
         {/* نبذة عن المؤسس */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 mb-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 mb-6">
           <h2 className="font-heading text-[#0a1f56] font-bold text-lg mb-3 flex items-center gap-2">
             <Award className="w-5 h-5 text-[#b0761a]" /> نبذة عن المؤسس والمدرب
           </h2>
-          <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-2">
-            مؤسس «شرم بالعربي» مختص في الموارد البشرية بخبرة عملية في إدارة الموارد البشرية والتطوير المؤسسي.
+          <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-3">
+            مؤسس «شرم بالعربي» ومدرب SHRM، ومختص في الموارد البشرية بخبرة عملية في إدارة الموارد البشرية والتطوير المؤسسي.
+          </p>
+          <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-3">
+            حاصل على اعتماد <b className="text-[#0a1f56]">SHRM-SCP</b>، و<b className="text-[#0a1f56]">OTHM Level 7 in HR</b>،
+            و<b className="text-[#0a1f56]">CMI Level 7 in HR</b>، وماجستير إدارة الموارد البشرية من
+            <b className="text-[#0a1f56]"> جامعة بورتسموث</b> بالمملكة المتحدة
+            <b className="text-[#b0761a]"> بتقدير جيد جداً</b>، وهو حالياً
+            <b className="text-[#0a1f56]"> طالب دكتوراه في إحدى أفضل 100 جامعة في العالم</b>.
+          </p>
+          <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-3">
+            وهو مؤسس منصة جدارة لإدارة الموارد البشرية، ومؤسس منصة جدارة للمحاسبة المالية، ومؤلف سلسلة الكتب العلمية العربية لشهادتي SHRM-CP وSHRM-SCP.
           </p>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-            الخبرة العملية في الموارد البشرية والتطوير المؤسسي تنعكس مباشرة على محتوى المنصة:
+            الجمع بين التأهيل الأكاديمي والاعتمادات المهنية الدولية والخبرة العملية ينعكس مباشرة على محتوى المنصة:
             شرح مبسّط، أمثلة عملية، وتدريب مكثّف على أسئلة السيناريو والحكم الموقفي.
           </p>
+        </div>
+
+        {/* المؤهلات والاعتمادات */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 mb-6">
+          <h2 className="font-heading text-[#0a1f56] font-bold text-lg mb-4">المؤهلات والاعتمادات</h2>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {FOUNDER_CREDENTIALS.map((c, i) => (
+              <div key={i} className={`flex items-start gap-3 rounded-xl p-4 border border-slate-200 bg-[#f4f7fb] ${i === FOUNDER_CREDENTIALS.length - 1 ? "sm:col-span-2" : ""}`}>
+                <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                  <c.icon className="w-5 h-5 text-[#b0761a]" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-heading font-bold text-[#0a1f56] text-sm sm:text-base" dir="auto">{c.title}</h3>
+                  <p className="text-slate-600 text-xs mt-0.5 leading-relaxed">{c.sub}</p>
+                  <p className="text-[#8a5c12] text-xs mt-1 font-medium">{c.note}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* المؤلفات */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 mb-6">
+          <h2 className="font-heading text-[#0a1f56] font-bold text-lg mb-4 flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-[#b0761a]" /> المؤلفات
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {FOUNDER_BOOKS.map((b) => (
+              <div key={b.cert} className="rounded-xl border border-slate-200 bg-[#f4f7fb] p-4">
+                <p className="text-[#0a1f56] font-bold text-sm mb-2">مؤلف كتاب «{b.title}»</p>
+                <ul className="space-y-1.5">
+                  {b.parts.map((p) => (
+                    <li key={p} className="flex items-start gap-2 text-slate-700 text-xs sm:text-sm leading-relaxed">
+                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#b0761a] shrink-0" />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-4 mb-6">
@@ -61,7 +113,7 @@ export default function InstructorAbout() {
         </div>
 
         {/* أنظمة جدارة */}
-        <div className="rounded-2xl border border-[#C8941E]/35 bg-white p-6 md:p-8 mb-6">
+        <div className="rounded-2xl border border-[#C8941E]/35 bg-white p-5 sm:p-8 mb-6">
           <h2 className="font-heading text-[#0a1f56] font-bold text-lg mb-1 flex items-center gap-2">
             <Building2 className="w-5 h-5 text-[#b0761a]" /> أنظمتنا — منظومة جدارة
           </h2>
@@ -93,6 +145,7 @@ export default function InstructorAbout() {
               );
             })}
           </div>
+          <p className="text-center text-xs text-slate-500 mt-4">{FOUNDER_JADARA.sub}</p>
         </div>
 
         <div className="text-center">

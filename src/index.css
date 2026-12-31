@@ -131,6 +131,12 @@
   #certificate-print * {
     visibility: visible;
   }
+  .cert-desktop {
+    display: block !important;
+  }
+  .cert-mobile {
+    display: none !important;
+  }
   .cert-wrap {
     height: auto !important;
     overflow: visible !important;

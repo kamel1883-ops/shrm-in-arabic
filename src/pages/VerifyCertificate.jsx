@@ -60,11 +60,11 @@ export default function VerifyCertificate() {
           <Link to="/" className="flex items-center gap-2 min-w-0">
             <SHRMLogo size={52} />
           </Link>
-          <div className="flex items-center gap-2">
-            <Link to="/" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-slate-600 hover:text-[#0a1f56] hover:bg-slate-50 font-medium">
-              <Home className="w-4 h-4" /> الرئيسية
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <Link to="/" className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-[#0a1f56] hover:bg-slate-50 font-medium">
+              <Home className="w-4 h-4 hidden sm:block" /> الرئيسية
             </Link>
-            <Link to="/verify" className="px-3 py-2 rounded-lg text-sm text-[#0a1f56] bg-[#0a1f56]/5 font-semibold">
+            <Link to="/verify" className="px-2 sm:px-3 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap text-[#0a1f56] bg-[#0a1f56]/5 font-semibold">
               التحقق من شهادة
             </Link>
           </div>

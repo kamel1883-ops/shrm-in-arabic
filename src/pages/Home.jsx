@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SHRMLogo from "@/components/SHRMLogo";
 import Hero from "@/components/landing/Hero";
@@ -23,7 +24,18 @@ const NAV_LINKS = [
   { to: "/blog", label: "المدونة" },
 ];
 
+// روابط القائمة على الجوال (تجمع صفحات الموقع وأقسام الصفحة الرئيسية)
+const MOBILE_LINKS = [
+  { to: "/courses", label: "الدورات" },
+  { to: "/instructor-about", label: "عن المدرب" },
+  { href: "#certificate", label: "شهادة الإكمال" },
+  { to: "/verify", label: "التحقق من شهادة" },
+  { href: "#books", label: "المؤلفات" },
+  { to: "/blog", label: "المدونة" },
+];
+
 export default function Home() {
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div className="min-h-screen bg-[#f4f7fb] font-body text-slate-800" dir="rtl">
       <header className="bg-white/95 border-b border-slate-200 sticky top-0 z-50 backdrop-blur">
@@ -62,8 +74,44 @@ export default function Home() {
                 سجّل الآن
               </Button>
             </Link>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((o) => !o)}
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 text-[#0a1f56] hover:bg-slate-50"
+              aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"}
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
+        {menuOpen && (
+          <nav className="lg:hidden border-t border-slate-200 bg-white">
+            <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex flex-col">
+              {MOBILE_LINKS.map((l) =>
+                l.href ? (
+                  <a
+                    key={l.label}
+                    href={l.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="px-3 py-3 rounded-lg text-sm text-slate-700 hover:text-[#0a1f56] hover:bg-slate-50 font-medium"
+                  >
+                    {l.label}
+                  </a>
+                ) : (
+                  <Link
+                    key={l.label}
+                    to={l.to}
+                    onClick={() => setMenuOpen(false)}
+                    className="px-3 py-3 rounded-lg text-sm text-slate-700 hover:text-[#0a1f56] hover:bg-slate-50 font-medium"
+                  >
+                    {l.label}
+                  </Link>
+                )
+              )}
+            </div>
+          </nav>
+        )}
       </header>
 
       <Hero />

@@ -3,7 +3,7 @@ import SHRMLogo from "@/components/SHRMLogo";
 
 export default function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f4f7fb] px-4 py-8">
+    <div dir="ltr" className="min-h-screen flex items-center justify-center bg-[#f4f7fb] px-4 py-8">
       <div className="w-full max-w-md">
         <div className="flex justify-center mb-6">
           <SHRMLogo size={56} />
