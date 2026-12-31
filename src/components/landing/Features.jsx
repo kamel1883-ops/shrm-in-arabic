@@ -1,5 +1,5 @@
 import React from "react";
-import { Clock, Globe, BadgeCheck, LineChart, FileQuestion, GraduationCap, Award, BookOpen } from "lucide-react";
+import { Clock, Globe, BadgeCheck, LineChart, FileQuestion, GraduationCap, BookOpen } from "lucide-react";
 import { SUBSCRIPTION_MONTHS } from "@/data/brand";
 
 const FEATURES = [
@@ -23,7 +23,6 @@ const FEATURES = [
     title: `اشتراك فعّال ${SUBSCRIPTION_MONTHS} شهراً`,
     desc: `ادفع مرة واحدة واحصل على وصول كامل لكل المحتوى والامتحانات لمدة ${SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل. بعد انتهاء المدة يُقفل الوصول تلقائياً حتى التجديد.`,
   },
-  { icon: Award, title: "مدرب معتمد", desc: "إشراف مؤسس حاصل على SHRM-SCP وOTHM Level 7 in HR وCMI Level 7 in HR وماجستير جامعة بورتسموث بتقدير ممتاز." },
 ];
 
 export default function Features() {

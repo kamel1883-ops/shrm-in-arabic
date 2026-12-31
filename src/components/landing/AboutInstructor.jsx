@@ -1,12 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Award, BadgeCheck, GraduationCap, Building2, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Building2, ArrowLeft, CheckCircle2 } from "lucide-react";
 
 const CREDENTIALS = [
-  { icon: Award, title: "SHRM-SCP", sub: "SHRM Senior Certified Professional", note: "اعتماد احترافي متقدم في الموارد البشرية من جمعية SHRM" },
-  { icon: BadgeCheck, title: "OTHM Level 7 in HR", sub: "OTHM — المستوى السابع في الموارد البشرية", note: "مؤهل مهني متقدم معترف به دولياً" },
-  { icon: BadgeCheck, title: "CMI Level 7 in HR", sub: "Chartered Management Institute — المستوى السابع في الموارد البشرية", note: "مؤهل قيادي متقدم في إدارة الموارد البشرية" },
-  { icon: GraduationCap, title: "ماجستير إدارة الموارد البشرية", sub: "جامعة بورتسموث — المملكة المتحدة", note: "بتقدير ممتاز (Distinction)" },
   { icon: Building2, title: "مؤسس منصة جدارة", sub: "جدارة للموارد البشرية وجدارة للمحاسبة المالية", note: "أنظمة عملية لتطبيق ما تتعلّمه في بيئة العمل" },
 ];
 
@@ -29,13 +25,10 @@ export default function AboutInstructor() {
               مؤسس «شرم بالعربي» ومدرب SHRM
             </h2>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
-              منصة «شرم بالعربي» أنشئت على يد مختص في الموارد البشرية، حاصل على اعتماد <b className="text-[#0a1f56]">SHRM-SCP</b>،
-              و<b className="text-[#0a1f56]">OTHM Level 7 in HR</b>، و<b className="text-[#0a1f56]">CMI Level 7 in HR</b>،
-              وأكمل <b className="text-[#0a1f56]">الماجستير في إدارة الموارد البشرية من جامعة بورتسموث</b> بالمملكة المتحدة
-              <b className="text-[#b0761a]"> بتقدير ممتاز</b>.
+              منصة «شرم بالعربي» أنشئت على يد مختص في الموارد البشرية بخبرة عملية في إدارة الموارد البشرية والتطوير المؤسسي.
             </p>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-5">
-              الجمع بين التأهيل الأكاديمي والاعتمادات المهنية الدولية والخبرة العملية هو ما يجعل محتوى المنصة عملياً ومباشراً،
+              الخبرة العملية في الموارد البشرية والتطوير المؤسسي هي ما يجعل محتوى المنصة عملياً ومباشراً،
               ويجهّزك لامتحان SHRM الرسمي بثقة — من فهم الإطار إلى إتقان أسئلة السيناريو.
             </p>
             <ul className="space-y-2.5 mb-6">
@@ -56,7 +49,7 @@ export default function AboutInstructor() {
             {CREDENTIALS.map((c, i) => (
               <div
                 key={i}
-                className={`rounded-2xl border p-5 bg-[#f4f7fb] border-slate-200 ${i === 4 ? "sm:col-span-2" : ""}`}
+                className="rounded-2xl border p-5 bg-[#f4f7fb] border-slate-200 sm:col-span-2"
               >
                 <div className="flex items-start gap-3.5">
                   <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">

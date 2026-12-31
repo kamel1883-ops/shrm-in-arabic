@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import SHRMLogo from "@/components/SHRMLogo";
 import {
-  ArrowLeft, GraduationCap, Award, BadgeCheck, Star, Clock, FileCheck, ShieldCheck, Calculator, Users,
+  ArrowLeft, GraduationCap, Star, Clock, FileCheck, ShieldCheck, Calculator, Users,
 } from "lucide-react";
 import { JADARA_URL, SUBSCRIPTION_MONTHS } from "@/data/brand";
 
@@ -15,13 +15,6 @@ const highlights = [
   { icon: Clock, text: `اشتراك فعّال لمدة ${SUBSCRIPTION_MONTHS} شهراً` },
   { icon: FileCheck, text: "امتحان نهائي رقم 10 بزمن محدد ومراقبة" },
   { icon: ShieldCheck, text: "134 سؤالاً لكل امتحان محاكاة" },
-];
-
-const credentials = [
-  { icon: Award, text: "SHRM-SCP معتمد" },
-  { icon: BadgeCheck, text: "OTHM Level 7 in HR" },
-  { icon: BadgeCheck, text: "CMI Level 7 in HR" },
-  { icon: GraduationCap, text: "ماجستير بورتسموث — بتقدير ممتاز" },
 ];
 
 export default function Hero() {
@@ -69,15 +62,6 @@ export default function Hero() {
                 <GraduationCap className="w-4 h-4 ml-1.5" /> شاهد نموذج الشهادة
               </Button>
             </a>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5 max-w-lg mx-auto lg:mx-0">
-            {credentials.map((c, i) => (
-              <div key={i} className="flex items-center gap-2.5 bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 text-xs sm:text-[13px] text-right shadow-sm">
-                <c.icon className="w-4 h-4 text-[#b0761a] shrink-0" />
-                <span>{c.text}</span>
-              </div>
-            ))}
           </div>
         </div>
 

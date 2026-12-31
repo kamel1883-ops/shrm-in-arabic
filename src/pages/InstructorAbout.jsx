@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Target, BookMarked, Building2, Award, GraduationCap, BadgeCheck, ArrowRight, ExternalLink, Users, Calculator, Clock, GraduationCap as Cap } from "lucide-react";
+import { Target, BookMarked, Building2, Award, ArrowRight, ExternalLink, Users, Calculator, Clock, GraduationCap as Cap } from "lucide-react";
 import SHRMLogo from "@/components/SHRMLogo";
 import { JADARA_SYSTEMS, JADARA_URL, JADARA_DOMAIN, SUBSCRIPTION_MONTHS } from "@/data/brand";
 import { FINAL_EXAM_NUMBER, PASS_SCORE } from "@/lib/certificates";
@@ -10,14 +10,6 @@ const standards = [
   { icon: Target, title: "محاكاة حقيقية للامتحان", desc: "كل امتحان محاكاة: 134 سؤالاً (80 معرفياً + 54 ظرفياً) في 220 دقيقة على قسمين، تماماً كما في الامتحان الرسمي، مع شرح كامل بعد الانتهاء." },
   { icon: Cap, title: "شهادة إكمال رسمية", desc: `اجتز الامتحان النهائي (رقم ${FINAL_EXAM_NUMBER}) بنسبة ${PASS_SCORE}% أو أكثر لتصدر لك شهادة إكمال باسمك، فيها باركود ورمز QR للتحقق، وتوقيعان بالقلم، وختمان رسميان.` },
   { icon: Clock, title: `اشتراك ${SUBSCRIPTION_MONTHS} شهراً`, desc: `وصول كامل لمحتوى الدورة والامتحانات لمدة ${SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل، ثم يُقفل الوصول تلقائياً حتى التجديد.` },
-];
-
-const credentials = [
-  { icon: Award, title: "SHRM-SCP", sub: "SHRM Senior Certified Professional — اعتماد احترافي متقدم في الموارد البشرية" },
-  { icon: BadgeCheck, title: "OTHM Level 7 in HR", sub: "OTHM — المستوى السابع في الموارد البشرية" },
-  { icon: BadgeCheck, title: "CMI Level 7 in HR", sub: "Chartered Management Institute — المستوى السابع في الموارد البشرية" },
-  { icon: GraduationCap, title: "ماجستير إدارة الموارد البشرية — بتقدير ممتاز", sub: "جامعة بورتسموث — المملكة المتحدة (Distinction)" },
-  { icon: Building2, title: "مؤسس منصة جدارة لإدارة الموارد البشرية والمحاسبة المالية", sub: `أنظمة عملية لتطبيق ما تتعلّمه — ${JADARA_DOMAIN}` },
 ];
 
 const SYSTEM_ICONS = { hr: Users, finance: Calculator };
@@ -48,13 +40,10 @@ export default function InstructorAbout() {
             <Award className="w-5 h-5 text-[#b0761a]" /> نبذة عن المؤسس والمدرب
           </h2>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-2">
-            مؤسس «شرم بالعربي» مختص في الموارد البشرية، حاصل على اعتماد <b className="text-[#0a1f56]">SHRM-SCP</b>،
-            و<b className="text-[#0a1f56]">OTHM Level 7 in HR</b>، و<b className="text-[#0a1f56]">CMI Level 7 in HR</b>،
-            وأكمل <b className="text-[#0a1f56]">الماجستير في إدارة الموارد البشرية من جامعة بورتسموث</b> بالمملكة المتحدة
-            <b className="text-[#b0761a]"> بتقدير ممتاز</b>.
+            مؤسس «شرم بالعربي» مختص في الموارد البشرية بخبرة عملية في إدارة الموارد البشرية والتطوير المؤسسي.
           </p>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-            الجمع بين التأهيل الأكاديمي والاعتمادات المهنية الدولية والخبرة العملية ينعكس مباشرة على محتوى المنصة:
+            الخبرة العملية في الموارد البشرية والتطوير المؤسسي تنعكس مباشرة على محتوى المنصة:
             شرح مبسّط، أمثلة عملية، وتدريب مكثّف على أسئلة السيناريو والحكم الموقفي.
           </p>
         </div>
@@ -69,23 +58,6 @@ export default function InstructorAbout() {
               <p className="text-slate-600 text-xs leading-relaxed">{s.desc}</p>
             </div>
           ))}
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 mb-6">
-          <h2 className="font-heading text-[#0a1f56] font-bold text-lg mb-5 flex items-center gap-2">
-            <BadgeCheck className="w-5 h-5 text-[#b0761a]" /> المؤهلات والاعتمادات
-          </h2>
-          <div className="space-y-3">
-            {credentials.map((c, i) => (
-              <div key={i} className="flex items-start gap-3 rounded-xl p-4 border border-slate-200 bg-[#f4f7fb]">
-                <c.icon className="w-5 h-5 mt-0.5 shrink-0 text-[#b0761a]" />
-                <div>
-                  <p className="text-[#0a1f56] font-semibold text-sm" dir="auto">{c.title}</p>
-                  <p className="text-slate-500 text-xs mt-0.5 leading-relaxed">{c.sub}</p>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
 
         {/* أنظمة جدارة */}
