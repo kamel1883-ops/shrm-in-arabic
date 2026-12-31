@@ -19,9 +19,27 @@
       "enum": [
         "pending",
         "paid",
-        "failed"
+        "failed",
+        "rejected"
       ],
       "default": "pending"
+    },
+    "payment_method": {
+      "type": "string",
+      "enum": [
+        "stripe",
+        "coupon",
+        "manual"
+      ]
+    },
+    "payment_note": {
+      "type": "string"
+    },
+    "amount_due": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string"
     },
     "enrolled_at": {
       "type": "string",
@@ -33,6 +51,13 @@
     },
     "coupon_code": {
       "type": "string"
+    },
+    "review_note": {
+      "type": "string"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "required": [

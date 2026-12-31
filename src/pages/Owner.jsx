@@ -5,14 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import SHRMLogo from "@/components/SHRMLogo";
-import { Mail, Lock, Loader2, LogOut, Users, BookOpen, FileCheck, ShieldAlert, LayoutDashboard, Settings, Ticket, Rocket } from "lucide-react";
+import { Mail, Lock, Loader2, LogOut, Users, BookOpen, FileCheck, ShieldAlert, LayoutDashboard, Settings, Ticket, Rocket, Wallet } from "lucide-react";
 import OwnerManagement from "@/components/owner/OwnerManagement";
+import OwnerApprovals from "@/components/owner/OwnerApprovals";
 import OwnerCouponManager from "@/components/owner/OwnerCouponManager";
 import OwnerDeploy from "@/components/owner/OwnerDeploy";
 import useIdleLogout from "@/hooks/useIdleLogout";
 
 const NAV_ITEMS = [
   { key: "stats", label: "الإحصائيات", icon: LayoutDashboard },
+  { key: "approvals", label: "الموافقات المالية", icon: Wallet },
   { key: "manage", label: "إدارة المحتوى", icon: Settings },
   { key: "coupons", label: "أكواد الخصم", icon: Ticket },
   { key: "deploy", label: "النشر", icon: Rocket },
@@ -185,12 +187,15 @@ export default function Owner() {
         <h1 className="font-heading text-2xl sm:text-3xl font-bold text-slate-900 mb-1">مرحباً بك</h1>
         <p className="text-slate-500 mb-6 sm:mb-8 text-sm sm:text-base">
           {section === "stats" ? "إحصائيات حقيقية لعملاء المنصة واشتراكاتهم"
+            : section === "approvals" ? "طلبات الاشتراك (أكواد الخصم والتحويل البنكي) — لا تُفعّل إلا بموافقتك"
             : section === "coupons" ? "إنشاء وإدارة أكواد الخصم الممنوحة للعملاء"
             : section === "deploy" ? "نشر آخر نسخة من GitHub على الموقع الحي"
             : "إدارة الدورات والوحدات والفلاش كاردز والامتحانات"}
         </p>
 
-        {section === "coupons" ? (
+        {section === "approvals" ? (
+          <OwnerApprovals />
+        ) : section === "coupons" ? (
           <OwnerCouponManager />
         ) : section === "deploy" ? (
           <OwnerDeploy />
@@ -224,10 +229,11 @@ export default function Owner() {
             ) : (
               <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[560px] text-right text-sm">
+                  <table className="w-full min-w-[720px] text-right text-sm">
                     <thead className="border-b border-slate-200 bg-slate-50">
                       <tr>
                         <th className="py-3 px-4 font-medium text-slate-500">#</th>
+                        <th className="py-3 px-4 font-medium text-slate-500">الطالب</th>
                         <th className="py-3 px-4 font-medium text-slate-500">البريد</th>
                         <th className="py-3 px-4 font-medium text-slate-500">عدد الاشتراكات</th>
                         <th className="py-3 px-4 font-medium text-slate-500">الدورات المشتراة</th>
@@ -237,6 +243,10 @@ export default function Owner() {
                       {stats.customers.map((c, i) => (
                         <tr key={c.email} className="border-b border-slate-100 last:border-0">
                           <td className="py-3 px-4 text-slate-400">{i + 1}</td>
+                          <td className="py-3 px-4">
+                            <div className="font-medium text-slate-900">{c.name || "—"}</div>
+                            {c.student_code && <div className="text-xs font-mono text-slate-400" dir="ltr">{c.student_code}</div>}
+                          </td>
                           <td className="py-3 px-4 font-medium text-slate-900" dir="ltr">{c.email}</td>
                           <td className="py-3 px-4 text-slate-600">{c.enrollments}</td>
                           <td className="py-3 px-4">

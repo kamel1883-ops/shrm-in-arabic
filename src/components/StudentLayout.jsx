@@ -4,6 +4,8 @@ import { base44 } from "@/api/base44Client";
 import SHRMLogo from "@/components/SHRMLogo";
 import { LayoutDashboard, Zap, BookOpen, ListTree, BarChart3, Award, GraduationCap, Library, User, Bell, LogOut, Store, Home, Menu, X, AlertTriangle } from "lucide-react";
 import { fetchPaidEnrollments, expiredEnrollments, activeEnrollments, formatExpiryDate, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
+import StudentNameGate from "@/components/StudentNameGate";
+import { isFourPartName } from "@/lib/studentName";
 
 
 const NAV = [
@@ -23,6 +25,7 @@ export default function StudentLayout() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [expired, setExpired] = useState([]);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -35,6 +38,7 @@ export default function StudentLayout() {
       try {
         const u = await base44.auth.me().catch(() => null);
         if (!u) return;
+        if (alive) setUser(u);
         const enrs = await fetchPaidEnrollments(u);
         const exp = expiredEnrollments(enrs);
         const act = activeEnrollments(enrs);
@@ -154,7 +158,11 @@ export default function StudentLayout() {
               </Link>
             </div>
           )}
-          <Outlet />
+          {user && user.role !== "admin" && !isFourPartName(user.full_name) ? (
+            <StudentNameGate user={user} onSaved={() => window.location.reload()} />
+          ) : (
+            <Outlet />
+          )}
         </main>
       </div>
     </div>

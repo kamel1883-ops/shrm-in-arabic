@@ -1,4 +1,5 @@
 import { base44 } from "@/api/base44Client";
+import { isFourPartName } from "@/lib/studentName";
 
 // التوقيعات الثابتة الظاهرة على كل شهادة إكمال
 export const SIGNATORIES = {
@@ -88,7 +89,15 @@ export async function issueCertificate({ user, certType, courseId, score, examNu
     .filter({ user_id: user.id, certificate_type: certType })
     .catch(() => []);
   if (Array.isArray(existing) && existing.length > 0) {
-    return existing.sort((a, b) => new Date(a.issued_at || a.created_date) - new Date(b.issued_at || b.created_date))[0];
+    let cert = existing.sort((a, b) => new Date(a.issued_at || a.created_date) - new Date(b.issued_at || b.created_date))[0];
+    // ترقية اسم الشهادة القديم إلى الاسم الرباعي المعتمد للطالب
+    if (!isFourPartName(cert.student_name) && isFourPartName(user.full_name)) {
+      try {
+        await base44.entities.Certificate.update(cert.id, { student_name: user.full_name.trim() });
+        cert = { ...cert, student_name: user.full_name.trim() };
+      } catch { /* تجاهل */ }
+    }
+    return cert;
   }
   // رقم فريد لكل شهادة (نتحقق من عدم تكراره)
   let certificateNo = generateCertificateNo(certType);

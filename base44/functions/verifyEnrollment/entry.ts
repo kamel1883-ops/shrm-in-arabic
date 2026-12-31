@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import Stripe from 'npm:stripe@14.21.0';
 import { secrets } from 'base44:runtime';
-import { calcExpiresAt } from '../../shared/enrollmentUtils.ts';
+import { activateEnrollment, createEnrollment } from '../../shared/enrollmentUtils.ts';
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -21,23 +21,18 @@ export default async function(req: Request): Promise<Response> {
         stripe_session_id: session_id,
       });
       if (enrollments.length > 0) {
-        if (enrollments[0].payment_status !== 'paid') {
-          await base44.asServiceRole.entities.Enrollment.update(enrollments[0].id, {
-            payment_status: 'paid',
-            customer_email: email || enrollments[0].customer_email,
-            expires_at: enrollments[0].expires_at || calcExpiresAt(new Date()),
-          });
+        const enr = enrollments[0];
+        if (enr.payment_status !== 'paid') {
+          await activateEnrollment(base44, enr, { email });
         }
-        return Response.json({ enrolled: true, customer_email: email || enrollments[0].customer_email });
+        return Response.json({ enrolled: true, customer_email: email || enr.customer_email });
       }
-      await base44.asServiceRole.entities.Enrollment.create({
-        course_id,
-        stripe_session_id: session_id,
-        customer_email: email,
-        payment_status: 'paid',
-        enrolled_at: new Date().toISOString(),
-        expires_at: calcExpiresAt(new Date()),
+      const created = await createEnrollment({
+        base44, course_id, stripe_session_id: session_id, customer_email: email,
+        payment_status: "pending", payment_method: "stripe",
+        coupon_code: session.metadata?.coupon_code || null,
       });
+      await activateEnrollment(base44, created, { email });
       return Response.json({ enrolled: true, customer_email: email });
     }
 

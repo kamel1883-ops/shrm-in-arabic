@@ -52,7 +52,8 @@ export function enrollmentsForUser(enrollments, user) {
   const email = (user.email || "").trim().toLowerCase();
   return (enrollments || []).filter((e) => {
     if (e.payment_status && e.payment_status !== "paid") return false;
-    if (e.user_id && e.user_id === user.id) return true;
+    // العزل الصارم: إن كان الاشتراك مرتبطاً بحساب آخر فلا يظهر أبداً حتى لو تشابه البريد
+    if (e.user_id) return e.user_id === user.id;
     return !!email && (e.customer_email || "").trim().toLowerCase() === email;
   });
 }

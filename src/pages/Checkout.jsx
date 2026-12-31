@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { ShieldCheck, ArrowRight, Loader2, BookOpen, FileCheck, Mail, Ticket, CheckCircle2, XCircle, Clock } from "lucide-react";
-import { SUBSCRIPTION_MONTHS } from "@/data/brand";
+import { ShieldCheck, ArrowRight, Loader2, BookOpen, FileCheck, Mail, Ticket, CheckCircle2, XCircle, Clock, CreditCard, Building2 } from "lucide-react";
+import { SUBSCRIPTION_MONTHS, CONTACT_EMAIL } from "@/data/brand";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +24,8 @@ export default function Checkout() {
   const [couponMsg, setCouponMsg] = useState("");
   const [couponOk, setCouponOk] = useState(false);
   const [validating, setValidating] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("card");
+  const [paymentNote, setPaymentNote] = useState("");
   const { currency } = useLocalizedPrice();
 
   useEffect(() => { loadData(); }, [courseId]);
@@ -76,25 +79,18 @@ export default function Checkout() {
     }
     setPaying(true);
     try {
-      const u = await base44.auth.me().catch(() => null);
-      const baseLocal = convertFromSAR(course.price, currency);
       const res = await base44.functions.invoke("createCheckout", {
         course_id: courseId,
-        course_title: course.title,
-        amount: baseLocal,
         currency,
-        customer_email: email,
-        user_id: u?.id,
+        customer_email: email.trim(),
         coupon_code: coupon ? coupon.code : "",
+        payment_method: isFree ? "coupon" : paymentMethod,
+        payment_note: paymentMethod === "manual" ? paymentNote : "",
       });
-      if (res.data?.free) {
-        window.location.href = res.data.url;
-        return;
-      }
       if (res.data?.url) {
         window.location.href = res.data.url;
       } else {
-        throw new Error(res.data?.error || "فشل إنشاء جلسة الدفع");
+        throw new Error(res.data?.error || "فشل إنشاء الطلب");
       }
     } catch (err) {
       toast({ title: "خطأ في الدفع", description: err.message, variant: "destructive" });
@@ -178,6 +174,44 @@ export default function Checkout() {
           )}
         </div>
 
+        {/* طريقة الدفع — تظهر إذا كان هناك مبلغ مستحق */}
+        {!isFree && (
+          <div className="rounded-xl border border-gray-100 p-4 mb-5">
+            <Label className="text-sm text-gray-700 mb-2 block">طريقة الدفع</Label>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setPaymentMethod("card")}
+                className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium border transition ${paymentMethod === "card" ? "border-[#0a1f56] bg-[#0a1f56]/5 text-[#0a1f56]" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}>
+                <CreditCard className="w-4 h-4" /> بطاقة (Stripe)
+              </button>
+              <button type="button" onClick={() => setPaymentMethod("manual")}
+                className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium border transition ${paymentMethod === "manual" ? "border-[#0a1f56] bg-[#0a1f56]/5 text-[#0a1f56]" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}>
+                <Building2 className="w-4 h-4" /> تحويل بنكي / يدوي
+              </button>
+            </div>
+            {paymentMethod === "manual" && (
+              <div className="mt-3 space-y-2">
+                <p className="text-xs text-slate-600 bg-slate-50 border border-gray-200 rounded-lg px-3 py-2 leading-relaxed">
+                  حوّل المبلغ ثم أرسل إثبات التحويل إلى{" "}
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="text-[#0a1f56] font-semibold underline" dir="ltr">{CONTACT_EMAIL}</a>{" "}
+                  مع بريدك الإلكتروني. لن يُفعَّل الاشتراك إلا بعد مراجعة الإدارة وتأكيد استلام المبلغ.
+                </p>
+                <Textarea
+                  value={paymentNote}
+                  onChange={(e) => setPaymentNote(e.target.value)}
+                  placeholder="اسم المحوِّل / رقم الحوالة / ملاحظات (اختياري)"
+                  className="min-h-20 text-sm"
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {isFree && (
+          <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-5 leading-relaxed">
+            كود الخصم يغطي 100% من السعر. سيُرسل طلبك للإدارة للمراجعة، ويُفعَّل الاشتراك بعد موافقة الإدارة.
+          </p>
+        )}
+
         {/* ملخص السعر */}
         <div className="border-t border-b border-gray-100 py-4 mb-6">
           <div className="flex justify-between items-center text-sm text-gray-500 mb-2">
@@ -217,16 +251,20 @@ export default function Checkout() {
             </div>
             <p className="text-xs text-gray-400 leading-relaxed">
               {isFree
-                ? "الاشتراك مجاني بالكامل — لن تحتاج إدخال بيانات بطاقة. نُسجّل اشتراكك مباشرة."
-                : "استخدم البريد نفسه عند إنشاء حسابك بعد الدفع — به تُربط دورتك بك."}
+                ? "ستحتاج إلى حساب بهذا البريد للوصول إلى دورتك بعد الموافقة. فعّل حسابك من صفحة إنشاء الحساب إن لم يكن لديك حساب."
+                : paymentMethod === "manual"
+                  ? "استخدم البريد نفسه عند إنشاء حسابك — به تُربط دورتك بك بعد موافقة الإدارة."
+                  : "استخدم البريد نفسه عند إنشاء حسابك بعد الدفع — به تُربط دورتك بك."}
             </p>
           </div>
           <Button type="submit" disabled={paying} className="w-full text-white py-6 text-base font-semibold"
-            style={{ background: isFree ? "linear-gradient(135deg,#16a34a,#15803d)" : "linear-gradient(135deg,#F59E0B,#D97706)" }}>
+            style={{ background: isFree ? "linear-gradient(135deg,#16a34a,#15803d)" : paymentMethod === "manual" ? "linear-gradient(135deg,#0a1f56,#12306f)" : "linear-gradient(135deg,#F59E0B,#D97706)" }}>
             {paying ? (
-              <><Loader2 className="w-4 h-4 ml-2 animate-spin" />جارٍ التحويل...</>
+              <><Loader2 className="w-4 h-4 ml-2 animate-spin" />جارٍ الإرسال...</>
+            ) : paymentMethod === "manual" && !isFree ? (
+              <><Building2 className="w-5 h-5 ml-2" /> إرسال طلب الاشتراك — بانتظار الموافقة</>
             ) : isFree ? (
-              <><CheckCircle2 className="w-5 h-5 ml-2" /> تفعيل الاشتراك مجاناً</>
+              <><CheckCircle2 className="w-5 h-5 ml-2" /> إرسال طلب التفعيل — بانتظار الموافقة</>
             ) : (
               `إتمام الدفع — ${formatAmount(finalLocal, currency)}`
             )}
@@ -235,7 +273,7 @@ export default function Checkout() {
 
         <div className="flex items-center justify-center gap-2 text-xs text-gray-400 mb-4">
           <ShieldCheck className="w-3.5 h-3.5" />
-          <span>{isFree ? "تفعيل فوري وآمن للاشتراك" : "مدفوعات آمنة ومشفرة عبر Stripe"}</span>
+          <span>{isFree || (paymentMethod === "manual" && !isFree) ? "لا يُفعّل الاشتراك تلقائياً — تتم الموافقة من الإدارة" : "مدفوعات آمنة ومشفرة عبر Stripe"}</span>
         </div>
 
         <Link to="/courses" className="flex items-center justify-center gap-1 text-sm text-blue-600 hover:text-blue-800">

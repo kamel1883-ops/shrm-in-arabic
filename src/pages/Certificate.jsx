@@ -6,6 +6,7 @@ import CertificateCard from "@/components/CertificateCard";
 import { GraduationCap, Printer, Clock, ArrowLeft, Lock, CheckCircle2, Award } from "lucide-react";
 import { PASS_SCORE, FINAL_EXAM_NUMBER } from "@/lib/certificates";
 import { fetchPaidEnrollments, activeEnrollments, expiredEnrollments, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
+import { isFourPartName } from "@/lib/studentName";
 
 /**
  * صفحة الشهادة النهائية للطالب:
@@ -112,7 +113,11 @@ export default function Certificate() {
       )}
 
       {/* الشهادات الصادرة */}
-      {earnedCerts.map((cert) => (
+      {earnedCerts.map((cert) => {
+        const displayCert = (!isFourPartName(cert.student_name) && isFourPartName(user?.full_name))
+          ? { ...cert, student_name: user.full_name }
+          : cert;
+        return (
         <div key={cert.id || cert.certificate_no} className="mb-8">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2 text-emerald-700 text-sm font-medium">
@@ -122,7 +127,7 @@ export default function Certificate() {
               <Printer className="w-4 h-4 ml-2" /> طباعة / تحميل PDF
             </Button>
           </div>
-          <CertificateCard certificate={cert} />
+          <CertificateCard certificate={displayCert} />
           <p className="text-xs text-slate-500 mt-3 no-print">
             اختر «حفظ بتنسيق PDF» من نافذة الطباعة للحصول على نسخة PDF جاهزة للطباعة (A4 أفقي).
             الباركود ورمز QR أسفل الشهادة يميناً يفتحان صفحة التحقق من شهادتك، ويمكن لأي جهة التحقق منها عبر{" "}
@@ -133,7 +138,8 @@ export default function Certificate() {
             <span className="font-mono" dir="ltr">{cert.certificate_no}</span>.
           </p>
         </div>
-      ))}
+        );
+      })}
 
       {/* الامتحان النهائي المطلوب */}
       {pendingCerts.map((certType) => {

@@ -1,26 +1,35 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { CheckCircle, Award, ArrowLeft, Loader2, UserPlus, LogIn } from "lucide-react";
+import { CheckCircle, ArrowLeft, Loader2, UserPlus, LogIn, Clock, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SHRMLogo from "@/components/SHRMLogo";
-import { SUBSCRIPTION_MONTHS } from "@/data/brand";
+import { SUBSCRIPTION_MONTHS, CONTACT_EMAIL } from "@/data/brand";
 
 export default function EnrollmentSuccess() {
   const [status, setStatus] = useState("verifying");
   const [courseId, setCourseId] = useState(null);
   const [customerEmail, setCustomerEmail] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
+  const [pendingKind, setPendingKind] = useState("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const sessionId = params.get("session_id");
     const cId = params.get("course_id");
     const emailParam = params.get("email");
+    const statusParam = params.get("status");
     setCourseId(cId);
+    setCustomerEmail(emailParam || null);
     (async () => {
       const u = await base44.auth.me().catch(() => null);
       setCurrentUser(u);
+      // طلبات الكوبون (100%) والتحويل اليدوي لا تُفعّل تلقائياً — بانتظار موافقة الإدارة
+      if (statusParam === "manual" || statusParam === "free" || sessionId === "FREE" || sessionId === "MANUAL") {
+        setPendingKind(statusParam === "manual" ? "manual" : "free");
+        setStatus("pending");
+        return;
+      }
       if (sessionId && cId) verify(sessionId, cId, emailParam);
       else setStatus("error");
     })();
@@ -64,7 +73,7 @@ export default function EnrollmentSuccess() {
               <CheckCircle className="w-9 h-9 text-green-600" />
             </div>
             <h2 className="font-heading text-2xl font-bold text-gray-900 mb-3">تم الدفع بنجاح! 🎉</h2>
-            <p className="text-gray-500 text-sm mb-2">تم تسجيل اشتراكك. للوصول إلى دورتك:</p>
+            <p className="text-gray-500 text-sm mb-2">تم تسجيل اشتراكك وتفعيله. للوصول إلى دورتك:</p>
             <p className="text-xs text-[#8a5c12] bg-[#C8941E]/10 border border-[#C8941E]/25 rounded-lg px-3 py-2 mb-2">
               اشتراكك فعّال لمدة {SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل، ثم يُقفل الوصول تلقائياً حتى التجديد.
             </p>
@@ -102,15 +111,60 @@ export default function EnrollmentSuccess() {
           </>
         )}
 
-        {(status === "pending" || status === "error") && (
+        {status === "pending" && (
           <>
-            <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Award className="w-9 h-9 text-yellow-600" />
+            <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Clock className="w-9 h-9 text-amber-600" />
             </div>
             <h2 className="font-heading text-2xl font-bold text-gray-900 mb-3">تم استلام طلبك</h2>
-            <p className="text-gray-500 text-sm mb-8">جارٍ معالجة الدفع. ستظهر الدورة في لوحتك خلال لحظات.</p>
-            <Link to="/dashboard">
-              <Button className="w-full bg-blue-700 hover:bg-blue-800 text-white py-5">الذهاب للوحة الطالب</Button>
+            <p className="text-gray-600 text-sm mb-2 leading-relaxed">
+              {pendingKind === "manual"
+                ? "طلب الاشتراك بالتحويل البنكي قيد المراجعة. لن يُفعّل الاشتراك إلا بعد تأكيد الإدارة استلام المبلغ."
+                : pendingKind === "free"
+                  ? "طلب التفعيل بكود الخصم قيد المراجعة. لن يُفعّل الاشتراك إلا بعد موافقة الإدارة."
+                  : "جارٍ التحقق من الدفع. ستتم مراجعة الطلب وتفعيل الاشتراك خلال لحظات."}
+            </p>
+            <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 mb-6 leading-relaxed">
+              لا يظهر الاشتراك في لوحتك قبل التفعيل. لأي استفسار تواصل مع الإدارة على{" "}
+              <a className="underline font-semibold" href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a>.
+            </p>
+            {pendingKind === "manual" && (
+              <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-4 text-right">
+                <p className="text-sm text-blue-800 mb-1">أرسل إثبات التحويل إلى:</p>
+                <p className="text-xs text-blue-700">
+                  <a className="underline font-semibold" href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a>
+                  {customerEmail && <> مع ذكر بريدك <span className="font-bold" dir="ltr">{customerEmail}</span></>}
+                </p>
+              </div>
+            )}
+            <div className="space-y-3">
+              {currentUser ? (
+                <Link to="/dashboard">
+                  <Button className="w-full bg-blue-700 hover:bg-blue-800 text-white py-5">لوحة الطالب</Button>
+                </Link>
+              ) : (
+                <Link to={customerEmail ? `/register?email=${encodeURIComponent(customerEmail)}` : "/register"}>
+                  <Button className="w-full bg-blue-700 hover:bg-blue-800 text-white py-5">
+                    <UserPlus className="w-4 h-4 ml-2" /> إنشاء حساب بالبريد نفسه
+                  </Button>
+                </Link>
+              )}
+              <Link to="/">
+                <Button variant="outline" className="w-full py-5"><Home className="w-4 h-4 ml-2" /> الصفحة الرئيسية</Button>
+              </Link>
+            </div>
+          </>
+        )}
+
+        {status === "error" && (
+          <>
+            <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Clock className="w-9 h-9 text-yellow-600" />
+            </div>
+            <h2 className="font-heading text-2xl font-bold text-gray-900 mb-3">تعذّر قراءة الطلب</h2>
+            <p className="text-gray-500 text-sm mb-8">ارجع إلى صفحة الدورات واختر الدورة مرة أخرى.</p>
+            <Link to="/courses">
+              <Button className="w-full bg-blue-700 hover:bg-blue-800 text-white py-5">تصفّح الدورات</Button>
             </Link>
           </>
         )}

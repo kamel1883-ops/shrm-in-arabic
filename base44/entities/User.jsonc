@@ -7,6 +7,22 @@
         "admin",
         "user"
       ]
+    },
+    "student_code": {
+      "type": "string",
+      "description": "Unique reference code for each student account"
+    },
+    "name_locked": {
+      "type": "boolean",
+      "description": "True once the four-part student name is confirmed and locked"
+    },
+    "name_change_used": {
+      "type": "boolean",
+      "description": "True once the one-time student name change has been used"
+    },
+    "name_updated_at": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "required": [

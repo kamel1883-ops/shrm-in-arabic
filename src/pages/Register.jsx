@@ -1,17 +1,19 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { UserPlus, Mail, Lock, Loader2 } from "lucide-react";
+import { UserPlus, Mail, Lock, Loader2, User } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import { toast } from "@/components/ui/use-toast";
 import { safeReturnTo } from "@/lib/authReturnTo";
+import { NAME_RULE_HINT, normalizeFullName, isFourPartName, ensureStudentCode, lockedNamePatch } from "@/lib/studentName";
 
 export default function Register() {
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState(() => new URLSearchParams(window.location.search).get("email") || "");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -20,19 +22,36 @@ export default function Register() {
   const [showOtp, setShowOtp] = useState(false);
   const [otpCode, setOtpCode] = useState("");
 
+  // لا تكمل التسجيل تحت جلسة حساب سابق (يمنع ظهور حساب شخص آخر بعد إنشاء الحساب)
+  useEffect(() => {
+    try {
+      const hadToken = window.localStorage.getItem("base44_access_token") || window.localStorage.getItem("token");
+      if (hadToken) {
+        window.localStorage.removeItem("base44_access_token");
+        window.localStorage.removeItem("token");
+        window.location.replace(window.location.pathname + window.location.search);
+      }
+    } catch { /* تجاهل */ }
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    const cleanName = normalizeFullName(fullName);
+    if (!isFourPartName(cleanName)) {
+      setError("اكتب الاسم الرباعي كاملاً (أربعة أسماء على الأقل، بدون أرقام).");
+      return;
+    }
     if (password !== confirmPassword) {
-      setError("Passwords do not match");
+      setError("كلمتا المرور غير متطابقتين.");
       return;
     }
     setLoading(true);
     try {
-      await base44.auth.register({ email, password });
+      await base44.auth.register({ email: email.trim(), password });
       setShowOtp(true);
     } catch (err) {
-      setError(err.message || "Registration failed");
+      setError(err?.response?.data?.message || err.message || "تعذّر إنشاء الحساب");
     } finally {
       setLoading(false);
     }
@@ -41,14 +60,43 @@ export default function Register() {
   const handleVerify = async () => {
     setError("");
     setLoading(true);
+    const cleanName = normalizeFullName(fullName);
+    const cleanEmail = email.trim().toLowerCase();
     try {
-      const result = await base44.auth.verifyOtp({ email, otpCode });
-      if (result?.access_token) {
-        base44.auth.setToken(result.access_token);
+      const result = await base44.auth.verifyOtp({ email: email.trim(), otpCode });
+      let token = result?.access_token;
+      if (!token) {
+        // بعض الإصدارات لا تُرجع الرمز من التحقق — نسجّل الدخول بالبريد وكلمة المرور
+        const login = await base44.auth.loginViaEmailPassword(email.trim(), password).catch(() => null);
+        token = login?.access_token;
+      }
+      if (!token) {
+        setError("تعذّر إكمال إنشاء الحساب. حاول تسجيل الدخول.");
+        return;
+      }
+      base44.auth.setToken(token);
+
+      // التأكد أن الجلسة الحالية تخص الحساب الجديد نفسه وليس حساباً سابقاً
+      const me = await base44.auth.me();
+      if (!me?.email || String(me.email).trim().toLowerCase() !== cleanEmail) {
+        try {
+          window.localStorage.removeItem("base44_access_token");
+          window.localStorage.removeItem("token");
+        } catch { /* تجاهل */ }
+        setError("تعذّر تسجيل الحساب على هذا المتصفح. أعد المحاولة من نافذة جديدة.");
+        return;
+      }
+
+      // حفظ الاسم الرباعي مرة واحدة وقفله + إنشاء الرمز المرجعي الفريد للطالب
+      try {
+        const code = await ensureStudentCode(me);
+        await base44.auth.updateMe(lockedNamePatch(cleanName, code));
+      } catch (saveErr) {
+        console.error("Failed to save student name:", saveErr);
       }
       window.location.href = safeReturnTo();
     } catch (err) {
-      setError(err.message || "Invalid verification code");
+      setError(err?.response?.data?.message || err.message || "رمز التحقق غير صحيح");
     } finally {
       setLoading(false);
     }
@@ -57,13 +105,13 @@ export default function Register() {
   const handleResend = async () => {
     setError("");
     try {
-      await base44.auth.resendOtp(email);
+      await base44.auth.resendOtp(email.trim());
       toast({
-        title: "Code sent",
-        description: "Check your email for the new code.",
+        title: "تم إرسال الرمز",
+        description: "تحقق من بريدك الإلكتروني للرمز الجديد.",
       });
     } catch (err) {
-      setError(err.message || "Failed to resend code");
+      setError(err?.response?.data?.message || err.message || "تعذّر إعادة إرسال الرمز");
     }
   };
 
@@ -74,16 +122,17 @@ export default function Register() {
   if (showOtp) {
     return (
       <AuthLayout
+        dir="rtl"
         icon={Mail}
-        title="Verify your email"
-        subtitle={`We sent a code to ${email}`}
+        title="تأكيد البريد الإلكتروني"
+        subtitle={`أرسلنا رمز التحقق إلى ${email}`}
       >
         {error && (
           <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
             {error}
           </div>
         )}
-        <div className="flex justify-center mb-6">
+        <div className="flex justify-center mb-6" dir="ltr">
           <InputOTP
             maxLength={6}
             value={otpCode}
@@ -102,23 +151,23 @@ export default function Register() {
           </InputOTP>
         </div>
         <Button
-          className="w-full h-12 font-medium"
+          className="w-full h-12 font-medium bg-[#0a1f56] hover:bg-[#12306f] text-white"
           onClick={handleVerify}
           disabled={loading || otpCode.length < 6}
         >
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Verifying...
+              <Loader2 className="w-4 h-4 ml-2 animate-spin" />
+              جارٍ التحقق...
             </>
           ) : (
-            "Verify"
+            "تأكيد وإنشاء الحساب"
           )}
         </Button>
         <p className="text-center text-sm text-muted-foreground mt-4">
-          Didn't receive the code?{" "}
+          لم يصلك الرمز؟{" "}
           <button onClick={handleResend} className="text-primary font-medium hover:underline">
-            Resend
+            إعادة الإرسال
           </button>
         </p>
       </AuthLayout>
@@ -127,17 +176,18 @@ export default function Register() {
 
   return (
     <AuthLayout
+      dir="rtl"
       icon={UserPlus}
-      title="Create your account"
-      subtitle="Sign up to get started"
+      title="إنشاء حساب جديد"
+      subtitle="سجّل اسمك الرباعي وبريدك الإلكتروني ثم اختر كلمة المرور"
       footer={
         <>
-          Already have an account?{" "}
+          لديك حساب بالفعل؟{" "}
           <Link
             to={"/login" + (safeReturnTo() !== "/" ? "?returnTo=" + encodeURIComponent(safeReturnTo()) : "")}
             className="text-primary font-medium hover:underline"
           >
-            Log in
+            تسجيل الدخول
           </Link>
         </>
       }
@@ -147,16 +197,16 @@ export default function Register() {
         className="w-full h-12 text-sm font-medium mb-6"
         onClick={handleGoogle}
       >
-        <GoogleIcon className="w-5 h-5 mr-2" />
-        Continue with Google
+        <GoogleIcon className="w-5 h-5 ml-2" />
+        المتابعة بحساب Google
       </Button>
 
       <div className="relative mb-6">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-border" />
         </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-card px-3 text-muted-foreground">or</span>
+        <div className="relative flex justify-center text-xs">
+          <span className="bg-card px-3 text-muted-foreground">أو</span>
         </div>
       </div>
 
@@ -168,26 +218,46 @@ export default function Register() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="fullName">الاسم الرباعي (كما في جواز السفر أو الشهادة)</Label>
           <div className="relative">
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
+            <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
+            <Input
+              id="fullName"
+              type="text"
+              autoComplete="name"
+              autoFocus
+              placeholder="مثال: محمد علي حسن أحمد"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="pr-10 h-12"
+              required
+            />
+          </div>
+          <p className="text-xs text-slate-500 leading-relaxed">
+            {NAME_RULE_HINT} سيظهر هذا الاسم في ملفك وفي شهادة الإكمال، ولا يمكن تعديله بعد اعتماده إلا بالتواصل مع الإدارة.
+          </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">البريد الإلكتروني</Label>
+          <div className="relative">
+            <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
             <Input
               id="email"
               type="email"
               autoComplete="email"
-              autoFocus
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="pl-10 h-12"
+              className="pr-10 h-12"
+              dir="ltr"
               required
             />
           </div>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">كلمة المرور</Label>
           <div className="relative">
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
+            <Lock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
             <Input
               id="password"
               type="password"
@@ -195,15 +265,15 @@ export default function Register() {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="pl-10 h-12"
+              className="pr-10 h-12"
               required
             />
           </div>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="confirm">Confirm Password</Label>
+          <Label htmlFor="confirm">تأكيد كلمة المرور</Label>
           <div className="relative">
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
+            <Lock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
             <Input
               id="confirm"
               type="password"
@@ -211,19 +281,19 @@ export default function Register() {
               placeholder="••••••••"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="pl-10 h-12"
+              className="pr-10 h-12"
               required
             />
           </div>
         </div>
-        <Button type="submit" className="w-full h-12 font-medium" disabled={loading}>
+        <Button type="submit" className="w-full h-12 font-medium bg-[#0a1f56] hover:bg-[#12306f] text-white" disabled={loading}>
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Creating account...
+              <Loader2 className="w-4 h-4 ml-2 animate-spin" />
+              جارٍ إنشاء الحساب...
             </>
           ) : (
-            "Create account"
+            "إنشاء الحساب"
           )}
         </Button>
       </form>

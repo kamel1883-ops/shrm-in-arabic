@@ -20,6 +20,11 @@ export default async function(req: Request): Promise<Response> {
 
     const courseMap = {};
     courses.forEach(c => { courseMap[c.id] = c; });
+    const userByEmail = {};
+    (users || []).forEach(u => {
+      const e = (u.email || '').trim().toLowerCase();
+      if (e) userByEmail[e] = u;
+    });
 
     const breakdown = {
       'SHRM-CP-main': 0,
@@ -49,7 +54,10 @@ export default async function(req: Request): Promise<Response> {
       total_customers: Object.keys(customers).length,
       total_enrollments: enrollments.length,
       breakdown,
-      customers: Object.values(customers),
+      customers: Object.values(customers).map(c => {
+        const u = userByEmail[(c.email || '').trim().toLowerCase()];
+        return { ...c, name: u?.full_name || '', student_code: u?.student_code || '' };
+      }),
       total_users: users.length,
     });
   } catch (error) {

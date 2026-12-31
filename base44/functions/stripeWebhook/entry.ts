@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import Stripe from 'npm:stripe@14.21.0';
 import { secrets } from 'base44:runtime';
-import { calcExpiresAt } from '../../shared/enrollmentUtils.ts';
+import { activateEnrollment, createEnrollment } from '../../shared/enrollmentUtils.ts';
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -20,7 +20,7 @@ export default async function(req: Request): Promise<Response> {
 
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object;
-      const { course_id } = session.metadata || {};
+      const { course_id, coupon_code } = session.metadata || {};
       const email = session.metadata?.customer_email || session.customer_email || session.customer_details?.email;
       if (course_id) {
         const base44 = createClientFromRequest(req);
@@ -28,20 +28,16 @@ export default async function(req: Request): Promise<Response> {
           stripe_session_id: session.id,
         });
         if (enrollments.length > 0) {
-          await base44.asServiceRole.entities.Enrollment.update(enrollments[0].id, {
-            payment_status: 'paid',
-            customer_email: email || enrollments[0].customer_email,
-            expires_at: enrollments[0].expires_at || calcExpiresAt(new Date()),
-          });
+          const enr = enrollments[0];
+          if (enr.payment_status !== 'paid') {
+            await activateEnrollment(base44, enr, { email });
+          }
         } else if (email) {
-          await base44.asServiceRole.entities.Enrollment.create({
-            course_id,
-            stripe_session_id: session.id,
-            customer_email: email,
-            payment_status: 'paid',
-            enrolled_at: new Date().toISOString(),
-            expires_at: calcExpiresAt(new Date()),
+          const created = await createEnrollment({
+            base44, course_id, stripe_session_id: session.id, customer_email: email,
+            payment_status: "pending", payment_method: "stripe", coupon_code: coupon_code || null,
           });
+          await activateEnrollment(base44, created, { email });
         }
       }
     }
