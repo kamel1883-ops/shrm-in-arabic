@@ -11,7 +11,7 @@ export default function Systems() {
         <p className="text-[#b0761a] text-sm font-semibold mb-2">أنظمتنا</p>
         <h2 className="font-heading text-3xl md:text-4xl font-bold text-[#0a1f56] mb-3">منظومة جدارة — أنظمة عملية للموارد البشرية والمحاسبة</h2>
         <p className="text-slate-600 max-w-2xl mx-auto leading-relaxed">
-          إلى جانب «شرم بالعربي»، نقدّم نظامين عمليين يساعدانك على تطبيق ما تتعلّمه في بيئة العمل الحقيقية.
+          إلى جانب «شرم بالعربي»، لدى المؤسس نظامان مستقلان: جدارة للموارد البشرية، وجدارة للمحاسبة المالية.
         </p>
       </div>
 

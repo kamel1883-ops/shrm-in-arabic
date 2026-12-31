@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Building2, ArrowLeft, CheckCircle2, BookOpen, ExternalLink } from "lucide-react";
+import { ArrowLeft, CheckCircle2, BookOpen } from "lucide-react";
 import { FOUNDER, FOUNDER_CREDENTIALS, FOUNDER_BOOKS, FOUNDER_JADARA } from "@/data/founder";
 
 const HIGHLIGHTS = [
@@ -9,6 +9,9 @@ const HIGHLIGHTS = [
   "تدريب عملي على أسئلة السيناريو والحكم الموقفي (SJT)",
   "متابعة أكاديمية من الأساسيات حتى المستوى الاستراتيجي",
 ];
+
+// صفوف المؤهلات: المؤهلات ثم التعريف بمؤسس جدارة
+const ROWS = [...FOUNDER_CREDENTIALS, { ...FOUNDER_JADARA, note: "" }];
 
 export default function AboutInstructor() {
   return (
@@ -39,52 +42,24 @@ export default function AboutInstructor() {
             </Link>
           </div>
 
-          {/* المؤهلات والأنظمة والمؤلفات */}
+          {/* المؤهلات والمؤلفات */}
           <div className="lg:col-span-3 space-y-3.5">
-            <div className="grid sm:grid-cols-2 gap-3.5">
-              {FOUNDER_CREDENTIALS.map((c, i) => (
+            <div className="rounded-2xl border border-slate-200 bg-[#f4f7fb] overflow-hidden">
+              {ROWS.map((c, i) => (
                 <div
                   key={i}
-                  className={`rounded-2xl border p-4 sm:p-5 bg-[#f4f7fb] border-slate-200 ${i === FOUNDER_CREDENTIALS.length - 1 ? "sm:col-span-2" : ""}`}
+                  className={`flex items-center gap-3.5 px-4 py-4 sm:px-5 sm:min-h-[92px] ${i > 0 ? "border-t border-slate-200" : ""}`}
                 >
-                  <div className="flex items-start gap-3.5">
-                    <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
-                      <c.icon className="w-5 h-5 text-[#b0761a]" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="font-heading font-bold text-[#0a1f56] text-base" dir="auto">{c.title}</h3>
-                      <p className="text-slate-600 text-xs mt-0.5 leading-relaxed">{c.sub}</p>
-                      <p className="text-[#8a5c12] text-xs mt-1.5 font-medium">{c.note}</p>
-                    </div>
+                  <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                    <c.icon className="w-5 h-5 text-[#b0761a]" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-heading font-bold text-[#0a1f56] text-[15px] sm:text-base leading-snug" dir="auto">{c.title}</h3>
+                    <p className="text-slate-600 text-xs mt-1 leading-relaxed">{c.sub}</p>
+                    {c.note && <p className="text-[#8a5c12] text-xs mt-1 font-medium">{c.note}</p>}
                   </div>
                 </div>
               ))}
-            </div>
-
-            {/* مؤسس جدارة */}
-            <div className="rounded-2xl border border-[#C8941E]/35 bg-white p-4 sm:p-5">
-              <div className="flex items-start gap-3.5">
-                <div className="w-11 h-11 rounded-xl bg-[#0a1f56] flex items-center justify-center shrink-0">
-                  <Building2 className="w-5 h-5 text-white" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-heading font-bold text-[#0a1f56] text-base">{FOUNDER_JADARA.title}</h3>
-                  <p className="text-slate-600 text-xs mt-0.5 leading-relaxed">{FOUNDER_JADARA.sub}</p>
-                  <div className="flex flex-col sm:flex-row flex-wrap gap-2 mt-3">
-                    {FOUNDER_JADARA.links.map((l) => (
-                      <a
-                        key={l.label}
-                        href={l.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-white text-xs bg-[#0a1f56] hover:bg-[#12306f] transition-colors"
-                      >
-                        {l.label} <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              </div>
             </div>
 
             {/* المؤلفات — أسماء الكتب فقط */}

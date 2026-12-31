@@ -47,7 +47,7 @@ export default function InstructorAbout() {
             حاصل على اعتماد <b className="text-[#0a1f56]">SHRM-SCP</b>، و<b className="text-[#0a1f56]">OTHM Level 7 in HR</b>،
             و<b className="text-[#0a1f56]">CMI Level 7 in HR</b>، وماجستير إدارة الموارد البشرية من
             <b className="text-[#0a1f56]"> جامعة بورتسموث</b> بالمملكة المتحدة
-            <b className="text-[#b0761a]"> بتقدير جيد جداً</b>، وهو حالياً
+            <b className="text-[#b0761a]"> بتقدير ممتاز (Distinction)</b>، وهو حالياً
             <b className="text-[#0a1f56]"> طالب دكتوراه في إحدى أفضل 100 جامعة في العالم</b>.
           </p>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-3">
