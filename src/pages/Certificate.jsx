@@ -6,7 +6,7 @@ import CertificateCard from "@/components/CertificateCard";
 import { GraduationCap, Printer, Clock, ArrowLeft, Lock, CheckCircle2, Award } from "lucide-react";
 import { PASS_SCORE, FINAL_EXAM_NUMBER } from "@/lib/certificates";
 import { fetchPaidEnrollments, activeEnrollments, expiredEnrollments, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
-import { isFourPartName } from "@/lib/studentName";
+import { isFourPartName, getStudentName } from "@/lib/studentName";
 import { getTrainingCompletion } from "@/lib/courseCompletion";
 
 /**
@@ -124,8 +124,9 @@ export default function Certificate() {
 
       {/* الشهادات الصادرة */}
       {earnedCerts.map((cert) => {
-        const displayCert = (!isFourPartName(cert.student_name) && isFourPartName(user?.full_name))
-          ? { ...cert, student_name: user.full_name }
+        const approvedName = getStudentName(user);
+        const displayCert = (!isFourPartName(cert.student_name) && approvedName)
+          ? { ...cert, student_name: approvedName }
           : cert;
         return (
         <div key={cert.id || cert.certificate_no} className="mb-8">

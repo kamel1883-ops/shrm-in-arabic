@@ -44,7 +44,7 @@ export default async function(req: Request): Promise<Response> {
     }
 
     const current = await base44.asServiceRole.entities.User.get(authUser.id).catch(() => authUser);
-    const existingName = normalizeFullName(current?.full_name);
+    const existingName = normalizeFullName(current?.student_name);
 
     // الاسم الرباعي المعتمد لا يُعدّل أبداً من الحساب
     if (isFourPartName(existingName)) {
@@ -67,7 +67,7 @@ export default async function(req: Request): Promise<Response> {
 
     const now = new Date().toISOString();
     await base44.asServiceRole.entities.User.update(authUser.id, {
-      full_name: fullName,
+      student_name: fullName,
       student_code: studentCode,
       name_locked: true,
       name_change_used: true,

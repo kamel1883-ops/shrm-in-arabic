@@ -5,7 +5,7 @@ import SHRMLogo from "@/components/SHRMLogo";
 import { LayoutDashboard, Zap, BookOpen, ListTree, BarChart3, Award, GraduationCap, Library, User, Bell, LogOut, Store, Home, Menu, X, AlertTriangle } from "lucide-react";
 import { fetchPaidEnrollments, expiredEnrollments, activeEnrollments, formatExpiryDate, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
 import StudentNameGate from "@/components/StudentNameGate";
-import { isFourPartName } from "@/lib/studentName";
+import { getStudentName } from "@/lib/studentName";
 
 
 const NAV = [
@@ -158,7 +158,7 @@ export default function StudentLayout() {
               </Link>
             </div>
           )}
-          {user && user.role !== "admin" && !isFourPartName(user.full_name) ? (
+          {user && user.role !== "admin" && !getStudentName(user) ? (
             <StudentNameGate user={user} onSaved={() => window.location.reload()} />
           ) : (
             <Outlet />

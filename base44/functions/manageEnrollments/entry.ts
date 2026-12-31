@@ -42,7 +42,7 @@ export default async function(req: Request): Promise<Response> {
         return {
           id: e.id,
           customer_email: e.customer_email || '',
-          student_name: u?.full_name || '',
+          student_name: u?.student_name || u?.full_name || '',
           student_code: u?.student_code || '',
           course_id: e.course_id,
           course_title: c?.title || '',

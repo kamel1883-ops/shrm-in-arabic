@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   fetchPaidEnrollments, activeEnrollments, expiredEnrollments, formatExpiryDate, SUBSCRIPTION_MONTHS,
 } from "@/lib/enrollment";
-import { ensureStudentCode } from "@/lib/studentName";
+import { ensureStudentCode, getStudentName } from "@/lib/studentName";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -68,7 +68,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-8" dir="rtl">
       <div>
-        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#0a1f56] mb-1">أهلاً، {user?.full_name || "طالب"} 👋</h1>
+        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#0a1f56] mb-1">أهلاً، {getStudentName(user) || "طالب"} 👋</h1>
         <p className="text-slate-500 text-sm">دوراتك المشتراة — كل ما تبنيه يظهر هنا. مدة الاشتراك {SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل.</p>
         {studentCode && (
           <p className="text-xs text-slate-500 mt-2">

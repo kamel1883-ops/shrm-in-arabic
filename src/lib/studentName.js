@@ -22,6 +22,20 @@ export function isFourPartName(name) {
   return parts.every((p) => p.length >= 2);
 }
 
+/**
+ * الاسم المعتمد للطالب:
+ *  - `student_name` حقل مخصص يُحفظ من الخادم بعد اعتماد الاسم الرباعي (Base44 لا يسمح بتعديل full_name).
+ *  - وإذا كان full_name القديم رباعياً أصلاً (حساب قديم/Google) يُعتد به أيضاً.
+ *  - يرجع "" إذا لم يكن هناك اسم رباعي معتمد بعد (فتظهر شاشة إكمال الاسم).
+ */
+export function getStudentName(user) {
+  const saved = normalizeFullName(user?.student_name);
+  if (isFourPartName(saved)) return saved;
+  const legacy = normalizeFullName(user?.full_name);
+  if (isFourPartName(legacy)) return legacy;
+  return "";
+}
+
 export function generateStudentCode() {
   const year = new Date().getFullYear();
   let rand = "";
@@ -44,15 +58,4 @@ export async function ensureStudentCode(user) {
     console.error(e);
   }
   return code;
-}
-
-/** الحقول التي تُحفظ عند اعتماد اسم الطالب (مرة واحدة فقط). */
-export function lockedNamePatch(name, studentCode) {
-  return {
-    full_name: normalizeFullName(name),
-    name_locked: true,
-    name_change_used: true,
-    name_updated_at: new Date().toISOString(),
-    ...(studentCode ? { student_code: studentCode } : {}),
-  };
 }

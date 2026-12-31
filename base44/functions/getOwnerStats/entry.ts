@@ -56,7 +56,7 @@ export default async function(req: Request): Promise<Response> {
       breakdown,
       customers: Object.values(customers).map(c => {
         const u = userByEmail[(c.email || '').trim().toLowerCase()];
-        return { ...c, name: u?.full_name || '', student_code: u?.student_code || '' };
+        return { ...c, name: u?.student_name || u?.full_name || '', student_code: u?.student_code || '' };
       }),
       total_users: users.length,
     });

@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UserCheck, Loader2, AlertTriangle } from "lucide-react";
 import { CONTACT_EMAIL } from "@/data/brand";
-import { NAME_RULE_HINT, normalizeFullName, isFourPartName } from "@/lib/studentName";
+import { NAME_RULE_HINT, normalizeFullName, isFourPartName, getStudentName } from "@/lib/studentName";
 
 /**
  * إكمال الاسم الرباعي للطلاب القدامى أو حسابات Google التي لا تحمل اسماً رباعياً.
@@ -26,7 +26,7 @@ export default function StudentNameGate({ user, onSaved }) {
     }
     setSaving(true);
     try {
-      if (isFourPartName(user?.full_name)) {
+      if (getStudentName(user)) {
         setError(`الاسم معتمد ومقفل ولا يمكن تعديله من الحساب. لأي تعديل تواصل مع الإدارة على ${CONTACT_EMAIL}.`);
         return;
       }

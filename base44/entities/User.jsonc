@@ -1,5 +1,9 @@
 {
   "properties": {
+    "student_name": {
+      "type": "string",
+      "description": "Approved four-part student name (set only by server after validation; locked after first save)"
+    },
     "role": {
       "type": "string",
       "description": "The role of the user in the app",
