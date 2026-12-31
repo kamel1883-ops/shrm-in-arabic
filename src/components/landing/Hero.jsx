@@ -5,7 +5,7 @@ import SHRMLogo from "@/components/SHRMLogo";
 import {
   ArrowLeft, GraduationCap, Star, Clock, FileCheck, ShieldCheck, Calculator, Users,
 } from "lucide-react";
-import { JADARA_URL, SUBSCRIPTION_MONTHS } from "@/data/brand";
+import { SUBSCRIPTION_MONTHS } from "@/data/brand";
 
 const SCENE_M = "https://media.base44.com/images/public/6a6dcc665d711f7ab11f51c9/097be9a94_generated_image.png";
 const SCENE_F = "https://media.base44.com/images/public/6a6dcc665d711f7ab11f51c9/74bab51a5_generated_image.png";
@@ -100,8 +100,7 @@ export default function Hero() {
                 <Users className="w-4 h-4 text-white" />
               </div>
               <div>
-                <p className="text-[11px] text-slate-500 leading-none">جدارة للموارد البشرية</p>
-                <a href={JADARA_URL} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-[#0a1f56] hover:underline">www.jadara-finance.com</a>
+                <p className="text-xs font-bold text-[#0a1f56] leading-none">جدارة للموارد البشرية</p>
               </div>
             </div>
             <div className="hidden sm:flex items-center gap-2 absolute -top-5 -left-3 bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 shadow-lg">
