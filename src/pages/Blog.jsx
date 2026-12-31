@@ -3,11 +3,42 @@ import { Link } from "react-router-dom";
 import { Clock, ArrowLeft, Home, BookOpen } from "lucide-react";
 import SHRMLogo from "@/components/SHRMLogo";
 import { BLOG_POSTS } from "@/data/blogPosts";
+import { usePageSeo, SITE_URL, SITE_LD } from "@/lib/seo";
 
 export default function Blog() {
   const categories = ["الكل", ...Array.from(new Set(BLOG_POSTS.map((p) => p.category)))];
   const [active, setActive] = React.useState("الكل");
   const filtered = active === "الكل" ? BLOG_POSTS : BLOG_POSTS.filter((p) => p.category === active);
+
+  usePageSeo({
+    title: "مدونة شرم بالعربي — مقالات ودلائل شهادة SHRM بالعربي",
+    description: "مقالات ودلائل عربية للتحضير لامتحان SHRM-CP و SHRM-SCP: بنية الامتحان، الفرق بين SHRM-CP و SHRM-SCP، أسئلة السيناريو، استراتيجيات آخر 30 يوماً، والكفاءات الأساسية.",
+    path: "/blog",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "مدونة شرم بالعربي — مقالات ودلائل SHRM بالعربي",
+      "url": `${SITE_URL}/blog`,
+      "inLanguage": "ar",
+      "isPartOf": { "@id": SITE_LD.website["@id"] },
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": BLOG_POSTS.map((p, i) => ({
+          "@type": "ListItem",
+          "position": i + 1,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": p.title,
+            "description": p.excerpt,
+            "url": `${SITE_URL}/blog/${p.slug}`,
+            "datePublished": p.date,
+            "inLanguage": "ar",
+            "author": { "@id": SITE_LD.founder["@id"] },
+          },
+        })),
+      },
+    },
+  });
 
   return (
     <div className="min-h-screen bg-[#f4f7fb] font-body text-slate-800 flex flex-col" dir="rtl">

@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import SHRMLogo from "@/components/SHRMLogo";
-import { JADARA_SYSTEMS, JADARA_DOMAIN, SUBSCRIPTION_MONTHS } from "@/data/brand";
+import { JADARA_SYSTEMS, SUBSCRIPTION_MONTHS } from "@/data/brand";
 
 const COLS = [
   { title: "المنصة", links: [
@@ -58,9 +58,6 @@ export default function Footer() {
               </li>
             ))}
           </ul>
-          <a href={JADARA_SYSTEMS[0].href} target="_blank" rel="noopener noreferrer" className="inline-block mt-3 text-xs font-semibold text-[#b0761a] hover:underline" dir="ltr">
-            {JADARA_DOMAIN}
-          </a>
         </div>
       </div>
       <div className="border-t border-slate-200 py-5 text-center px-4">

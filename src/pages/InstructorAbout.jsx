@@ -5,6 +5,7 @@ import SHRMLogo from "@/components/SHRMLogo";
 import { JADARA_SYSTEMS, JADARA_URL, JADARA_DOMAIN, SUBSCRIPTION_MONTHS } from "@/data/brand";
 import { FINAL_EXAM_NUMBER, PASS_SCORE } from "@/lib/certificates";
 import { FOUNDER_CREDENTIALS, FOUNDER_BOOKS, FOUNDER_JADARA } from "@/data/founder";
+import { usePageSeo, SITE_URL, SITE_LD } from "@/lib/seo";
 
 const standards = [
   { icon: BookMarked, title: "مبنية على SHRM Learning System", desc: "محتوانا مستوحى مباشرة من الكتب الرسمية ليضمن مطابقة كاملة لما يُختبر فيه فعلاً." },
@@ -16,6 +17,33 @@ const standards = [
 const SYSTEM_ICONS = { hr: Users, finance: Calculator };
 
 export default function InstructorAbout() {
+  usePageSeo({
+    title: "عن المدرب — مؤسس شرم بالعربي ومدرب SHRM",
+    description: "تعرّف على مؤسس منصة «شرم بالعربي» ومدرب SHRM: اعتماد SHRM-SCP وOTHM Level 7 in HR وCMI Level 7 in HR، وماجستير إدارة الموارد البشرية من جامعة بورتسموث بتقدير ممتاز (Distinction)، ومؤلف سلسلتين في إدارة الموارد البشرية.",
+    path: "/instructor-about",
+    type: "profile",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "url": `${SITE_URL}/instructor-about`,
+      "name": "عن المدرب — شرم بالعربي",
+      "inLanguage": "ar",
+      "isPartOf": { "@id": SITE_LD.website["@id"] },
+      "mainEntity": {
+        "@type": "Person",
+        "@id": SITE_LD.founder["@id"],
+        "name": "كامل إسماعيل",
+        "jobTitle": "مؤسس «شرم بالعربي» ومدرب SHRM",
+        "worksFor": { "@id": SITE_LD.org["@id"] },
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Portsmouth" },
+        "hasCredential": [
+          { "@type": "EducationalOccupationalCredential", "credentialCategory": "certification", "name": "SHRM-SCP" },
+          { "@type": "EducationalOccupationalCredential", "credentialCategory": "certification", "name": "OTHM Level 7 in HR" },
+          { "@type": "EducationalOccupationalCredential", "credentialCategory": "certification", "name": "CMI Level 7 in HR" },
+        ],
+      },
+    },
+  });
   return (
     <div className="min-h-screen bg-[#f4f7fb] font-body text-slate-800" dir="rtl">
       <header className="bg-white/95 border-b border-slate-200 sticky top-0 z-40 backdrop-blur">

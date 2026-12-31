@@ -5,10 +5,34 @@ import { Clock, ArrowRight, ArrowLeft, Home } from "lucide-react";
 import SHRMLogo from "@/components/SHRMLogo";
 import { Button } from "@/components/ui/button";
 import { getPostBySlug, BLOG_POSTS } from "@/data/blogPosts";
+import { usePageSeo, SITE_URL, SITE_LD } from "@/lib/seo";
 
 export default function BlogPost() {
   const { slug } = useParams();
   const post = getPostBySlug(slug);
+
+  usePageSeo({
+    title: post?.title,
+    description: post?.excerpt,
+    path: `/blog/${slug}`,
+    type: "article",
+    jsonLd: post
+      ? {
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          "headline": post.title,
+          "description": post.excerpt,
+          "datePublished": post.date,
+          "inLanguage": "ar",
+          "articleSection": post.category,
+          "keywords": post.tags.join(", "),
+          "author": { "@id": SITE_LD.founder["@id"] },
+          "publisher": { "@id": SITE_LD.org["@id"] },
+          "url": `${SITE_URL}/blog/${post.slug}`,
+          "mainEntityOfPage": { "@type": "WebPage", "@id": `${SITE_URL}/blog/${post.slug}` },
+        }
+      : undefined,
+  });
 
   if (!post) {
     return (

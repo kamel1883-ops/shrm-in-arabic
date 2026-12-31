@@ -1,0 +1,26 @@
+User-agent: *
+Allow: /
+
+# صفحات خاصة بالطلاب (يلزمها تسجيل دخول) — لا حاجة لفهرستها
+Disallow: /dashboard
+Disallow: /course/
+Disallow: /exam/
+Disallow: /flashcards
+Disallow: /progress-report
+Disallow: /certification-guide
+Disallow: /certificate
+Disallow: /course-outline
+Disallow: /books
+Disallow: /resource-library
+Disallow: /profile
+Disallow: /notifications
+Disallow: /checkout/
+Disallow: /owner-portal
+Disallow: /owner
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /enrollment-success
+
+Sitemap: https://shrm-in-arabic.base44.app/sitemap.xml

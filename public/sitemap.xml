@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://shrm-in-arabic.base44.app/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shrm-in-arabic.base44.app/" />
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://shrm-in-arabic.base44.app/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shrm-in-arabic.base44.app/" />
+  </url>
+  <url>
+    <loc>https://shrm-in-arabic.base44.app/courses</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shrm-in-arabic.base44.app/courses" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shrm-in-arabic.base44.app/courses" />
+  </url>
+  <url>
+    <loc>https://shrm-in-arabic.base44.app/instructor-about</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shrm-in-arabic.base44.app/instructor-about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shrm-in-arabic.base44.app/instructor-about" />
+  </url>
+  <url>
+    <loc>https://shrm-in-arabic.base44.app/verify</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shrm-in-arabic.base44.app/verify" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shrm-in-arabic.base44.app/verify" />
+  </url>
+  <url>
+    <loc>https://shrm-in-arabic.base44.app/blog</loc>
+    <lastmod>2026-07-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://shrm-in-arabic.base44.app/blog" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shrm-in-arabic.base44.app/blog" />
+  </url>
+  <url>
+    <loc>https://shrm-in-arabic.base44.app/blog/shrm-cp-complete-guide</loc>
+    <lastmod>2026-07-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shrm-in-arabic.base44.app/blog/shrm-cp-vs-scp</loc>
+    <lastmod>2026-07-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shrm-in-arabic.base44.app/blog/last-30-days-prep</loc>
+    <lastmod>2026-06-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shrm-in-arabic.base44.app/blog/scenario-questions-strategy</loc>
+    <lastmod>2026-06-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shrm-in-arabic.base44.app/blog/exam-structure-breakdown</loc>
+    <lastmod>2026-06-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shrm-in-arabic.base44.app/blog/core-competencies</loc>
+    <lastmod>2026-05-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>

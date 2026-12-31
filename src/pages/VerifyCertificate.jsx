@@ -5,6 +5,7 @@ import CertificateCard from "@/components/CertificateCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { verifyCertificate, normalizeCertNo, formatGregorianDate } from "@/lib/certificates";
+import { usePageSeo, SITE_URL, SITE_LD } from "@/lib/seo";
 import { ShieldCheck, ShieldAlert, Search, Loader2, GraduationCap, ArrowLeft, Home, BadgeCheck, User } from "lucide-react";
 
 /**
@@ -17,6 +18,21 @@ export default function VerifyCertificate() {
   const navigate = useNavigate();
   const [query, setQuery] = useState(certNo || "");
   const [loading, setLoading] = useState(false);
+
+  usePageSeo({
+    title: "التحقق من صحة شهادة الإكمال",
+    description: "أدخل رقم الشهادة أو امسح رمز QR للتحقق من صحة شهادة الإكمال الصادرة من منصة شرم بالعربي: حالة الشهادة واسم الطالب ونوعها والدرجة وتاريخ الإصدار وصورة الشهادة.",
+    path: "/verify",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "التحقق من صحة شهادة الإكمال — شرم بالعربي",
+      "url": `${SITE_URL}/verify`,
+      "inLanguage": "ar",
+      "isPartOf": { "@id": SITE_LD.website["@id"] },
+      "about": { "@type": "EducationalOccupationalCredential", "name": "شهادة إكمال برنامج التحضير لشهادة SHRM-CP / SHRM-SCP" },
+    },
+  });
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
 

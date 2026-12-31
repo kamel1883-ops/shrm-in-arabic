@@ -17,6 +17,7 @@ import Testimonials from "@/components/landing/Testimonials";
 import Faq from "@/components/landing/Faq";
 import CTA from "@/components/landing/CTA";
 import Footer from "@/components/landing/Footer";
+import { usePageSeo } from "@/lib/seo";
 
 const NAV_LINKS = [
   { to: "/courses", label: "الدورات" },
@@ -36,6 +37,7 @@ const MOBILE_LINKS = [
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  usePageSeo({ path: "/" });
   return (
     <div className="min-h-screen bg-[#f4f7fb] font-body text-slate-800" dir="rtl">
       <header className="bg-white/95 border-b border-slate-200 sticky top-0 z-50 backdrop-blur">

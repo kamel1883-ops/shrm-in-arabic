@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useLocalizedPrice, formatLocalizedPrice, COURSE_PRICES_SAR } from "@/utils/currency";
 import { fetchPaidEnrollments, activeEnrollments, expiredEnrollments, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
+import { usePageSeo, SITE_URL, SITE_LD } from "@/lib/seo";
 
 // SHRM Learning System 2025 — Official Structure
 const SHRM_BOOKS = [
@@ -76,6 +77,29 @@ export default function Courses() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [activeTab, setActiveTab] = useState("SHRM-CP");
+
+  usePageSeo({
+    title: "دورات التحضير لامتحان SHRM-CP و SHRM-SCP بالعربي",
+    description: "دورات شرم بالعربي للتحضير لامتحانَي SHRM-CP و SHRM-SCP بالعربي: دورة شاملة بدروس فيديو وكتب علمية وفلاش كاردز، ومحاكاة امتحان كاملة بـ10 اختبارات (134 سؤالاً و220 دقيقة لكل اختبار) مع امتحان نهائي وشهادة إكمال.",
+    path: "/courses",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "دورات التحضير لامتحان SHRM-CP و SHRM-SCP بالعربي",
+      "url": `${SITE_URL}/courses`,
+      "inLanguage": "ar",
+      "isPartOf": { "@id": SITE_LD.website["@id"] },
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": [
+          { "@type": "Course", "name": "دورة تحضير SHRM-CP الشاملة بالعربي", "url": `${SITE_URL}/courses`, "provider": { "@id": SITE_LD.org["@id"] } },
+          { "@type": "Course", "name": "محاكاة امتحان SHRM-CP بالعربي", "url": `${SITE_URL}/courses`, "provider": { "@id": SITE_LD.org["@id"] } },
+          { "@type": "Course", "name": "دورة تحضير SHRM-SCP الشاملة بالعربي", "url": `${SITE_URL}/courses`, "provider": { "@id": SITE_LD.org["@id"] } },
+          { "@type": "Course", "name": "محاكاة امتحان SHRM-SCP بالعربي", "url": `${SITE_URL}/courses`, "provider": { "@id": SITE_LD.org["@id"] } },
+        ],
+      },
+    },
+  });
 
   useEffect(() => {
     loadData();
