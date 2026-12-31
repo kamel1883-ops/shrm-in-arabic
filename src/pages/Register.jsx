@@ -10,7 +10,7 @@ import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import { toast } from "@/components/ui/use-toast";
 import { safeReturnTo } from "@/lib/authReturnTo";
-import { NAME_RULE_HINT, normalizeFullName, isFourPartName, ensureStudentCode, lockedNamePatch } from "@/lib/studentName";
+import { NAME_RULE_HINT, normalizeFullName, isFourPartName } from "@/lib/studentName";
 
 export default function Register() {
   const [fullName, setFullName] = useState("");
@@ -87,10 +87,11 @@ export default function Register() {
         return;
       }
 
-      // حفظ الاسم الرباعي مرة واحدة وقفله + إنشاء الرمز المرجعي الفريد للطالب
+      // حفظ الاسم الرباعي مرة واحدة وقفله + إنشاء الرمز المرجعي الفريد للطالب (من الخادم)
       try {
-        const code = await ensureStudentCode(me);
-        await base44.auth.updateMe(lockedNamePatch(cleanName, code));
+        if (!isFourPartName(me.full_name)) {
+          await base44.functions.invoke("updateStudentName", { full_name: cleanName });
+        }
       } catch (saveErr) {
         console.error("Failed to save student name:", saveErr);
       }

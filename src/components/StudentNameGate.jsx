@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UserCheck, Loader2, AlertTriangle } from "lucide-react";
 import { CONTACT_EMAIL } from "@/data/brand";
-import { NAME_RULE_HINT, normalizeFullName, isFourPartName, ensureStudentCode, lockedNamePatch } from "@/lib/studentName";
+import { NAME_RULE_HINT, normalizeFullName, isFourPartName } from "@/lib/studentName";
 
 /**
  * إكمال الاسم الرباعي للطلاب القدامى أو حسابات Google التي لا تحمل اسماً رباعياً.
@@ -26,16 +26,18 @@ export default function StudentNameGate({ user, onSaved }) {
     }
     setSaving(true);
     try {
-      if (user?.name_locked || user?.name_change_used) {
-        setError(`تم استخدام تعديل الاسم من قبل. تواصل مع الإدارة على ${CONTACT_EMAIL}.`);
-        setSaving(false);
+      if (isFourPartName(user?.full_name)) {
+        setError(`الاسم معتمد ومقفل ولا يمكن تعديله من الحساب. لأي تعديل تواصل مع الإدارة على ${CONTACT_EMAIL}.`);
         return;
       }
-      const code = await ensureStudentCode(user);
-      await base44.auth.updateMe(lockedNamePatch(clean, code));
+      const res = await base44.functions.invoke("updateStudentName", { full_name: clean });
+      if (res?.data?.error) {
+        setError(res.data.error);
+        return;
+      }
       if (onSaved) onSaved(clean);
     } catch (err) {
-      setError(err.message || "تعذّر حفظ الاسم. حاول مرة أخرى.");
+      setError(err?.response?.data?.error || err.message || "تعذّر حفظ الاسم. حاول مرة أخرى.");
     } finally {
       setSaving(false);
     }
