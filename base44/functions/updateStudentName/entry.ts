@@ -2,7 +2,8 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 
 /**
  * اعتماد الاسم الرباعي للطالب (مرة واحدة فقط) بشكل آمن من الخادم:
- *  - يسمح بالحفظ فقط إذا كان الاسم الحالي غير رباعي (حساب جديد / حساب قديم / محاولة سابقة لم تُحفظ).
+ *  - يُحفظ الاسم في كيان StudentProfile (المصدر الرسمي للاسم) وفي حقل User المخصص كنسخة إضافية.
+ *  - يُسمح بالحفظ فقط إذا لم يكن هناك اسم رباعي معتمد مسبقاً (حساب جديد / حساب قديم / محاولة سابقة لم تُحفظ).
  *  - بعد حفظ الاسم الرباعي يصبح الاسم مقفلاً ولا يمكن تعديله من الحساب إطلاقاً.
  *  - يولّد الرمز المرجعي الفريد للطالب إن لم يكن موجوداً.
  *  - يحدّث اسم الطالب في شهاداته الحالية إن وُجدت.
@@ -43,11 +44,18 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({ error: 'اكتب الاسم الرباعي كاملاً (أربعة أسماء على الأقل، بدون أرقام).' }, { status: 400 });
     }
 
-    const current = await base44.asServiceRole.entities.User.get(authUser.id).catch(() => authUser);
-    const existingName = normalizeFullName(current?.student_name);
+    const [profiles, userRecord] = await Promise.all([
+      base44.asServiceRole.entities.StudentProfile.filter({ user_id: authUser.id }).catch(() => []),
+      base44.asServiceRole.entities.User.get(authUser.id).catch(() => authUser),
+    ]);
+    const profile = Array.isArray(profiles) ? profiles[0] : null;
+
+    const existingApproved =
+      normalizeFullName(profile?.student_name) ||
+      normalizeFullName(userRecord?.student_name);
 
     // الاسم الرباعي المعتمد لا يُعدّل أبداً من الحساب
-    if (isFourPartName(existingName)) {
+    if (isFourPartName(existingApproved)) {
       return Response.json(
         { error: 'الاسم معتمد ومقفل ولا يمكن تعديله من الحساب. لأي تعديل تواصل مع الإدارة على info@shrm-in-arabic.com.' },
         { status: 409 },
@@ -55,7 +63,10 @@ export default async function(req: Request): Promise<Response> {
     }
 
     // الرمز المرجعي الفريد
-    let studentCode = current?.student_code || '';
+    let studentCode =
+      profile?.student_code ||
+      userRecord?.student_code ||
+      '';
     if (!studentCode) {
       studentCode = generateStudentCode();
       for (let i = 0; i < 5; i++) {
@@ -66,13 +77,31 @@ export default async function(req: Request): Promise<Response> {
     }
 
     const now = new Date().toISOString();
+    const profileData = {
+      user_id: authUser.id,
+      email: userRecord?.email || authUser.email || '',
+      student_name: fullName,
+      student_code: studentCode,
+      name_locked: true,
+      name_change_used: true,
+      name_updated_at: now,
+    };
+
+    // المصدر الرسمي: كيان StudentProfile (إنشاء أو تحديث السجل الوحيد للطالب)
+    if (profile?.id) {
+      await base44.asServiceRole.entities.StudentProfile.update(profile.id, profileData);
+    } else {
+      await base44.asServiceRole.entities.StudentProfile.create(profileData);
+    }
+
+    // نسخة إضافية على حقول المستخدم المخصصة (لا تشمل full_name لأنه محمي في Base44)
     await base44.asServiceRole.entities.User.update(authUser.id, {
       student_name: fullName,
       student_code: studentCode,
       name_locked: true,
       name_change_used: true,
       name_updated_at: now,
-    });
+    }).catch(() => {});
 
     // توحيد اسم الشهادة مع الاسم الرباعي المعتمد
     const certs = await base44.asServiceRole.entities.Certificate.filter({ user_id: authUser.id }).catch(() => []);
@@ -82,7 +111,7 @@ export default async function(req: Request): Promise<Response> {
       }
     }
 
-    return Response.json({ ok: true, full_name: fullName, student_code: studentCode });
+    return Response.json({ ok: true, full_name: fullName, student_code: studentCode, saved_at: now });
   } catch (error) {
     console.error('Update student name error:', error.message);
     return Response.json({ error: 'تعذّر حفظ الاسم. حاول مرة أخرى.' }, { status: 500 });

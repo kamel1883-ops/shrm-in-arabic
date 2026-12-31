@@ -1,0 +1,33 @@
+{
+  "name": "StudentProfile",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "student_name": {
+      "type": "string"
+    },
+    "student_code": {
+      "type": "string"
+    },
+    "name_locked": {
+      "type": "boolean",
+      "default": false
+    },
+    "name_change_used": {
+      "type": "boolean",
+      "default": false
+    },
+    "name_updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "user_id"
+  ]
+}

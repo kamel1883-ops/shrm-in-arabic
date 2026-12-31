@@ -5,7 +5,7 @@ import SHRMLogo from "@/components/SHRMLogo";
 import { LayoutDashboard, Zap, BookOpen, ListTree, BarChart3, Award, GraduationCap, Library, User, Bell, LogOut, Store, Home, Menu, X, AlertTriangle } from "lucide-react";
 import { fetchPaidEnrollments, expiredEnrollments, activeEnrollments, formatExpiryDate, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
 import StudentNameGate from "@/components/StudentNameGate";
-import { getStudentName } from "@/lib/studentName";
+import { getStudentName, getMyStudentProfile } from "@/lib/studentName";
 
 
 const NAV = [
@@ -26,6 +26,7 @@ export default function StudentLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [expired, setExpired] = useState([]);
   const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -39,6 +40,8 @@ export default function StudentLayout() {
         const u = await base44.auth.me().catch(() => null);
         if (!u) return;
         if (alive) setUser(u);
+        const prof = await getMyStudentProfile(u).catch(() => null);
+        if (alive) setProfile(prof);
         const enrs = await fetchPaidEnrollments(u);
         const exp = expiredEnrollments(enrs);
         const act = activeEnrollments(enrs);
@@ -158,8 +161,8 @@ export default function StudentLayout() {
               </Link>
             </div>
           )}
-          {user && user.role !== "admin" && !getStudentName(user) ? (
-            <StudentNameGate user={user} onSaved={() => window.location.reload()} />
+          {user && user.role !== "admin" && !getStudentName(user, profile) ? (
+            <StudentNameGate user={user} profile={profile} onSaved={() => window.location.reload()} />
           ) : (
             <Outlet />
           )}

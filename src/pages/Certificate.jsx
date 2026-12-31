@@ -6,7 +6,7 @@ import CertificateCard from "@/components/CertificateCard";
 import { GraduationCap, Printer, Clock, ArrowLeft, Lock, CheckCircle2, Award } from "lucide-react";
 import { PASS_SCORE, FINAL_EXAM_NUMBER } from "@/lib/certificates";
 import { fetchPaidEnrollments, activeEnrollments, expiredEnrollments, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
-import { isFourPartName, getStudentName } from "@/lib/studentName";
+import { isFourPartName, getStudentName, getMyStudentProfile } from "@/lib/studentName";
 import { getTrainingCompletion } from "@/lib/courseCompletion";
 
 /**
@@ -16,6 +16,7 @@ import { getTrainingCompletion } from "@/lib/courseCompletion";
  */
 export default function Certificate() {
   const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [courses, setCourses] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [expired, setExpired] = useState([]);
@@ -28,6 +29,10 @@ export default function Certificate() {
       try {
         const u = await base44.auth.me().catch(() => null);
         setUser(u);
+        if (u) {
+          const prof = await getMyStudentProfile(u).catch(() => null);
+          setProfile(prof);
+        }
         const allCourses = await base44.entities.Course.filter({ is_active: true }).catch(() => []);
         setCourses(allCourses || []);
         if (u) {
@@ -124,7 +129,7 @@ export default function Certificate() {
 
       {/* الشهادات الصادرة */}
       {earnedCerts.map((cert) => {
-        const approvedName = getStudentName(user);
+        const approvedName = getStudentName(user, profile);
         const displayCert = (!isFourPartName(cert.student_name) && approvedName)
           ? { ...cert, student_name: approvedName }
           : cert;

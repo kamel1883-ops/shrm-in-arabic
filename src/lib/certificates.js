@@ -1,5 +1,5 @@
 import { base44 } from "@/api/base44Client";
-import { isFourPartName, getStudentName } from "@/lib/studentName";
+import { isFourPartName, getStudentName, resolveStudentName } from "@/lib/studentName";
 
 // التوقيعات الثابتة الظاهرة على كل شهادة إكمال
 export const SIGNATORIES = {
@@ -91,7 +91,7 @@ export async function issueCertificate({ user, certType, courseId, score, examNu
   if (Array.isArray(existing) && existing.length > 0) {
     let cert = existing.sort((a, b) => new Date(a.issued_at || a.created_date) - new Date(b.issued_at || b.created_date))[0];
     // ترقية اسم الشهادة القديم إلى الاسم الرباعي المعتمد للطالب
-    const approved = getStudentName(user);
+    const approved = await resolveStudentName(user);
     if (!isFourPartName(cert.student_name) && approved) {
       try {
         await base44.entities.Certificate.update(cert.id, { student_name: approved });
@@ -107,7 +107,7 @@ export async function issueCertificate({ user, certType, courseId, score, examNu
     if (!Array.isArray(clash) || clash.length === 0) break;
     certificateNo = generateCertificateNo(certType);
   }
-  const studentName = getStudentName(user) || (user.full_name || "").trim() || (user.email || "").split("@")[0] || "الطالب";
+  const studentName = (await resolveStudentName(user)) || getStudentName(user) || (user.full_name || "").trim() || (user.email || "").split("@")[0] || "الطالب";
   const record = {
     user_id: user.id,
     user_email: user.email || "",

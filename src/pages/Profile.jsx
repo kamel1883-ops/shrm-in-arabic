@@ -3,10 +3,11 @@ import { base44 } from "@/api/base44Client";
 import { Loader2, LogOut, Lock, BadgeCheck, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CONTACT_EMAIL } from "@/data/brand";
-import { ensureStudentCode, getStudentName, NAME_LOCK_NOTE } from "@/lib/studentName";
+import { ensureStudentCode, getStudentName, getMyStudentProfile, NAME_LOCK_NOTE } from "@/lib/studentName";
 
 export default function Profile() {
   const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [studentCode, setStudentCode] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -16,7 +17,9 @@ export default function Profile() {
     try {
       const u = await base44.auth.me();
       setUser(u);
-      setStudentCode(await ensureStudentCode(u));
+      const prof = await getMyStudentProfile(u).catch(() => null);
+      setProfile(prof);
+      setStudentCode(await ensureStudentCode(u, prof));
     } catch { /* تجاهل */ }
     setLoading(false);
   }
@@ -31,7 +34,7 @@ export default function Profile() {
 
   if (!user) return <p className="text-center text-gray-500 py-20">تعذّر تحميل بيانات الحساب</p>;
 
-  const approvedName = getStudentName(user);
+  const approvedName = getStudentName(user, profile);
   const nameValid = !!approvedName;
   const nameLocked = nameValid;
   const displayName = approvedName || user.full_name || "بدون اسم بعد";

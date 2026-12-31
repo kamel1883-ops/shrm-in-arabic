@@ -12,11 +12,14 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({ error: 'Forbidden — owner only' }, { status: 403 });
     }
 
-    const [enrollments, courses, users] = await Promise.all([
+    const [enrollments, courses, users, profiles] = await Promise.all([
       base44.asServiceRole.entities.Enrollment.filter({ payment_status: 'paid' }, '-enrolled_at', 500),
       base44.asServiceRole.entities.Course.filter({}),
       base44.asServiceRole.entities.User.list(),
+      base44.asServiceRole.entities.StudentProfile.list().catch(() => []),
     ]);
+    const profileByUser: Record<string, any> = {};
+    (profiles || []).forEach((p: any) => { if (p?.user_id) profileByUser[p.user_id] = p; });
 
     const courseMap = {};
     courses.forEach(c => { courseMap[c.id] = c; });
@@ -56,7 +59,8 @@ export default async function(req: Request): Promise<Response> {
       breakdown,
       customers: Object.values(customers).map(c => {
         const u = userByEmail[(c.email || '').trim().toLowerCase()];
-        return { ...c, name: u?.student_name || u?.full_name || '', student_code: u?.student_code || '' };
+        const p = u?.id ? profileByUser[u.id] : null;
+        return { ...c, name: p?.student_name || u?.student_name || u?.full_name || '', student_code: p?.student_code || u?.student_code || '' };
       }),
       total_users: users.length,
     });

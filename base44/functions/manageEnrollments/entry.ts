@@ -24,11 +24,14 @@ export default async function(req: Request): Promise<Response> {
     const action = body.action || 'list';
 
     if (action === 'list') {
-      const [pending, courses, users] = await Promise.all([
+      const [pending, courses, users, profiles] = await Promise.all([
         base44.asServiceRole.entities.Enrollment.filter({ payment_status: 'pending' }, '-created_date', 200),
         base44.asServiceRole.entities.Course.filter({}),
         base44.asServiceRole.entities.User.list().catch(() => []),
+        base44.asServiceRole.entities.StudentProfile.list().catch(() => []),
       ]);
+      const profileByUser: Record<string, any> = {};
+      (profiles || []).forEach((p: any) => { if (p?.user_id) profileByUser[p.user_id] = p; });
       const courseMap: Record<string, any> = {};
       (courses || []).forEach((c: any) => { courseMap[c.id] = c; });
       const userByEmail: Record<string, any> = {};
@@ -39,11 +42,12 @@ export default async function(req: Request): Promise<Response> {
       const requests = (pending || []).map((e: any) => {
         const c = courseMap[e.course_id];
         const u = userByEmail[(e.customer_email || '').trim().toLowerCase()];
+        const p = u?.id ? profileByUser[u.id] : null;
         return {
           id: e.id,
           customer_email: e.customer_email || '',
-          student_name: u?.student_name || u?.full_name || '',
-          student_code: u?.student_code || '',
+          student_name: p?.student_name || u?.student_name || u?.full_name || '',
+          student_code: p?.student_code || u?.student_code || '',
           course_id: e.course_id,
           course_title: c?.title || '',
           certificate_type: c?.certificate_type || '',

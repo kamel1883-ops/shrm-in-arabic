@@ -24,15 +24,33 @@ export function isFourPartName(name) {
 
 /**
  * الاسم المعتمد للطالب:
- *  - `student_name` حقل مخصص يُحفظ من الخادم بعد اعتماد الاسم الرباعي (Base44 لا يسمح بتعديل full_name).
- *  - وإذا كان full_name القديم رباعياً أصلاً (حساب قديم/Google) يُعتد به أيضاً.
+ *  - `student_name` في كيان StudentProfile هو المصدر الرسمي (يُحفظ من الخادم بعد اعتماد الاسم).
+ *  - وإذا كان حقل User المخصص أو full_name القديم رباعياً أصلاً يُعتد به أيضاً.
  *  - يرجع "" إذا لم يكن هناك اسم رباعي معتمد بعد (فتظهر شاشة إكمال الاسم).
  */
-export function getStudentName(user) {
+export function getStudentName(user, profile = null) {
+  const fromProfile = normalizeFullName(profile?.student_name);
+  if (isFourPartName(fromProfile)) return fromProfile;
   const saved = normalizeFullName(user?.student_name);
   if (isFourPartName(saved)) return saved;
   const legacy = normalizeFullName(user?.full_name);
   if (isFourPartName(legacy)) return legacy;
+  return "";
+}
+
+/** جلب ملف الطالب (StudentProfile) الخاص بالمستخدم الحالي. */
+export async function getMyStudentProfile(user) {
+  if (!user?.id) return null;
+  const list = await base44.entities.StudentProfile.filter({ user_id: user.id }).catch(() => []);
+  return Array.isArray(list) && list.length > 0 ? list[0] : null;
+}
+
+/** الاسم الرباعي المعتمد (بجلب الملف أولاً) — للاستخدام في الشهادات. */
+export async function resolveStudentName(user) {
+  if (!user?.id) return "";
+  const profile = await getMyStudentProfile(user);
+  const name = getStudentName(user, profile);
+  if (name) return name;
   return "";
 }
 
@@ -44,18 +62,19 @@ export function generateStudentCode() {
 }
 
 /** إرجاع الرمز المرجعي الفريد للطالب، وإنشاؤه وحفظه إن لم يكن موجوداً. */
-export async function ensureStudentCode(user) {
-  if (user?.student_code) return user.student_code;
-  let code = generateStudentCode();
+export async function ensureStudentCode(user, profile = null) {
+  const code = profile?.student_code || user?.student_code;
+  if (code) return code;
+  let generated = generateStudentCode();
   for (let i = 0; i < 5; i++) {
-    const clash = await base44.entities.User.filter({ student_code: code }).catch(() => []);
+    const clash = await base44.entities.StudentProfile.filter({ student_code: generated }).catch(() => []);
     if (!Array.isArray(clash) || clash.length === 0) break;
-    code = generateStudentCode();
+    generated = generateStudentCode();
   }
   try {
-    await base44.auth.updateMe({ student_code: code });
+    await base44.auth.updateMe({ student_code: generated });
   } catch (e) {
     console.error(e);
   }
-  return code;
+  return generated;
 }

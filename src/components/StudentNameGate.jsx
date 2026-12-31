@@ -5,13 +5,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UserCheck, Loader2, AlertTriangle } from "lucide-react";
 import { CONTACT_EMAIL } from "@/data/brand";
-import { NAME_RULE_HINT, normalizeFullName, isFourPartName, getStudentName } from "@/lib/studentName";
+import { NAME_RULE_HINT, normalizeFullName, isFourPartName, getStudentName, getMyStudentProfile } from "@/lib/studentName";
 
 /**
  * إكمال الاسم الرباعي للطلاب القدامى أو حسابات Google التي لا تحمل اسماً رباعياً.
  * يُسمح بحفظ الاسم مرة واحدة فقط ثم يُقفل نهائياً.
  */
-export default function StudentNameGate({ user, onSaved }) {
+export default function StudentNameGate({ user, profile, onSaved }) {
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -26,16 +26,24 @@ export default function StudentNameGate({ user, onSaved }) {
     }
     setSaving(true);
     try {
-      if (getStudentName(user)) {
+      if (getStudentName(user, profile)) {
         setError(`الاسم معتمد ومقفل ولا يمكن تعديله من الحساب. لأي تعديل تواصل مع الإدارة على ${CONTACT_EMAIL}.`);
         return;
       }
       const res = await base44.functions.invoke("updateStudentName", { full_name: clean });
-      if (res?.data?.error) {
-        setError(res.data.error);
+      const payload = res?.data ?? res;
+      if (payload?.error) {
+        setError(payload.error);
         return;
       }
-      if (onSaved) onSaved(clean);
+      // تحقق فعلي من أن الاسم أصبح محفوظاً وقابلاً للقراءة قبل إغلاق الشاشة
+      const prof = await getMyStudentProfile(user).catch(() => null);
+      const savedName = getStudentName({ ...user, student_name: payload?.full_name || user?.student_name }, prof);
+      if (!savedName) {
+        setError(`لم يتم حفظ الاسم في الحساب. حاول مرة أخرى، وإن استمرت المشكلة تواصل مع الإدارة على ${CONTACT_EMAIL}.`);
+        return;
+      }
+      if (onSaved) onSaved(savedName);
     } catch (err) {
       setError(err?.response?.data?.error || err.message || "تعذّر حفظ الاسم. حاول مرة أخرى.");
     } finally {

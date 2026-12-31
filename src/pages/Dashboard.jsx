@@ -7,10 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import {
   fetchPaidEnrollments, activeEnrollments, expiredEnrollments, formatExpiryDate, SUBSCRIPTION_MONTHS,
 } from "@/lib/enrollment";
-import { ensureStudentCode, getStudentName } from "@/lib/studentName";
+import { ensureStudentCode, getStudentName, getMyStudentProfile } from "@/lib/studentName";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [enrollments, setEnrollments] = useState([]);
   const [courses, setCourses] = useState([]);
   const [progress, setProgress] = useState([]);
@@ -23,7 +24,9 @@ export default function Dashboard() {
     try {
       const u = await base44.auth.me();
       setUser(u);
-      ensureStudentCode(u).then((code) => { if (code) setStudentCode(code); }).catch(() => {});
+      const prof = await getMyStudentProfile(u).catch(() => null);
+      setProfile(prof);
+      ensureStudentCode(u, prof).then((code) => { if (code) setStudentCode(code); }).catch(() => {});
       const [enrs, allCourses, prog] = await Promise.all([
         fetchPaidEnrollments(u),
         base44.entities.Course.filter({ is_active: true }),
@@ -68,7 +71,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-8" dir="rtl">
       <div>
-        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#0a1f56] mb-1">أهلاً، {getStudentName(user) || "طالب"} 👋</h1>
+        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#0a1f56] mb-1">أهلاً، {getStudentName(user, profile) || "طالب"} 👋</h1>
         <p className="text-slate-500 text-sm">دوراتك المشتراة — كل ما تبنيه يظهر هنا. مدة الاشتراك {SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل.</p>
         {studentCode && (
           <p className="text-xs text-slate-500 mt-2">
