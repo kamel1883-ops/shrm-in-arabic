@@ -69,8 +69,8 @@ export default function AboutInstructor() {
               </h3>
               <div className="space-y-4">
                 {FOUNDER_BOOKS.map((b) => (
-                  <div key={b.cert}>
-                    <p className="text-[#0a1f56] font-bold text-sm">مؤلف كتاب «{b.title}»</p>
+                  <div key={b.id}>
+                    <p className="text-[#0a1f56] font-bold text-sm">{b.label}</p>
                     <ul className="mt-2 space-y-1.5">
                       {b.parts.map((p) => (
                         <li key={p} className="flex items-start gap-2 text-slate-700 text-xs sm:text-sm leading-relaxed">

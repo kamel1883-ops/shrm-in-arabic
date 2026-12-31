@@ -25,5 +25,5 @@ export const JADARA_SYSTEMS = [
   },
 ];
 
-// بريد الإدارة لطلبات المؤلفات — يُترك فارغاً حتى يتم شراء الدومين والبريد
-export const CONTACT_EMAIL = "";
+// بريد الإدارة لطلبات المؤلفات
+export const CONTACT_EMAIL = "info@shrm-in-arabic.com";

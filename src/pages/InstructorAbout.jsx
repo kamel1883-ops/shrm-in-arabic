@@ -51,7 +51,7 @@ export default function InstructorAbout() {
             <b className="text-[#0a1f56]"> طالب دكتوراه في إحدى أفضل 100 جامعة في العالم</b>.
           </p>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-3">
-            وهو مؤسس منصة جدارة لإدارة الموارد البشرية، ومؤسس منصة جدارة للمحاسبة المالية، ومؤلف سلسلة الكتب العلمية العربية لشهادتي SHRM-CP وSHRM-SCP.
+            وهو مؤسس منصة جدارة لإدارة الموارد البشرية، ومؤسس منصة جدارة للمحاسبة المالية، ومؤلف سلسلة «الممارسة المهنية في إدارة الموارد البشرية» وسلسلة «القيادة الاستراتيجية وصناعة القرار في الموارد البشرية».
           </p>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
             الجمع بين التأهيل الأكاديمي والاعتمادات المهنية الدولية والخبرة العملية ينعكس مباشرة على محتوى المنصة:
@@ -85,8 +85,8 @@ export default function InstructorAbout() {
           </h2>
           <div className="grid sm:grid-cols-2 gap-4">
             {FOUNDER_BOOKS.map((b) => (
-              <div key={b.cert} className="rounded-xl border border-slate-200 bg-[#f4f7fb] p-4">
-                <p className="text-[#0a1f56] font-bold text-sm mb-2">مؤلف كتاب «{b.title}»</p>
+              <div key={b.id} className="rounded-xl border border-slate-200 bg-[#f4f7fb] p-4">
+                <p className="text-[#0a1f56] font-bold text-sm mb-2">{b.label}</p>
                 <ul className="space-y-1.5">
                   {b.parts.map((p) => (
                     <li key={p} className="flex items-start gap-2 text-slate-700 text-xs sm:text-sm leading-relaxed">
