@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { Loader2, RefreshCw, CheckCircle2, XCircle, Wallet, Clock, Ticket, Building2, CreditCard } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Loader2, RefreshCw, CheckCircle2, XCircle, Wallet, Clock, Ticket, Building2, CreditCard, UserPlus } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 
 const METHOD_LABEL = {
@@ -23,6 +25,11 @@ export default function OwnerApprovals() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
+  const [courses, setCourses] = useState([]);
+  const [manualEmail, setManualEmail] = useState("");
+  const [manualCourse, setManualCourse] = useState("");
+  const [manualNote, setManualNote] = useState("");
+  const [activating, setActivating] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -39,7 +46,38 @@ export default function OwnerApprovals() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+    base44.entities.Course.list().then((list) => {
+      const arr = Array.isArray(list) ? list : [];
+      setCourses(arr);
+      if (arr.length > 0) setManualCourse(arr[0].id);
+    }).catch(() => {});
+  }, [load]);
+
+  async function manualActivate(e) {
+    e.preventDefault();
+    if (!manualEmail.trim() || !manualCourse) return;
+    if (!confirm("تفعيل الاشتراك لهذا الطالب يدوياً؟")) return;
+    setActivating(true);
+    try {
+      const res = await base44.functions.invoke("manageEnrollments", {
+        action: "manual_activate",
+        email: manualEmail.trim(),
+        course_id: manualCourse,
+        note: manualNote,
+      });
+      if (res.data?.error) {
+        toast({ title: "تعذّر التفعيل", description: res.data.error, variant: "destructive" });
+      } else {
+        toast({ title: "تم تفعيل الاشتراك", description: `تم تفعيل الاشتراك للطالب ${manualEmail.trim()}` });
+        setManualEmail(""); setManualNote("");
+      }
+    } catch (err) {
+      toast({ title: "خطأ", description: err?.response?.data?.error || err.message, variant: "destructive" });
+    }
+    setActivating(false);
+  }
 
   async function review(id, action) {
     if (action === "reject" && !confirm("رفض طلب الاشتراك هذا؟")) return;
@@ -77,6 +115,34 @@ export default function OwnerApprovals() {
       </div>
 
       {error && <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-100 text-red-700 text-sm">{error}</div>}
+
+      {/* تفعيل يدوي مباشر لعميل موجود */}
+      <form onSubmit={manualActivate} className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 mb-6">
+        <div className="flex items-center gap-2 mb-3">
+          <UserPlus className="w-5 h-5 text-[#0a1f56]" />
+          <h3 className="font-heading font-bold text-slate-900">تفعيل اشتراك عميل يدوياً</h3>
+        </div>
+        <div className="grid sm:grid-cols-3 gap-3 mb-3">
+          <div className="space-y-1.5">
+            <Label className="text-xs text-slate-600">بريد الطالب (يجب أن يكون له حساب مسجّل)</Label>
+            <Input type="email" value={manualEmail} onChange={(e) => setManualEmail(e.target.value)} placeholder="student@example.com" dir="ltr" required className="h-11 bg-white border-slate-300" />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs text-slate-600">الدورة</Label>
+            <select value={manualCourse} onChange={(e) => setManualCourse(e.target.value)} className="w-full h-11 rounded-md bg-white border border-slate-300 text-slate-900 px-3 text-sm">
+              {courses.map((c) => (<option key={c.id} value={c.id}>{c.title}</option>))}
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs text-slate-600">ملاحظة (اختياري)</Label>
+            <Input type="text" value={manualNote} onChange={(e) => setManualNote(e.target.value)} placeholder="رقم الحوالة / ملاحظات" className="h-11 bg-white border-slate-300" />
+          </div>
+        </div>
+        <Button type="submit" disabled={activating || !courses.length} className="bg-[#0a1f56] hover:bg-[#12306f] text-white font-semibold">
+          {activating ? <Loader2 className="w-4 h-4 ml-1.5 animate-spin" /> : <UserPlus className="w-4 h-4 ml-1.5" />}
+          تفعيل الاشتراك الآن
+        </Button>
+      </form>
 
       {requests.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">

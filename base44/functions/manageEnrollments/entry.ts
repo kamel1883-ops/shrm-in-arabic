@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import { secrets } from 'base44:runtime';
-import { activateEnrollment, findValidCoupon } from '../../shared/enrollmentUtils.ts';
+import { activateEnrollment, calcExpiresAt, findValidCoupon } from '../../shared/enrollmentUtils.ts';
 
 /**
  * إدارة الموافقات المالية — للمالك فقط:
@@ -58,6 +58,38 @@ export default async function(req: Request): Promise<Response> {
         };
       });
       return Response.json({ requests });
+    }
+
+    // تفعيل يدوي مباشر من المالك: بريد طالب لديه حساب + الدورة
+    if (action === 'manual_activate') {
+      const email = String(body.email || '').trim().toLowerCase();
+      const courseId = body.course_id;
+      if (!email || !courseId) return Response.json({ error: 'بريد الطالب والدورة مطلوبان' }, { status: 400 });
+      const [users, course] = await Promise.all([
+        base44.asServiceRole.entities.User.list().catch(() => []),
+        base44.asServiceRole.entities.Course.get(courseId).catch(() => null),
+      ]);
+      if (!course) return Response.json({ error: 'الدورة غير موجودة' }, { status: 400 });
+      const student = (users || []).find((u: any) => (u.email || '').trim().toLowerCase() === email);
+      if (!student) {
+        return Response.json({ error: 'لا يوجد حساب طالب بهذا البريد. اطلب من الطالب إنشاء حساب أولاً باسمه الرباعي ثم أعد المحاولة.' }, { status: 404 });
+      }
+      const now = new Date().toISOString();
+      const created = await base44.asServiceRole.entities.Enrollment.create({
+        user_id: student.id,
+        customer_email: student.email,
+        course_id: courseId,
+        payment_status: 'paid',
+        payment_method: 'manual',
+        payment_note: String(body.note || '').slice(0, 300),
+        amount_due: 0,
+        currency: 'SAR',
+        enrolled_at: now,
+        expires_at: calcExpiresAt(now),
+        reviewed_at: now,
+        review_note: 'تفعيل يدوي من المالك',
+      });
+      return Response.json({ ok: true, enrollment: created });
     }
 
     if (action === 'approve' || action === 'reject') {
