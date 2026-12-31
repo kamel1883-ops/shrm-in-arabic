@@ -1,6 +1,6 @@
 import React from "react";
 import { Users, Calculator, ExternalLink } from "lucide-react";
-import { JADARA_SYSTEMS, JADARA_DOMAIN } from "@/data/brand";
+import { JADARA_SYSTEMS } from "@/data/brand";
 
 const ICONS = { hr: Users, finance: Calculator };
 
@@ -8,10 +8,10 @@ export default function Systems() {
   return (
     <section id="systems" className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
       <div className="text-center mb-10">
-        <p className="text-[#b0761a] text-sm font-semibold mb-2">أنظمتنا</p>
-        <h2 className="font-heading text-3xl md:text-4xl font-bold text-[#0a1f56] mb-3">منظومة جدارة — أنظمة عملية للموارد البشرية والمحاسبة</h2>
+        <p className="text-[#b0761a] text-sm font-semibold mb-2">مؤلفات المؤسس</p>
+        <h2 className="font-heading text-3xl md:text-4xl font-bold text-[#0a1f56] mb-3">نظاما جدارة</h2>
         <p className="text-slate-600 max-w-2xl mx-auto leading-relaxed">
-          إلى جانب «شرم بالعربي»، لدى المؤسس نظامان مستقلان: جدارة للموارد البشرية، وجدارة للمحاسبة المالية.
+          من مؤلفات مؤسس منصة «شرم بالعربي» التعليمية: نظام جدارة للموارد البشرية، ونظام جدارة للمحاسبة المالية.
         </p>
       </div>
 
@@ -40,13 +40,6 @@ export default function Systems() {
           );
         })}
       </div>
-
-      <p className="text-center text-xs text-slate-500 mt-5">
-        رابط الأنظمة:{" "}
-        <a href={JADARA_SYSTEMS[0].href} target="_blank" rel="noopener noreferrer" className="font-bold text-[#0a1f56] hover:text-[#b0761a] underline" dir="ltr">
-          {JADARA_DOMAIN}
-        </a>
-      </p>
     </section>
   );
 }
