@@ -3,12 +3,19 @@ import { isFourPartName, getStudentName, resolveStudentName } from "@/lib/studen
 
 // التوقيعات الثابتة الظاهرة على كل شهادة إكمال
 export const SIGNATORIES = {
-  vp: {
+  ceo: {
     nameAr: "كامل الشيخ",
     nameEn: "Kamel Al-Sheikh",
-    roleAr: "نائب الرئيس",
-    roleEn: "Vice President",
+    roleAr: "الرئيس التنفيذي",
+    roleEn: "Chief Executive Officer",
     credential: "SHRM-SCP Certified",
+  },
+  evp: {
+    nameAr: "محمد حامد التوم",
+    nameEn: "Mohammed Hamid Al-Toum",
+    roleAr: "نائب الرئيس التنفيذي",
+    roleEn: "Executive Vice President",
+    credential: "SHRM-SCP Candidate",
   },
   gm: {
     nameAr: "محمد المجتبي",

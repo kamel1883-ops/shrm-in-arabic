@@ -4,6 +4,7 @@ import React, { useId } from "react";
  * الأختام الرسمية للشهادة:
  *  - LogoSeal: ختم رقمي دائري بالهوية (كحلي وذهبي) يحمل شعار SHRM وشرم بالعربي.
  *  - RedSeal: ختم حراري أحمر بأسلوب الأختام الرسمية للسفارات (حبر أحمر دائري مسنّن).
+ *  - GreenSeal: ختم أخضر رسمي لنائب الرئيس التنفيذي.
  */
 
 export function LogoSeal({ size = 120, className = "", style = {} }) {
@@ -118,6 +119,64 @@ export function RedSeal({ size = 130, className = "", style = {} }) {
       <text x="110" y="147" textAnchor="middle" fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="9.5" fontWeight="600" letterSpacing="1.5" fill={RED}>ختم رسمي معتمد</text>
       <line x1="70" y1="155" x2="150" y2="155" stroke={RED} strokeWidth="1.4" />
       <text x="110" y="168" textAnchor="middle" fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="8.5" fontWeight="600" letterSpacing="1.6" fill={RED}>CERTIFIED · شرم بالعربي</text>
+    </svg>
+  );
+}
+
+export function GreenSeal({ size = 130, className = "", style = {} }) {
+  const uid = useId().replace(/:/g, "");
+  const arcTop = `greenTop-${uid}`;
+  const arcBottom = `greenBottom-${uid}`;
+  const GREEN = "#146c43";
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 220 220"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      direction="ltr"
+      className={className}
+      style={style}
+      role="img"
+      aria-label="ختم نائب الرئيس التنفيذي"
+    >
+      <defs>
+        <path id={arcTop} d="M 110,110 m -82,0 a 82,82 0 1,1 164,0" />
+        <path id={arcBottom} d="M 110,110 m -84,0 a 84,84 0 1,0 168,0" />
+      </defs>
+
+      {/* إطار مسنّن */}
+      <circle cx="110" cy="110" r="104" fill="none" stroke={GREEN} strokeWidth="8" strokeDasharray="3.2 4.4" opacity="0.9" />
+      <circle cx="110" cy="110" r="97" fill="none" stroke={GREEN} strokeWidth="3" opacity="0.95" />
+      <circle cx="110" cy="110" r="72" fill="none" stroke={GREEN} strokeWidth="2.4" />
+      <circle cx="110" cy="110" r="67" fill="none" stroke={GREEN} strokeWidth="1" opacity="0.8" />
+
+      {/* النص الدائري */}
+      <text fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="13.5" fontWeight="700" letterSpacing="3" fill={GREEN}>
+        <textPath href={`#${arcTop}`} startOffset="50%" textAnchor="middle">★ شرم بالعربي ★</textPath>
+      </text>
+      <text fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="10.5" fontWeight="600" letterSpacing="1.4" fill={GREEN}>
+        <textPath href={`#${arcBottom}`} startOffset="50%" textAnchor="middle">OFFICIAL SEAL · EXECUTIVE VICE PRESIDENT</textPath>
+      </text>
+
+      {/* النجمة الخماسية */}
+      <g transform="translate(110 82)">
+        <polygon
+          points="0,-24 5.6,-7.8 23,-7.4 9,3.6 14.2,20.4 0,10.4 -14.2,20.4 -9,3.6 -23,-7.4 -5.6,-7.8"
+          fill="none"
+          stroke={GREEN}
+          strokeWidth="2.6"
+          strokeLinejoin="round"
+        />
+        <circle cx="0" cy="1" r="4.2" fill={GREEN} />
+      </g>
+
+      {/* نص عربي داخل الختم */}
+      <text x="110" y="131" textAnchor="middle" fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="18" fontWeight="700" fill={GREEN}>نائب الرئيس</text>
+      <text x="110" y="148" textAnchor="middle" fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="14.5" fontWeight="700" fill={GREEN}>التنفيذي</text>
+      <line x1="76" y1="155" x2="144" y2="155" stroke={GREEN} strokeWidth="1.4" />
+      <text x="110" y="168" textAnchor="middle" fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="8.5" fontWeight="600" letterSpacing="1.2" fill={GREEN}>EVP · OFFICIAL SEAL</text>
     </svg>
   );
 }

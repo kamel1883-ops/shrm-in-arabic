@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import SHRMLogo from "@/components/SHRMLogo";
 import QRCode from "@/components/QRCode";
-import { LogoSeal, RedSeal } from "@/components/Stamp";
+import { LogoSeal, RedSeal, GreenSeal } from "@/components/Stamp";
 import {
   SIGNATORIES,
   formatGregorianDate,
@@ -25,10 +25,11 @@ function Corner({ pos }) {
 }
 
 /** نسخة الجوال (عمودية) من الشهادة — خطوط كبيرة تُقرأ على شاشة الهاتف. */
-function MobileCertificate({ studentName, certType, score, certNo, gregorian, verifyHost, verifyUrl, vp, gm }) {
+function MobileCertificate({ studentName, certType, score, certNo, gregorian, verifyHost, verifyUrl, ceo, evp, gm }) {
   const signatories = [
-    { data: vp, seal: <RedSeal size={68} />, rotate: -11 },
-    { data: gm, seal: <LogoSeal size={66} />, rotate: 7 },
+    { data: ceo, seal: <RedSeal size={54} />, rotate: -9 },
+    { data: evp, seal: <GreenSeal size={54} />, rotate: 4 },
+    { data: gm, seal: <LogoSeal size={52} />, rotate: 7 },
   ];
   return (
     <div
@@ -81,34 +82,34 @@ function MobileCertificate({ studentName, certType, score, certNo, gregorian, ve
           and passed the Final Examination with a score of {score}%.
         </p>
 
-        {/* التاريخ ورقم الشهادة */}
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1" style={{ fontSize: 11, color: "#475569" }}>
-          <span><b style={{ color: "#0a1f56" }}>تاريخ الإصدار:</b> <span style={{ direction: "ltr", display: "inline-block" }}>{gregorian}</span></span>
-          <span style={{ direction: "ltr" }}>Certificate No: <b style={{ color: "#0a1f56" }}>{normalizeCertNo(certNo)}</b></span>
-        </div>
-        <div className="mt-2 flex justify-center">
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 10.5, color: "#475569", border: "1px solid rgba(200,148,30,0.45)", background: "rgba(200,148,30,0.08)", borderRadius: 8, padding: "4px 10px" }}>
-            <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#b0761a" }} /> شهادة موثّقة — يمكن التحقق منها عبر الموقع
-          </span>
-        </div>
-
-        {/* الختمان فوق اسمي المسؤولين */}
-        <div className="mt-5 grid grid-cols-2 gap-3">
+        {/* الأختام وأسماء المسؤولين */}
+        <div className="mt-5 grid grid-cols-3 gap-2">
           {signatories.map(({ data: s, seal, rotate }, idx) => (
             <div key={idx} className="text-center">
-              <div style={{ height: 74, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <div style={{ height: 60, display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <div style={{ transform: `rotate(${rotate}deg)`, display: "flex", mixBlendMode: "multiply", opacity: 0.92 }}>{seal}</div>
               </div>
-              <div style={{ borderTop: "1.5px solid #94a3b8", paddingTop: 6 }}>
-                <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 16, fontWeight: 700, color: "#0a1f56", lineHeight: 1.3 }}>{s.nameAr}</div>
-                <div style={{ fontSize: 10.5, color: "#475569", marginTop: 2, lineHeight: 1.5 }}>{s.roleAr}</div>
-                <div style={{ fontSize: 9.5, color: "#64748b", direction: "ltr", lineHeight: 1.4 }}>{s.roleEn}</div>
-                <div style={{ display: "inline-block", marginTop: 5, fontSize: 9.5, fontWeight: 700, color: "#0a1f56", border: "1px solid rgba(10,31,86,0.25)", background: "rgba(10,31,86,0.05)", borderRadius: 999, padding: "2px 8px", direction: "ltr" }}>
+              <div style={{ borderTop: "1.5px solid #94a3b8", paddingTop: 5 }}>
+                <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 13, fontWeight: 700, color: "#0a1f56", lineHeight: 1.3 }}>{s.nameAr}</div>
+                <div style={{ fontSize: 8.8, color: "#475569", marginTop: 2, lineHeight: 1.45 }}>{s.roleAr}</div>
+                <div style={{ fontSize: 7.8, color: "#64748b", direction: "ltr", lineHeight: 1.35 }}>{s.roleEn}</div>
+                <div style={{ display: "inline-block", marginTop: 4, fontSize: 7.6, fontWeight: 700, color: "#0a1f56", border: "1px solid rgba(10,31,86,0.25)", background: "rgba(10,31,86,0.05)", borderRadius: 999, padding: "2px 6px", direction: "ltr" }}>
                   {s.credential}
                 </div>
               </div>
             </div>
           ))}
+        </div>
+
+        {/* تاريخ الإصدار ورقم الشهادة — أسفل الشهادة */}
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1" style={{ fontSize: 10, color: "#475569" }}>
+          <span><b style={{ color: "#0a1f56" }}>تاريخ الإصدار:</b> <span style={{ direction: "ltr", display: "inline-block" }}>{gregorian}</span></span>
+          <span style={{ direction: "ltr" }}>Certificate No: <b style={{ color: "#0a1f56" }}>{normalizeCertNo(certNo)}</b></span>
+        </div>
+        <div className="mt-2 flex justify-center">
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 9.5, color: "#475569", border: "1px solid rgba(200,148,30,0.45)", background: "rgba(200,148,30,0.08)", borderRadius: 8, padding: "3px 8px" }}>
+            <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#b0761a" }} /> شهادة موثّقة — يمكن التحقق منها عبر الموقع
+          </span>
         </div>
 
         {/* رمز QR للتحقق */}
@@ -131,7 +132,7 @@ function MobileCertificate({ studentName, certType, score, certNo, gregorian, ve
  * شهادة الإكمال الرسمية — A4 أفقية (1120×792) تتكيّف مع عرض الشاشة.
  * تحتوي: الشعار، اسم الطالب، نوع الشهادة، الدرجة، التاريخ، رقم الشهادة الفريد،
  * رمز QR مربع صغير بخلفية شفافة أسفل اليمين يفتح صفحة التحقق،
- * وتحت كل اسم ختمٌ رسمي ثم خط ثم الاسم والمنصب والمؤهل (بدون توقيعات).
+ * وثلاثة مسؤولين: تحت كل اسم ختمٌ رسمي ثم خط ثم الاسم والمنصب والمؤهل، والتاريخ ورقم الشهادة أسفلهم.
  */
 export default function CertificateCard({ certificate }) {
   const wrapRef = useRef(null);
@@ -171,8 +172,14 @@ export default function CertificateCard({ certificate }) {
   const issuedAt = certificate.issued_at || certificate.created_date;
   const score = Math.round(Number(certificate.score) || 0);
   const gregorian = formatGregorianDate(issuedAt);
-  const vp = SIGNATORIES.vp;
+  const ceo = SIGNATORIES.ceo;
+  const evp = SIGNATORIES.evp;
   const gm = SIGNATORIES.gm;
+  const signers = [
+    { data: ceo, seal: <RedSeal size={84} />, rotate: -9 },
+    { data: evp, seal: <GreenSeal size={84} />, rotate: 4 },
+    { data: gm, seal: <LogoSeal size={82} />, rotate: 7 },
+  ];
 
   return (
     <>
@@ -251,55 +258,40 @@ export default function CertificateCard({ certificate }) {
             </p>
           </div>
 
-          {/* الجزء السفلي: التوقيعات + التواريخ */}
-          <div style={{ marginTop: "auto", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 20 }}>
-            {/* ختم نائب الرئيس كامل الشيخ فوق الخط */}
-            <div style={{ textAlign: "center", width: 280 }}>
-              <div style={{ height: 96, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <div style={{ transform: "rotate(-11deg)", display: "flex", mixBlendMode: "multiply", opacity: 0.9 }}>
-                  <RedSeal size={90} />
+          {/* الجزء السفلي: الأختام والأسماء ثم التاريخ ورقم الشهادة */}
+          <div style={{ marginTop: "auto" }}>
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16 }}>
+              {signers.map(({ data: s, seal, rotate }, idx) => (
+                <div key={idx} style={{ textAlign: "center", flex: "1 1 0", minWidth: 0 }}>
+                  <div style={{ height: 84, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <div style={{ transform: `rotate(${rotate}deg)`, display: "flex", mixBlendMode: "multiply", opacity: 0.92 }}>{seal}</div>
+                  </div>
+                  <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 0, paddingTop: 7 }}>
+                    <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 19, fontWeight: 700, color: "#0a1f56", lineHeight: 1.25 }}>{s.nameAr}</div>
+                    <div style={{ fontSize: 11.5, color: "#475569", marginTop: 1, lineHeight: 1.4 }}>{s.roleAr} · {s.roleEn}</div>
+                    <div style={{ display: "inline-block", marginTop: 5, fontSize: 10.5, fontWeight: 700, color: "#0a1f56", border: "1px solid rgba(10,31,86,0.25)", background: "rgba(10,31,86,0.05)", borderRadius: 999, padding: "2px 10px", direction: "ltr" }}>
+                      {s.credential}
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 0, paddingTop: 8 }}>
-                <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 20, fontWeight: 700, color: "#0a1f56" }}>{vp.nameAr}</div>
-                <div style={{ fontSize: 12.5, color: "#475569", marginTop: 1 }}>{vp.roleAr} · {vp.roleEn}</div>
-                <div style={{ display: "inline-block", marginTop: 6, fontSize: 11.5, fontWeight: 700, color: "#0a1f56", border: "1px solid rgba(10,31,86,0.25)", background: "rgba(10,31,86,0.05)", borderRadius: 999, padding: "3px 12px", direction: "ltr" }}>
-                  {vp.credential}
-                </div>
-              </div>
+              ))}
             </div>
 
-            {/* التواريخ ورقم الشهادة */}
-            <div style={{ textAlign: "center", width: 280, paddingTop: 34 }}>
-              <div style={{ fontSize: 12.5, color: "#475569", lineHeight: 1.9 }}>
-                <div><b style={{ color: "#0a1f56" }}>تاريخ الإصدار:</b> <span style={{ direction: "ltr", display: "inline-block" }}>{gregorian}</span></div>
-                <div style={{ direction: "ltr", fontSize: 12, color: "#64748b", marginTop: 2 }}>Certificate No: <b style={{ color: "#0a1f56" }}>{normalizeCertNo(certNo)}</b></div>
-              </div>
-              <div style={{ marginTop: 14, display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, color: "#475569", border: "1px solid rgba(200,148,30,0.45)", background: "rgba(200,148,30,0.08)", borderRadius: 8, padding: "5px 10px" }}>
+            {/* تاريخ الإصدار ورقم الشهادة — أسفل الشهادة */}
+            <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "4px 18px", fontSize: 12.5, color: "#475569" }}>
+              <span><b style={{ color: "#0a1f56" }}>تاريخ الإصدار:</b> <span style={{ direction: "ltr", display: "inline-block" }}>{gregorian}</span></span>
+              <span style={{ color: "#cbd5e1" }}>•</span>
+              <span style={{ direction: "ltr", fontSize: 12, color: "#64748b" }}>Certificate No: <b style={{ color: "#0a1f56" }}>{normalizeCertNo(certNo)}</b></span>
+              <span style={{ color: "#cbd5e1" }}>•</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, color: "#475569", border: "1px solid rgba(200,148,30,0.45)", background: "rgba(200,148,30,0.08)", borderRadius: 8, padding: "4px 10px" }}>
                 <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#b0761a" }} />
                 شهادة موثّقة — يمكن التحقق منها عبر الموقع
-              </div>
-            </div>
-
-            {/* ختم المدير العام محمد المجتبي فوق الخط */}
-            <div style={{ textAlign: "center", width: 280 }}>
-              <div style={{ height: 96, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <div style={{ transform: "rotate(7deg)", display: "flex", mixBlendMode: "multiply", opacity: 0.95 }}>
-                  <LogoSeal size={88} />
-                </div>
-              </div>
-              <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 0, paddingTop: 8 }}>
-                <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 20, fontWeight: 700, color: "#0a1f56" }}>{gm.nameAr}</div>
-                <div style={{ fontSize: 12.5, color: "#475569", marginTop: 1 }}>{gm.roleAr} · {gm.roleEn}</div>
-                <div style={{ display: "inline-block", marginTop: 6, fontSize: 11.5, fontWeight: 700, color: "#0a1f56", border: "1px solid rgba(10,31,86,0.25)", background: "rgba(10,31,86,0.05)", borderRadius: 999, padding: "3px 12px", direction: "ltr" }}>
-                  {gm.credential}
-                </div>
-              </div>
+              </span>
             </div>
           </div>
 
           {/* التذييل */}
-          <div style={{ textAlign: "center", marginTop: 10, fontSize: 11.5, color: "#94a3b8", letterSpacing: 0.4 }}>
+          <div style={{ textAlign: "center", marginTop: 8, fontSize: 11, color: "#94a3b8", letterSpacing: 0.4 }}>
             شرم بالعربي · {verifyHost}
           </div>
         </div>
@@ -335,7 +327,8 @@ export default function CertificateCard({ certificate }) {
         gregorian={gregorian}
         verifyHost={verifyHost}
         verifyUrl={verifyUrl}
-        vp={vp}
+        ceo={ceo}
+        evp={evp}
         gm={gm}
       />
     </div>
