@@ -69,7 +69,7 @@ export default function SHRMLogo({ size = 40, showText = true, className = "" })
           <stop offset="0%" stopColor="#F7CE6A" />
           <stop offset="100%" stopColor="#C8941E" />
         </linearGradient>
-        <linearGradient id={arabic} x1="160" y1="62" x2="530" y2="122" gradientUnits="userSpaceOnUse">
+        <linearGradient id={arabic} x1="80" y1="66" x2="536" y2="142" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#E9A821" />
           <stop offset="55%" stopColor="#F7C948" />
           <stop offset="100%" stopColor="#E2A21F" />
@@ -80,7 +80,7 @@ export default function SHRMLogo({ size = 40, showText = true, className = "" })
       <text x="650" y="126" textAnchor="middle" fontFamily="'Tajawal', Arial, Helvetica, sans-serif" fontSize="56" fontWeight="800" letterSpacing="1" fill="#FFFFFF" direction="ltr">SHRM</text>
       <rect x="606" y="148" width="88" height="6.5" rx="3.25" fill={`url(#${gold})`} />
       <circle cx="650" cy="172" r="3.2" fill="#E6B84F" />
-      <text x="530" y="134" textAnchor="start" direction="rtl" fontFamily="'Tajawal', Arial, Helvetica, sans-serif" fontSize="86" fontWeight="800" fill={`url(#${arabic})`}>شرم بالعربي</text>
+      <text x="536" y="138" textAnchor="start" direction="rtl" fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, Helvetica, sans-serif" fontSize="112" fontWeight="700" fill={`url(#${arabic})`}>شرم بالعربي</text>
     </svg>
   );
 }

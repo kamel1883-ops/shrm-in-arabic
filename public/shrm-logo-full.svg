@@ -9,7 +9,7 @@
       <stop offset="0%" stop-color="#F7CE6A"/>
       <stop offset="100%" stop-color="#C8941E"/>
     </linearGradient>
-    <linearGradient id="shrmArabic" x1="160" y1="62" x2="530" y2="122" gradientUnits="userSpaceOnUse">
+    <linearGradient id="shrmArabic" x1="80" y1="66" x2="536" y2="142" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#E9A821"/>
       <stop offset="55%" stop-color="#F7C948"/>
       <stop offset="100%" stop-color="#E2A21F"/>
@@ -20,5 +20,5 @@
   <text x="650" y="126" text-anchor="middle" font-family="Tajawal, Arial, Helvetica, sans-serif" font-size="56" font-weight="800" letter-spacing="1" fill="#FFFFFF" direction="ltr">SHRM</text>
   <rect x="606" y="148" width="88" height="6.5" rx="3.25" fill="url(#shrmGold)"/>
   <circle cx="650" cy="172" r="3.2" fill="#E6B84F"/>
-  <text x="530" y="134" text-anchor="start" direction="rtl" font-family="Tajawal, Arial, Helvetica, sans-serif" font-size="86" font-weight="800" fill="url(#shrmArabic)">شرم بالعربي</text>
+  <text x="536" y="138" text-anchor="start" direction="rtl" font-family="'IBM Plex Sans Arabic', Tajawal, Arial, Helvetica, sans-serif" font-size="112" font-weight="700" fill="url(#shrmArabic)">شرم بالعربي</text>
 </svg>
