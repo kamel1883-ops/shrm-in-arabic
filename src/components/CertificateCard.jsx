@@ -46,12 +46,8 @@ function MobileCertificate({ studentName, certType, score, certNo, gregorian, ve
       <div className="pointer-events-none absolute inset-2 rounded-sm" style={{ border: "1px solid rgba(200,148,30,0.5)" }} />
       <div className="relative px-4 py-5">
         {/* الرأس */}
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
           <SHRMLogo size={34} />
-          <div className="text-left" dir="ltr">
-            <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 13, color: "#b0761a", fontWeight: 700 }}>شرم بالعربي</div>
-            <div style={{ fontSize: 10, color: "#64748b", marginTop: 1 }}>Certificate of Completion</div>
-          </div>
         </div>
 
         {/* العنوان */}
@@ -213,13 +209,9 @@ export default function CertificateCard({ certificate }) {
         <div style={{ position: "absolute", bottom: -140, right: -120, width: 380, height: 380, borderRadius: "50%", background: "radial-gradient(circle, rgba(200,148,30,0.09), transparent 70%)" }} />
 
         <div style={{ position: "relative", padding: "42px 62px 112px", height: "100%", display: "flex", flexDirection: "column" }}>
-          {/* الرأس: اللوغو + عنوان الشهادة */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          {/* الرأس: اللوغو فقط (بدون تكرار اسم المنصة) */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-start" }}>
             <SHRMLogo size={52} />
-            <div style={{ textAlign: "right", direction: "rtl" }}>
-              <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 20, color: "#b0761a", fontWeight: 700 }}>شرم بالعربي</div>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 3 }}>منصة تعلّم احترافية · السعودية</div>
-            </div>
           </div>
 
           {/* العنوان */}
