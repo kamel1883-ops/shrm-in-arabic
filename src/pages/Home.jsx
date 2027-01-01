@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import SHRMLogo from "@/components/SHRMLogo";
 import Hero from "@/components/landing/Hero";
 import HomeCourses from "@/components/HomeCourses";
+import AboutPlatform from "@/components/landing/AboutPlatform";
 import Features from "@/components/landing/Features";
 import CertificateShowcase from "@/components/landing/CertificateShowcase";
 import LearningSystem from "@/components/landing/LearningSystem";
@@ -30,6 +31,7 @@ const NAV_LINKS = [
 const MOBILE_LINKS = [
   { to: "/courses", label: "الدورات" },
   { to: "/instructor-about", label: "عن المدرب" },
+  { href: "#about-platform", label: "عن المنصة" },
   { href: "#certificate", label: "شهادة الإكمال" },
   { to: "/verify", label: "التحقق من شهادة" },
   { href: "#books", label: "المؤلفات" },
@@ -57,6 +59,9 @@ export default function Home() {
                 {l.label}
               </Link>
             ))}
+            <a href="#about-platform" className="px-3 py-2 rounded-lg text-sm text-slate-600 hover:text-[#0a1f56] hover:bg-slate-50 font-medium transition-colors">
+              عن المنصة
+            </a>
             <a href="#certificate" className="px-3 py-2 rounded-lg text-sm text-slate-600 hover:text-[#0a1f56] hover:bg-slate-50 font-medium transition-colors">
               شهادة الإكمال
             </a>
@@ -127,6 +132,7 @@ export default function Home() {
         <HomeCourses />
       </div>
 
+      <AboutPlatform />
       <Features />
       <CertificateShowcase />
       <LearningSystem />
