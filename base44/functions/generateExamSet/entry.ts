@@ -236,6 +236,8 @@ export default async function (req) {
     let created = 0;
     let lastError = "";
     const startedAt = Date.now();
+    // الأجزاء القديمة فقط قد تتجاوز حصة النوع (معرفي/ظرفي)؛ حينها نسمح بإكمال العدد بأي نوع
+    const legacyOverQuota = knowledgeCount > plan.knowledge || sjtCount > plan.sjt;
 
     // 3) حلقة الإكمال: نطلب الناقص فقط ونعيد المحاولة حتى يكتمل الجزء أو تنتهي الجولات/الوقت
     for (let round = 0; round < MAX_ROUNDS_PER_CALL; round++) {
@@ -315,10 +317,12 @@ export default async function (req) {
         if (overQuota) { leftovers.push(q); continue; }
         await tryAccept(q);
       }
-      // المرور الثاني: إكمال حجم الجزء لأي جزء قديم غير متوازن النوع (حتى يكتمل 134 دائماً)
-      for (const q of leftovers) {
-        if (partQs.length >= plan.count) break;
-        await tryAccept(q);
+      // المرور الثاني: للأجزاء القديمة غير المتوازنة فقط — إكمال حجم الجزء بأي نوع (حتى يكتمل 134)
+      if (legacyOverQuota) {
+        for (const q of leftovers) {
+          if (partQs.length >= plan.count) break;
+          await tryAccept(q);
+        }
       }
 
       if (acceptedThisRound === 0 && round >= 1) break; // دفعتان بلا نتيجة جديدة: نترك المتابعة للواجهة
