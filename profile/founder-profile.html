@@ -146,6 +146,17 @@
   .contact-band .c-items { display: flex; flex-direction: column; gap: 1.2mm; font-size: 8.8pt; font-weight: 600; direction: ltr; text-align: left; }
   .contact-band .c-items span { display: block; }
   .contact-band .c-items small { display: block; font-size: 7.4pt; color: #9db4df; font-weight: 500; margin-top: 0.2mm; direction: rtl; }
+  .contact-panel { margin-top: auto; border-radius: 4mm; background: linear-gradient(140deg, #0d2765 0%, #0a1f56 60%, #06143a 100%); color: #fff; padding: 4.4mm 5.2mm; }
+  .contact-panel .c-title { font-size: 11.5pt; font-weight: 700; color: #f0c15a; margin-bottom: 0.8mm; }
+  .contact-panel .c-sub { font-size: 8.2pt; color: #dbe4f5; line-height: 1.65; }
+  .contact-panel .reg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.2mm; margin-top: 2.4mm; }
+  .contact-panel .reg-box { background: rgba(255,255,255,0.07); border: 0.25mm solid rgba(255,255,255,0.16); border-radius: 2.4mm; padding: 2.2mm 2.8mm; }
+  .contact-panel .rg-region { font-size: 7.4pt; font-weight: 700; color: #f0c15a; margin-bottom: 0.6mm; }
+  .contact-panel .rg-name { font-size: 9.2pt; font-weight: 700; color: #fff; line-height: 1.4; }
+  .contact-panel .rg-role { font-size: 7.4pt; color: #cfdcf5; line-height: 1.5; margin-top: 0.2mm; }
+  .contact-panel .rg-phone { font-size: 9pt; font-weight: 700; color: #fff; margin-top: 0.8mm; }
+  .contact-panel .rg-phone small { font-size: 7pt; color: #9db4df; font-weight: 500; margin-right: 1.2mm; }
+  .contact-panel .c-foot { display: flex; align-items: center; justify-content: space-between; gap: 3mm; margin-top: 2.4mm; padding-top: 2mm; border-top: 0.25mm solid rgba(255,255,255,0.18); font-size: 8pt; color: #dbe4f5; direction: ltr; }
 
   .badges { display: flex; align-items: center; gap: 2mm; flex-wrap: wrap; }
   .badge-paypal { display: inline-flex; align-items: center; background: #003087; color: #fff; font-size: 8.4pt; font-weight: 700; padding: 1mm 3mm; border-radius: 1.6mm; letter-spacing: 0.3pt; direction: ltr; }
@@ -166,6 +177,12 @@
   .person li { font-size: 8.5pt; line-height: 1.65; color: #334155; padding-right: 4mm; position: relative; }
   .person li::before { content: ""; position: absolute; right: 0; top: 2.1mm; width: 1.6mm; height: 1.6mm; border-radius: 50%; background: #C8941E; }
   .person li.wide { grid-column: 1 / -1; }
+  .reg-card { border: 0.3mm solid #dde5f0; border-radius: 3mm; padding: 2.6mm 3.2mm; background: #f7f9fc; }
+  .reg-card .rg-region { font-size: 7.4pt; font-weight: 700; color: #b0761a; margin-bottom: 0.6mm; }
+  .reg-card h4 { font-size: 9.4pt; font-weight: 700; color: #0a1f56; line-height: 1.45; }
+  .reg-card .rg-role { font-size: 7.6pt; color: #64748b; line-height: 1.5; margin-top: 0.3mm; }
+  .reg-card .rg-phone { margin-top: 1mm; font-size: 9pt; font-weight: 700; color: #0a1f56; }
+  .reg-card .rg-phone small { font-size: 7pt; font-weight: 600; color: #b0761a; margin-right: 1.2mm; }
 
   /* ===== Course / pricing cards ===== */
   .course { border: 0.3mm solid #dde5f0; border-radius: 3.4mm; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
@@ -568,6 +585,7 @@
         يشارك في قيادة العمليات التعليمية والإدارية للمنصة، وإعداد المحتوى التدريبي ومراجعة جودته، ويجمع في ممارسته بين
         التخطيط الاستراتيجي للموارد البشرية، وإدارة المواهب، وتطوير أنظمة العمل وقياس أثرها على الأداء المؤسسي.
       </li>
+      <li class="wide"><strong>للتواصل معه من بريطانيا وأوروبا:</strong> واتساب <span class="ltr">+44 7415 320704</span>.</li>
     </ul>
   </div>
 
@@ -576,7 +594,7 @@
       <div class="avatar">م</div>
       <div>
         <h3>محمد حامد محمد التوم</h3>
-        <div class="role">عضو مجلس الإدارة · مدرب <small>Mohammed Hamid Mohammed Al-Toum</small></div>
+        <div class="role">عضو مجلس الإدارة · مدرب · مسؤول فرع السودان ومصر وأفريقيا <small>Mohammed Hamid Mohammed Al-Toum</small></div>
       </div>
     </div>
     <ul>
@@ -588,18 +606,31 @@
         يشارك في التوجيه الاستراتيجي للمنصة والتدريب والإشراف على المحتوى، ويضيف خبرة تنفيذية واسعة في إدارة الموارد البشرية
         والسياسات والإجراءات، وصناعة القرار في بيئات العمل الحكومية والمؤسسية.
       </li>
+      <li class="wide"><strong>للتواصل معه من السودان ومصر وأفريقيا:</strong> واتساب <span class="ltr">+249 91 240 8069</span>.</li>
     </ul>
   </div>
 
-  <h3 class="sub">توزيع الأدوار</h3>
-  <table class="tbl">
-    <thead><tr><th>العضو</th><th>الدور</th><th>أبرز المسؤوليات</th></tr></thead>
-    <tbody>
-      <tr><td class="b">كامل إسماعيل محمد الشيخ</td><td>المؤسس ومالك المنصة</td><td>التوجيه العام، وتأليف المناهج، والإشراف على المحتوى، والتدريب.</td></tr>
-      <tr><td class="b">محمد المجتبي</td><td>المدير العام · عضو مجلس الإدارة · مدرب</td><td>إدارة العمليات التعليمية والإدارية، وإعداد المحتوى ومراجعته، والتخطيط الاستراتيجي وتخطيط القوى العاملة.</td></tr>
-      <tr><td class="b">محمد حامد محمد التوم</td><td>عضو مجلس الإدارة · مدرب</td><td>التوجيه الاستراتيجي، والتدريب، وإضافة الخبرة التنفيذية الحكومية، ومراجعة السياسات والممارسات.</td></tr>
-    </tbody>
-  </table>
+  <h3 class="sub">التواصل حسب المنطقة</h3>
+  <div class="grid3">
+    <div class="reg-card">
+      <div class="rg-region">الشرق الأوسط والخليج</div>
+      <h4>كامل إسماعيل محمد الشيخ</h4>
+      <div class="rg-role">المؤسس ومالك المنصة</div>
+      <div class="rg-phone"><span class="ltr">+966 59 470 0782</span><small>واتساب</small></div>
+    </div>
+    <div class="reg-card">
+      <div class="rg-region">بريطانيا وأوروبا</div>
+      <h4>محمد المجتبي</h4>
+      <div class="rg-role">المدير العام · عضو مجلس الإدارة ومدرب</div>
+      <div class="rg-phone"><span class="ltr">+44 7415 320704</span><small>واتساب</small></div>
+    </div>
+    <div class="reg-card">
+      <div class="rg-region">السودان ومصر وأفريقيا</div>
+      <h4>محمد حامد محمد التوم</h4>
+      <div class="rg-role">عضو مجلس الإدارة ومدرب · مسؤول الفرع</div>
+      <div class="rg-phone"><span class="ltr">+249 91 240 8069</span><small>واتساب</small></div>
+    </div>
+  </div>
 
   <section class="sec" style="margin-top:3.4mm">
     <div class="sec-title"><span class="bar"></span><h2>الشركة في سطور</h2><span class="num">09</span></div>
@@ -611,8 +642,9 @@
         SHRM-CP وSHRM-SCP، مع اشتراك فعّال لمدة 12 شهراً من تاريخ التفعيل.
       </p>
       <p style="font-size:8.7pt; margin-top:1.8mm">
-        <strong>للتواصل والاستفسار:</strong> البريد الإلكتروني <span class="ltr">info@shrm-in-arabic.com</span> — واتساب
-        <span class="ltr">+966 59 470 0782</span> — الموقع <span class="ltr">shrm-in-arabic.com</span>.
+        <strong>للتواصل والاستفسار:</strong> البريد الإلكتروني <span class="ltr">info@shrm-in-arabic.com</span> — الموقع
+        <span class="ltr">shrm-in-arabic.com</span> — أو عبر واتساب المسؤول عن منطقتك (الشرق الأوسط والخليج · بريطانيا وأوروبا ·
+        السودان ومصر وأفريقيا) كما هو موضح أعلاه.
       </p>
     </div>
   </section>
@@ -1307,7 +1339,7 @@
 
   <div class="grid2" style="margin-top:3mm">
     <div class="card soft"><h4>الإجمالي لكل الشهادتين</h4><p>50 ملف Word (25 لكل شهادة) + 12 عرض PowerPoint (6 لكل شهادة). الأسماء أعلاه للشهادة SHRM-CP، وتتبعها نفس الأسماء للشهادة SHRM-SCP.</p></div>
-    <div class="card soft"><h4>كيف أحصل على الملفات؟</h4><p>تُطلب نسخ Word وPowerPoint من إدارة المنصة عبر البريد <span class="ltr">info@shrm-in-arabic.com</span> أو واتساب <span class="ltr">+966 59 470 0782</span>.</p></div>
+    <div class="card soft"><h4>كيف أحصل على الملفات؟</h4><p>تُطلب نسخ Word وPowerPoint من إدارة المنصة عبر البريد <span class="ltr">info@shrm-in-arabic.com</span> أو واتساب المسؤول عن منطقتك (الأرقام في صفحة 18).</p></div>
   </div>
 
   <footer class="foot">
@@ -1476,15 +1508,33 @@
     </div>
   </section>
 
-  <section class="contact-band" style="margin-top:4mm">
-    <div>
-      <div class="c-title">للتواصل والاستفسار</div>
-      <div class="c-sub">يسعدنا تواصلكم للاستفسار عن البرامج، والكتب، والاشتراكات، وطلبات التعاون والتدريب.</div>
+  <section class="contact-panel">
+    <div class="c-title">للتواصل والاستفسار حسب منطقتك</div>
+    <div class="c-sub">تواصل مباشرة عبر واتساب مع المسؤول عن منطقتك للاستفسار عن البرامج والاشتراكات والكتب وطلبات التعاون والتدريب.</div>
+    <div class="reg-grid">
+      <div class="reg-box">
+        <div class="rg-region">الشرق الأوسط والخليج</div>
+        <div class="rg-name">كامل إسماعيل محمد الشيخ</div>
+        <div class="rg-role">المؤسس ومالك المنصة</div>
+        <div class="rg-phone"><span class="ltr">+966 59 470 0782</span><small>واتساب</small></div>
+      </div>
+      <div class="reg-box">
+        <div class="rg-region">بريطانيا وأوروبا</div>
+        <div class="rg-name">محمد المجتبي</div>
+        <div class="rg-role">المدير العام · عضو مجلس الإدارة ومدرب</div>
+        <div class="rg-phone"><span class="ltr">+44 7415 320704</span><small>واتساب</small></div>
+      </div>
+      <div class="reg-box">
+        <div class="rg-region">السودان ومصر وأفريقيا</div>
+        <div class="rg-name">محمد حامد محمد التوم</div>
+        <div class="rg-role">عضو مجلس الإدارة ومدرب · مسؤول الفرع</div>
+        <div class="rg-phone"><span class="ltr">+249 91 240 8069</span><small>واتساب</small></div>
+      </div>
     </div>
-    <div class="c-items">
-      <span>shrm-in-arabic.com<small>الموقع الرسمي للمنصة</small></span>
-      <span>info@shrm-in-arabic.com<small>البريد الإلكتروني للإدارة</small></span>
-      <span>+966 59 470 0782<small>واتساب — wa.me/966594700782</small></span>
+    <div class="c-foot">
+      <span>shrm-in-arabic.com</span>
+      <span>info@shrm-in-arabic.com</span>
+      <span>wa.me/966594700782 · wa.me/447415320704 · wa.me/249912408069</span>
     </div>
   </section>
 

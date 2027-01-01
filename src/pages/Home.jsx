@@ -15,6 +15,7 @@ import AuthoredBooks from "@/components/landing/AuthoredBooks";
 import BlogPreview from "@/components/landing/BlogPreview";
 import Testimonials from "@/components/landing/Testimonials";
 import Faq from "@/components/landing/Faq";
+import ContactRegional from "@/components/landing/ContactRegional";
 import CTA from "@/components/landing/CTA";
 import Footer from "@/components/landing/Footer";
 import { usePageSeo } from "@/lib/seo";
@@ -32,6 +33,7 @@ const MOBILE_LINKS = [
   { href: "#certificate", label: "شهادة الإكمال" },
   { to: "/verify", label: "التحقق من شهادة" },
   { href: "#books", label: "المؤلفات" },
+  { href: "#contact", label: "تواصل معنا" },
   { to: "/blog", label: "المدونة" },
 ];
 
@@ -63,6 +65,9 @@ export default function Home() {
             </Link>
             <a href="#books" className="px-3 py-2 rounded-lg text-sm text-slate-600 hover:text-[#0a1f56] hover:bg-slate-50 font-medium transition-colors">
               المؤلفات
+            </a>
+            <a href="#contact" className="px-3 py-2 rounded-lg text-sm text-slate-600 hover:text-[#0a1f56] hover:bg-slate-50 font-medium transition-colors">
+              تواصل معنا
             </a>
           </nav>
           <div className="flex items-center gap-2 shrink-0">
@@ -132,6 +137,7 @@ export default function Home() {
       <BlogPreview />
       <Testimonials />
       <Faq />
+      <ContactRegional />
       <CTA />
       <Footer />
     </div>
