@@ -1,44 +1,69 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
-import Stripe from 'npm:stripe@14.21.0';
-import { secrets } from 'base44:runtime';
 import { activateEnrollment, createEnrollment } from '../../shared/enrollmentUtils.ts';
+import { paypalApi } from '../../shared/paypal.ts';
 
+/**
+ * التحقق من الدفع عبر PayPal بعد عودة العميل من صفحة PayPal:
+ *  - يقرأ الطلب من PayPal.
+ *  - إن كان APPROVED يلتقط المبلغ (capture).
+ *  - لا يُفعّل الاشتراك إلا إذا صار الطلب COMPLETED والالتقاط COMPLETED.
+ */
 export default async function(req: Request): Promise<Response> {
   try {
-    const stripe = new Stripe(secrets.get("STRIPE_SECRET_KEY"), { apiVersion: '2023-10-16' });
-    const { session_id, course_id } = await req.json();
+    const { paypal_order_id, course_id } = await req.json();
+    const orderId = String(paypal_order_id || '').trim();
 
-    if (!session_id || !course_id) {
+    if (!orderId) {
       return Response.json({ error: 'Missing fields' }, { status: 400 });
     }
 
-    const session = await stripe.checkout.sessions.retrieve(session_id);
-    const email = session.metadata?.customer_email || session.customer_email || session.customer_details?.email || '';
+    let order = await paypalApi(`/v2/checkout/orders/${encodeURIComponent(orderId)}`);
 
-    if (session.payment_status === 'paid') {
-      const base44 = createClientFromRequest(req);
-      const enrollments = await base44.asServiceRole.entities.Enrollment.filter({
-        stripe_session_id: session_id,
-      });
-      if (enrollments.length > 0) {
-        const enr = enrollments[0];
-        if (enr.payment_status !== 'paid') {
-          await activateEnrollment(base44, enr, { email });
-        }
-        return Response.json({ enrolled: true, customer_email: email || enr.customer_email });
+    if (order.status === 'APPROVED') {
+      try {
+        order = await paypalApi(`/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`, { method: 'POST' });
+      } catch (err: any) {
+        console.error('PayPal capture error:', err?.message);
+        return Response.json({ enrolled: false, error: 'PAYMENT_FAILED' });
       }
-      const created = await createEnrollment({
-        base44, course_id, stripe_session_id: session_id, customer_email: email,
-        payment_status: "pending", payment_method: "stripe",
-        coupon_code: session.metadata?.coupon_code || null,
-      });
-      await activateEnrollment(base44, created, { email });
+    }
+
+    const capture = order?.purchase_units?.[0]?.payments?.captures?.[0];
+    const paid = order.status === 'COMPLETED' && (!capture || capture.status === 'COMPLETED');
+    if (!paid) {
+      return Response.json({ enrolled: false });
+    }
+
+    const base44 = createClientFromRequest(req);
+    const enrollments = await base44.asServiceRole.entities.Enrollment.filter({
+      paypal_order_id: orderId,
+    });
+    const payerEmail = order?.payer?.email_address || '';
+
+    if (enrollments.length > 0) {
+      const enr = enrollments[0];
+      const email = payerEmail || enr.customer_email || '';
+      if (enr.payment_status !== 'paid') {
+        await activateEnrollment(base44, enr, { email });
+      }
       return Response.json({ enrolled: true, customer_email: email });
+    }
+
+    if (course_id) {
+      const created = await createEnrollment({
+        base44, course_id, paypal_order_id: orderId, customer_email: payerEmail,
+        payment_status: "pending", payment_method: "paypal",
+      });
+      await activateEnrollment(base44, created, { email: payerEmail });
+      return Response.json({ enrolled: true, customer_email: payerEmail });
     }
 
     return Response.json({ enrolled: false });
   } catch (error) {
     console.error('Verify enrollment error:', error.message);
-    return Response.json({ error: error.message }, { status: 500 });
+    if (error.message === 'PAYPAL_NOT_CONFIGURED' || error.message === 'PAYPAL_AUTH_FAILED') {
+      return Response.json({ error: 'الدفع عبر باي بال غير مفعّل حالياً.' }, { status: 503 });
+    }
+    return Response.json({ error: 'تعذّر التحقق من الدفع حالياً.' }, { status: 500 });
   }
 }

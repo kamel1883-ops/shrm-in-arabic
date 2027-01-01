@@ -52,7 +52,7 @@ export default async function(req: Request): Promise<Response> {
           course_title: c?.title || '',
           certificate_type: c?.certificate_type || '',
           course_type: c?.course_type || '',
-          payment_method: e.payment_method || (e.coupon_code ? 'coupon' : 'stripe'),
+          payment_method: e.payment_method || (e.coupon_code ? 'coupon' : 'paypal'),
           payment_status: e.payment_status,
           payment_note: e.payment_note || '',
           coupon_code: e.coupon_code || '',

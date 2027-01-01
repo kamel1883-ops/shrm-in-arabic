@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/use-toast";
 const METHOD_LABEL = {
   coupon: { label: "كود خصم", icon: Ticket, tone: "bg-amber-50 text-amber-800 border-amber-200" },
   manual: { label: "تحويل بنكي / يدوي", icon: Building2, tone: "bg-blue-50 text-blue-700 border-blue-200" },
+  paypal: { label: "باي بال", icon: CreditCard, tone: "bg-slate-50 text-slate-600 border-slate-200" },
   stripe: { label: "بطاقة (Stripe)", icon: CreditCard, tone: "bg-slate-50 text-slate-600 border-slate-200" },
 };
 
@@ -153,7 +154,7 @@ export default function OwnerApprovals() {
       ) : (
         <div className="space-y-3">
           {requests.map((r) => {
-            const m = METHOD_LABEL[r.payment_method] || METHOD_LABEL.stripe;
+            const m = METHOD_LABEL[r.payment_method] || METHOD_LABEL.paypal;
             const MIcon = m.icon;
             const amount = r.amount_due != null
               ? `${Number(r.amount_due).toLocaleString(undefined, { maximumFractionDigits: 3 })} ${CURRENCY_SYMBOL[r.currency] || r.currency || ""}`

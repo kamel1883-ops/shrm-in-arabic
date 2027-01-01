@@ -49,8 +49,9 @@ export async function createEnrollment(input) {
     customer_email: input.customer_email,
     course_id: input.course_id,
     stripe_session_id: input.stripe_session_id ?? null,
+    paypal_order_id: input.paypal_order_id ?? null,
     payment_status: input.payment_status ?? "pending",
-    payment_method: input.payment_method ?? "stripe",
+    payment_method: input.payment_method ?? "paypal",
     payment_note: input.payment_note ?? "",
     amount_due: input.amount_due ?? null,
     currency: input.currency ?? null,
@@ -73,7 +74,7 @@ export async function consumeCoupon(base44: any, code: string) {
 }
 
 /**
- * تفعيل اشتراك مدفوع (بعد تأكيد Stripe أو موافقة المالك).
+ * تفعيل اشتراك مدفوع (بعد تأكيد PayPal أو موافقة المالك).
  * يضبط تاريخ التفعيل والانتهاء (12 شهراً) ويستهلك الكوبون إن وُجد.
  */
 export async function activateEnrollment(base44: any, enrollment: any, opts: { email?: string | null; reviewNote?: string | null } = {}) {

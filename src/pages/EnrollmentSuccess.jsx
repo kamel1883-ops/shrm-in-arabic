@@ -15,7 +15,8 @@ export default function EnrollmentSuccess() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const sessionId = params.get("session_id");
+    // PayPal يعيد العميل مع token = رقم الطلب
+    const orderId = params.get("token") || params.get("paypal_order_id");
     const cId = params.get("course_id");
     const emailParam = params.get("email");
     const statusParam = params.get("status");
@@ -25,22 +26,24 @@ export default function EnrollmentSuccess() {
       const u = await base44.auth.me().catch(() => null);
       setCurrentUser(u);
       // طلبات الكوبون (100%) والتحويل اليدوي لا تُفعّل تلقائياً — بانتظار موافقة الإدارة
-      if (statusParam === "manual" || statusParam === "free" || sessionId === "FREE" || sessionId === "MANUAL") {
+      if (statusParam === "manual" || statusParam === "free") {
         setPendingKind(statusParam === "manual" ? "manual" : "free");
         setStatus("pending");
         return;
       }
-      if (sessionId && cId) verify(sessionId, cId, emailParam);
+      if (orderId && cId) verify(orderId, cId, emailParam);
       else setStatus("error");
     })();
   }, []);
 
-  async function verify(sessionId, cId, emailParam) {
+  async function verify(orderId, cId, emailParam) {
     try {
-      const res = await base44.functions.invoke("verifyEnrollment", { session_id: sessionId, course_id: cId });
+      const res = await base44.functions.invoke("verifyEnrollment", { paypal_order_id: orderId, course_id: cId });
       if (res.data?.enrolled) {
         setCustomerEmail(res.data.customer_email || emailParam || "");
         setStatus("success");
+      } else if (res.data?.error === "PAYMENT_FAILED") {
+        setStatus("failed");
       } else {
         setStatus("pending");
       }
@@ -153,6 +156,19 @@ export default function EnrollmentSuccess() {
                 <Button variant="outline" className="w-full py-5"><Home className="w-4 h-4 ml-2" /> الصفحة الرئيسية</Button>
               </Link>
             </div>
+          </>
+        )}
+
+        {status === "failed" && (
+          <>
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Clock className="w-9 h-9 text-red-600" />
+            </div>
+            <h2 className="font-heading text-2xl font-bold text-gray-900 mb-3">تعذّر إتمام الدفع</h2>
+            <p className="text-gray-500 text-sm mb-8 leading-relaxed">لم يكتمل الدفع عبر باي بال ولم يُخصم المبلغ. حاول مرة أخرى أو اختر التحويل البنكي.</p>
+            <Link to={courseId ? `/checkout/${courseId}` : "/courses"}>
+              <Button className="w-full bg-blue-700 hover:bg-blue-800 text-white py-5">إعادة المحاولة</Button>
+            </Link>
           </>
         )}
 

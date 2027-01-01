@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, GraduationCap, Clock } from "lucide-react";
 import { SUBSCRIPTION_MONTHS } from "@/data/brand";
+import PaymentBadges from "@/components/PaymentBadges";
 
 export default function CTA() {
   return (
@@ -32,6 +33,10 @@ export default function CTA() {
           <p className="text-xs text-slate-500 mt-5 inline-flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-[#b0761a]" /> مدة الاشتراك {SUBSCRIPTION_MONTHS} شهراً من تاريخ التفعيل، ثم يُقفل الوصول حتى التجديد.
           </p>
+          <div className="mt-5">
+            <PaymentBadges />
+            <p className="text-[11px] text-slate-400 mt-1.5">الدفع الآمن عبر باي بال — البطاقات المتاحة تظهر في صفحة باي بال.</p>
+          </div>
         </div>
       </div>
     </section>

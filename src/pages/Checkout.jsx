@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import SHRMLogo from "@/components/SHRMLogo";
+import PaymentBadges from "@/components/PaymentBadges";
 import { useToast } from "@/components/ui/use-toast";
 import { useLocalizedPrice, convertFromSAR, formatAmount } from "@/utils/currency";
 
@@ -24,7 +25,7 @@ export default function Checkout() {
   const [couponMsg, setCouponMsg] = useState("");
   const [couponOk, setCouponOk] = useState(false);
   const [validating, setValidating] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState("card");
+  const [paymentMethod, setPaymentMethod] = useState("paypal");
   const [paymentNote, setPaymentNote] = useState("");
   const { currency } = useLocalizedPrice();
 
@@ -112,6 +113,8 @@ export default function Checkout() {
   const discountLocal = (baseLocal * discountPct) / 100;
   const finalLocal = Math.max(0, baseLocal - discountLocal);
   const isFree = finalLocal === 0;
+  const baseUsd = convertFromSAR(course.price, "USD");
+  const finalUsd = Math.max(0, baseUsd - (baseUsd * discountPct) / 100);
 
   return (
     <div className="min-h-screen bg-gray-50 font-body flex items-center justify-center px-4 py-10" dir="rtl">
@@ -179,15 +182,26 @@ export default function Checkout() {
           <div className="rounded-xl border border-gray-100 p-4 mb-5">
             <Label className="text-sm text-gray-700 mb-2 block">طريقة الدفع</Label>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setPaymentMethod("card")}
-                className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium border transition ${paymentMethod === "card" ? "border-[#0a1f56] bg-[#0a1f56]/5 text-[#0a1f56]" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}>
-                <CreditCard className="w-4 h-4" /> بطاقة (Stripe)
+              <button type="button" onClick={() => setPaymentMethod("paypal")}
+                className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium border transition ${paymentMethod === "paypal" ? "border-[#0a1f56] bg-[#0a1f56]/5 text-[#0a1f56]" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}>
+                <CreditCard className="w-4 h-4" /> باي بال
               </button>
               <button type="button" onClick={() => setPaymentMethod("manual")}
                 className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium border transition ${paymentMethod === "manual" ? "border-[#0a1f56] bg-[#0a1f56]/5 text-[#0a1f56]" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}>
                 <Building2 className="w-4 h-4" /> تحويل بنكي / يدوي
               </button>
             </div>
+            {paymentMethod === "paypal" && (
+              <div className="mt-3 space-y-2">
+                <p className="text-xs text-slate-600 bg-slate-50 border border-gray-200 rounded-lg px-3 py-2 leading-relaxed">
+                  سيتم تحويلك إلى صفحة باي بال الآمنة لإتمام الدفع. يُخصم المبلغ بالدولار الأمريكي ({formatAmount(finalUsd, "USD")}).
+                </p>
+                <PaymentBadges className="pt-1" />
+                <p className="text-[11px] text-gray-400 text-center leading-relaxed">
+                  البطاقات المتاحة (فيزا / ماستركارد) تظهر داخل صفحة باي بال حسب حسابك.
+                </p>
+              </div>
+            )}
             {paymentMethod === "manual" && (
               <div className="mt-3 space-y-2">
                 <p className="text-xs text-slate-600 bg-slate-50 border border-gray-200 rounded-lg px-3 py-2 leading-relaxed">
@@ -273,7 +287,7 @@ export default function Checkout() {
 
         <div className="flex items-center justify-center gap-2 text-xs text-gray-400 mb-4">
           <ShieldCheck className="w-3.5 h-3.5" />
-          <span>{isFree || (paymentMethod === "manual" && !isFree) ? "لا يُفعّل الاشتراك تلقائياً — تتم الموافقة من الإدارة" : "مدفوعات آمنة ومشفرة عبر Stripe"}</span>
+          <span>{isFree || (paymentMethod === "manual" && !isFree) ? "لا يُفعّل الاشتراك تلقائياً — تتم الموافقة من الإدارة" : "مدفوعات آمنة ومشفرة عبر باي بال"}</span>
         </div>
 
         <Link to="/courses" className="flex items-center justify-center gap-1 text-sm text-blue-600 hover:text-blue-800">
