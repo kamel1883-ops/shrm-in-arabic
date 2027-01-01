@@ -4,7 +4,7 @@ import { Target, BookMarked, Building2, Award, ArrowRight, ExternalLink, Users, 
 import SHRMLogo from "@/components/SHRMLogo";
 import { JADARA_SYSTEMS, JADARA_URL, JADARA_DOMAIN, SUBSCRIPTION_MONTHS } from "@/data/brand";
 import { FINAL_EXAM_NUMBER, PASS_SCORE } from "@/lib/certificates";
-import { FOUNDER_CREDENTIALS, FOUNDER_BOOKS, FOUNDER_JADARA } from "@/data/founder";
+import { FOUNDER_CREDENTIALS, FOUNDER_BOOKS, FOUNDER_JADARA, FOUNDER_NAME, FOUNDER_PLATFORMS } from "@/data/founder";
 import { usePageSeo, SITE_URL, SITE_LD } from "@/lib/seo";
 
 const standards = [
@@ -18,29 +18,43 @@ const SYSTEM_ICONS = { hr: Users, finance: Calculator };
 
 export default function InstructorAbout() {
   usePageSeo({
-    title: "عن المدرب — مؤسس شرم بالعربي ومدرب SHRM",
-    description: "تعرّف على مؤسس منصة «شرم بالعربي» ومدرب SHRM: اعتماد SHRM-SCP وOTHM Level 7 in HR وCMI Level 7 in HR، وماجستير إدارة الموارد البشرية من جامعة بورتسموث بتقدير ممتاز (Distinction)، ومؤلف سلسلتين في إدارة الموارد البشرية.",
+    title: "كامل إسماعيل محمد الشيخ — مؤسس شرم بالعربي ومالك منصة جدارة ومدرب SHRM",
+    description: "كامل إسماعيل محمد الشيخ (Kamel Ismail Mohamed Elshikh): مالك ومؤسس منصة «شرم بالعربي» ومدرب SHRM، ومالك ومؤسس منصة جدارة للموارد البشرية ومنصة جدارة للمحاسبة المالية، وماجستير إدارة الموارد البشرية من جامعة بورتسموث بتقدير ممتاز (Distinction)، وحاصل على SHRM-SCP وOTHM Level 7 in HR وCMI Level 7 in HR، ومؤلف سلسلتي «الممارسة المهنية في إدارة الموارد البشرية» و«القيادة الاستراتيجية وصناعة القرار في الموارد البشرية».",
     path: "/instructor-about",
     type: "profile",
+    lang: "ar",
+    alternates: [
+      { hreflang: "ar", href: `${SITE_URL}/instructor-about` },
+      { hreflang: "ar-SA", href: `${SITE_URL}/instructor-about` },
+      { hreflang: "en", href: `${SITE_URL}/en/founder` },
+      { hreflang: "x-default", href: `${SITE_URL}/instructor-about` },
+    ],
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "ProfilePage",
+      "@id": `${SITE_URL}/instructor-about#page`,
       "url": `${SITE_URL}/instructor-about`,
-      "name": "عن المدرب — شرم بالعربي",
+      "name": `${FOUNDER_NAME.ar} — مؤسس شرم بالعربي`,
       "inLanguage": "ar",
       "isPartOf": { "@id": SITE_LD.website["@id"] },
       "mainEntity": {
         "@type": "Person",
         "@id": SITE_LD.founder["@id"],
-        "name": "كامل إسماعيل",
-        "jobTitle": "مؤسس «شرم بالعربي» ومدرب SHRM",
+        "name": FOUNDER_NAME.ar,
+        "alternateName": [FOUNDER_NAME.en, ...FOUNDER_NAME.alternateNames],
+        "url": `${SITE_URL}/instructor-about`,
+        "jobTitle": "مالك ومؤسس منصة «شرم بالعربي» ومدرب SHRM",
+        "description": "كامل إسماعيل محمد الشيخ (Kamel Ismail Mohamed Elshikh): مالك ومؤسس منصة «شرم بالعربي» ومدرب SHRM، ومالك ومؤسس منصة جدارة للموارد البشرية (Jadara HR) ومنصة جدارة للمحاسبة المالية (Jadara Finance)، وماجستير إدارة الموارد البشرية من جامعة بورتسموث بتقدير ممتاز (Distinction)، ومؤلف سلسلتين في إدارة الموارد البشرية.",
         "worksFor": { "@id": SITE_LD.org["@id"] },
-        "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Portsmouth" },
+        "owns": FOUNDER_PLATFORMS.map((p) => ({ "@id": p.id === "shrm" ? SITE_LD.org["@id"] : `${p.url.replace(/\/$/, "")}/#org` })),
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Portsmouth", "alternateName": "جامعة بورتسموث" },
         "hasCredential": [
           { "@type": "EducationalOccupationalCredential", "credentialCategory": "certification", "name": "SHRM-SCP" },
           { "@type": "EducationalOccupationalCredential", "credentialCategory": "certification", "name": "OTHM Level 7 in HR" },
           { "@type": "EducationalOccupationalCredential", "credentialCategory": "certification", "name": "CMI Level 7 in HR" },
+          { "@type": "EducationalOccupationalCredential", "credentialCategory": "degree", "name": "ماجستير إدارة الموارد البشرية — جامعة بورتسموث" }
         ],
+        "knowsAbout": ["إدارة الموارد البشرية", "SHRM-CP", "SHRM-SCP", "القيادة الاستراتيجية", "تحليلات الموارد البشرية"],
       },
     },
   });
@@ -55,21 +69,27 @@ export default function InstructorAbout() {
 
       <div className="max-w-4xl mx-auto px-4 py-10 sm:py-12">
         <div className="text-center mb-10">
-          <p className="text-[#b0761a] text-sm font-semibold mb-2">نبذة عني</p>
-          <h1 className="font-heading text-3xl sm:text-4xl font-bold mb-3 text-[#0a1f56]">شرم بالعربي</h1>
+          <p className="text-[#b0761a] text-sm font-semibold mb-2">عن المؤسس والمدرب</p>
+          <h1 className="font-heading text-3xl sm:text-4xl font-bold mb-2 text-[#0a1f56]">{FOUNDER_NAME.ar}</h1>
+          <p className="text-[#8a5c12] text-sm sm:text-base font-semibold mb-4" dir="ltr">{FOUNDER_NAME.en}</p>
           <p className="text-slate-600 text-base max-w-2xl mx-auto leading-relaxed">
-            منصة تعليمية متخصّصة في تحضير المتخصّصين العرب لاجتياز امتحاني SHRM-CP و SHRM-SCP، بشرح عربي كامل ومحاكاة مطابقة للامتحان الرسمي،
+            مالك ومؤسس منصة «شرم بالعربي» (SHRM in Arabic) ومدرب SHRM — منصة تعليمية متخصّصة في تحضير المتخصّصين العرب لاجتياز امتحاني SHRM-CP و SHRM-SCP، بشرح عربي كامل ومحاكاة مطابقة للامتحان الرسمي،
             مع شهادة إكمال بعد اجتياز الامتحان النهائي.
+          </p>
+          <p className="mt-4">
+            <Link to="/en/founder" dir="ltr" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0a1f56] hover:text-[#b0761a] transition-colors">
+              English profile — Kamel Ismail Mohamed Elshikh <span aria-hidden="true">↗</span>
+            </Link>
           </p>
         </div>
 
         {/* نبذة عن المؤسس */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 mb-6">
           <h2 className="font-heading text-[#0a1f56] font-bold text-lg mb-3 flex items-center gap-2">
-            <Award className="w-5 h-5 text-[#b0761a]" /> نبذة عن المؤسس والمدرب
+            <Award className="w-5 h-5 text-[#b0761a]" /> من هو كامل إسماعيل محمد الشيخ؟
           </h2>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-3">
-            مؤسس «شرم بالعربي» ومدرب SHRM، ومختص في الموارد البشرية بخبرة عملية في إدارة الموارد البشرية والتطوير المؤسسي.
+            <b className="text-[#0a1f56]">كامل إسماعيل محمد الشيخ</b> (Kamel Ismail Mohamed Elshikh) هو مالك ومؤسس منصة «شرم بالعربي» ومدرب SHRM، ومختص في الموارد البشرية بخبرة عملية في إدارة الموارد البشرية والتطوير المؤسسي.
           </p>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-3">
             حاصل على اعتماد <b className="text-[#0a1f56]">SHRM-SCP</b>، و<b className="text-[#0a1f56]">OTHM Level 7 in HR</b>،
@@ -79,7 +99,7 @@ export default function InstructorAbout() {
             <b className="text-[#0a1f56]"> طالب دكتوراه في إحدى أفضل 100 جامعة في العالم</b>.
           </p>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-3">
-            وهو مؤسس منصة جدارة لإدارة الموارد البشرية، ومؤسس منصة جدارة للمحاسبة المالية، ومؤلف سلسلة «الممارسة المهنية في إدارة الموارد البشرية» وسلسلة «القيادة الاستراتيجية وصناعة القرار في الموارد البشرية».
+            وهو مالك ومؤسس منصة جدارة للموارد البشرية (Jadara HR)، ومالك ومؤسس منصة جدارة للمحاسبة المالية (Jadara Finance)، ومؤلف سلسلة «الممارسة المهنية في إدارة الموارد البشرية» وسلسلة «القيادة الاستراتيجية وصناعة القرار في الموارد البشرية».
           </p>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
             الجمع بين التأهيل الأكاديمي والاعتمادات المهنية الدولية والخبرة العملية ينعكس مباشرة على محتوى المنصة:

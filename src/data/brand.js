@@ -8,13 +8,15 @@ export const SUBSCRIPTION_MONTHS = 12;
 // الأنظمة التابعة للمؤسس
 export const JADARA_URL = "https://www.jadara-finance.com/";
 export const JADARA_DOMAIN = "www.jadara-finance.com";
+export const JADARA_HR_URL = "https://jadara-hr.com/";
+export const JADARA_HR_DOMAIN = "jadara-hr.com";
 export const JADARA_SYSTEMS = [
   {
     key: "hr",
     name: "جدارة للموارد البشرية",
     nameEn: "Jadara HR",
     desc: "نظام متكامل لإدارة الموارد البشرية: الهيكل التنظيمي، الموظفون، الحضور والانصراف، الإجازات، الرواتب، التقييم والتقارير.",
-    href: JADARA_URL,
+    href: JADARA_HR_URL,
   },
   {
     key: "finance",

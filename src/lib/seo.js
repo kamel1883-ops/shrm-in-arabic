@@ -51,13 +51,23 @@ export function usePageSeo({
   image = DEFAULT_IMAGE,
   jsonLd,
   noindex = false,
+  lang = "ar",
+  alternates,
 } = {}) {
   const fullTitle = title ? (title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`) : DEFAULT_TITLE;
   const desc = description || DEFAULT_DESCRIPTION;
   const url = `${SITE_URL}${path === "/" ? "/" : path}`;
   const ldKey = jsonLd ? JSON.stringify(jsonLd) : "";
+  const alts = alternates || [
+    { hreflang: "ar", href: url },
+    { hreflang: "ar-SA", href: url },
+    { hreflang: "x-default", href: url },
+  ];
+  const altsKey = JSON.stringify(alts);
 
   useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.title = fullTitle;
 
     upsertMeta("name", "description", desc);
@@ -78,9 +88,8 @@ export function usePageSeo({
     upsertMeta("name", "twitter:image", image);
 
     upsertLink("canonical", url);
-    upsertLink("alternate", url, "ar");
-    upsertLink("alternate", url, "ar-SA");
-    upsertLink("alternate", url, "x-default");
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
+    JSON.parse(altsKey).forEach((a) => upsertLink("alternate", a.href, a.hreflang));
 
     const old = document.getElementById("page-json-ld");
     if (old) old.parentNode.removeChild(old);
@@ -91,5 +100,5 @@ export function usePageSeo({
       script.textContent = ldKey;
       document.head.appendChild(script);
     }
-  }, [fullTitle, desc, url, type, image, ldKey, noindex]);
+  }, [fullTitle, desc, url, type, image, ldKey, noindex, lang, altsKey]);
 }

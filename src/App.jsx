@@ -24,6 +24,7 @@ import Profile from './pages/Profile';
 import Flashcards from './pages/Flashcards';
 import ProgressReport from './pages/ProgressReport';
 import InstructorAbout from './pages/InstructorAbout';
+import FounderEnglish from './pages/FounderEnglish';
 import CourseOutline from './pages/CourseOutline';
 import Books from './pages/Books';
 import ResourceLibrary from './pages/ResourceLibrary';
@@ -73,6 +74,7 @@ const AuthenticatedApp = () => {
       <Route path="/enrollment-success" element={<EnrollmentSuccess />} />
       <Route path="/checkout/:courseId" element={<Checkout />} />
       <Route path="/instructor-about" element={<InstructorAbout />} />
+      <Route path="/en/founder" element={<FounderEnglish />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route element={<StudentLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
