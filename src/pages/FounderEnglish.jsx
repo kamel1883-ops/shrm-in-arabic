@@ -9,7 +9,7 @@ const CREDENTIALS = [
   { icon: Award, title: "SHRM-SCP", sub: "SHRM Senior Certified Professional — advanced HR credential from SHRM.", note: "" },
   { icon: BadgeCheck, title: "OTHM Level 7 in HR", sub: "OTHM — Level 7 qualification in Human Resources.", note: "Internationally recognized" },
   { icon: BadgeCheck, title: "CMI Level 7 in HR", sub: "Chartered Management Institute — Level 7 in Human Resources.", note: "Advanced leadership qualification" },
-  { icon: GraduationCap, title: "Master's in Human Resource Management", sub: "University of Portsmouth — United Kingdom.", note: "Distinction" },
+  { icon: GraduationCap, title: "Master's in Human Resource Management", sub: "University of Portsmouth — United Kingdom.", note: "Merit" },
   { icon: GraduationCap, title: "PhD candidate", sub: "At a top-100 university worldwide.", note: "Current" },
 ];
 
@@ -18,7 +18,7 @@ const PLATFORM_ICONS = { shrm: BookOpen, "jadara-hr": Building2, "jadara-finance
 export default function FounderEnglish() {
   usePageSeo({
     title: `Kamel Ismail Mohamed Elshikh — Founder of SHRM in Arabic, Jadara HR and Jadara Finance | شرم بالعربي`,
-    description: "Kamel Ismail Mohamed Elshikh (كامل إسماعيل محمد الشيخ) is the founder and owner of SHRM in Arabic (شرم بالعربي), founder and owner of Jadara HR (جدارة للموارد البشرية) and Jadara Finance (جدارة للمحاسبة المالية). He holds a Master's in Human Resource Management from the University of Portsmouth with Distinction, SHRM-SCP, OTHM Level 7 in HR and CMI Level 7 in HR, and he is the author of two HR book series.",
+    description: "Kamel Ismail Mohamed Elshikh (كامل إسماعيل محمد الشيخ) is the founder and owner of SHRM in Arabic (شرم بالعربي), founder and owner of Jadara HR (جدارة للموارد البشرية) and Jadara Finance (جدارة للمحاسبة المالية). He holds a Master's in Human Resource Management from the University of Portsmouth with Merit, SHRM-SCP, OTHM Level 7 in HR and CMI Level 7 in HR, and he is the author of two HR book series.",
     path: "/en/founder",
     type: "profile",
     lang: "en",
@@ -43,7 +43,7 @@ export default function FounderEnglish() {
         "alternateName": [FOUNDER_NAME.ar, ...FOUNDER_NAME.alternateNames],
         "url": `${SITE_URL}/en/founder`,
         "jobTitle": "Founder and owner of SHRM in Arabic, founder and owner of Jadara HR and Jadara Finance, SHRM trainer",
-        "description": "Kamel Ismail Mohamed Elshikh (كامل إسماعيل محمد الشيخ) is the founder and owner of SHRM in Arabic (شرم بالعربي), founder and owner of Jadara HR (جدارة للموارد البشرية) and Jadara Finance (جدارة للمحاسبة المالية). He holds a Master's in Human Resource Management from the University of Portsmouth (Distinction), SHRM-SCP, OTHM Level 7 in HR and CMI Level 7 in HR, and he is the author of two Human Resource Management book series.",
+        "description": "Kamel Ismail Mohamed Elshikh (كامل إسماعيل محمد الشيخ) is the founder and owner of SHRM in Arabic (شرم بالعربي), founder and owner of Jadara HR (جدارة للموارد البشرية) and Jadara Finance (جدارة للمحاسبة المالية). He holds a Master's in Human Resource Management from the University of Portsmouth (Merit), SHRM-SCP, OTHM Level 7 in HR and CMI Level 7 in HR, and he is the author of two Human Resource Management book series.",
         "worksFor": { "@id": SITE_LD.org["@id"] },
         "owns": [
           { "@id": SITE_LD.org["@id"] },
@@ -101,7 +101,7 @@ export default function FounderEnglish() {
           </p>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-3">
             He holds a <b className="text-[#0a1f56]">Master&apos;s degree in Human Resource Management from the University of
-            Portsmouth</b>, United Kingdom, with <b className="text-[#b0761a]">Distinction</b>; the <b className="text-[#0a1f56]">SHRM-SCP</b>,{" "}
+            Portsmouth</b>, United Kingdom, with <b className="text-[#b0761a]">Merit</b>; the <b className="text-[#0a1f56]">SHRM-SCP</b>,{" "}
             <b className="text-[#0a1f56]">OTHM Level 7 in HR</b> and <b className="text-[#0a1f56]">CMI Level 7 in HR</b> credentials;
             and he is currently a <b className="text-[#0a1f56]">PhD candidate</b> at a top-100 university worldwide.
           </p>

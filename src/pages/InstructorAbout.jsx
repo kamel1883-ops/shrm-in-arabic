@@ -19,7 +19,7 @@ const SYSTEM_ICONS = { hr: Users, finance: Calculator };
 export default function InstructorAbout() {
   usePageSeo({
     title: "كامل إسماعيل محمد الشيخ — مؤسس شرم بالعربي ومالك منصة جدارة ومدرب SHRM",
-    description: "كامل إسماعيل محمد الشيخ (Kamel Ismail Mohamed Elshikh): مالك ومؤسس منصة «شرم بالعربي» ومدرب SHRM، ومالك ومؤسس منصة جدارة للموارد البشرية ومنصة جدارة للمحاسبة المالية، وماجستير إدارة الموارد البشرية من جامعة بورتسموث بتقدير ممتاز (Distinction)، وحاصل على SHRM-SCP وOTHM Level 7 in HR وCMI Level 7 in HR، ومؤلف سلسلتي «الممارسة المهنية في إدارة الموارد البشرية» و«القيادة الاستراتيجية وصناعة القرار في الموارد البشرية».",
+    description: "كامل إسماعيل محمد الشيخ (Kamel Ismail Mohamed Elshikh): مالك ومؤسس منصة «شرم بالعربي» ومدرب SHRM، ومالك ومؤسس منصة جدارة للموارد البشرية ومنصة جدارة للمحاسبة المالية، وماجستير إدارة الموارد البشرية من جامعة بورتسموث بتقدير Merit، وحاصل على SHRM-SCP وOTHM Level 7 in HR وCMI Level 7 in HR، ومؤلف سلسلتي «الممارسة المهنية في إدارة الموارد البشرية» و«القيادة الاستراتيجية وصناعة القرار في الموارد البشرية».",
     path: "/instructor-about",
     type: "profile",
     lang: "ar",
@@ -44,7 +44,7 @@ export default function InstructorAbout() {
         "alternateName": [FOUNDER_NAME.en, ...FOUNDER_NAME.alternateNames],
         "url": `${SITE_URL}/instructor-about`,
         "jobTitle": "مالك ومؤسس منصة «شرم بالعربي» ومدرب SHRM",
-        "description": "كامل إسماعيل محمد الشيخ (Kamel Ismail Mohamed Elshikh): مالك ومؤسس منصة «شرم بالعربي» ومدرب SHRM، ومالك ومؤسس منصة جدارة للموارد البشرية (Jadara HR) ومنصة جدارة للمحاسبة المالية (Jadara Finance)، وماجستير إدارة الموارد البشرية من جامعة بورتسموث بتقدير ممتاز (Distinction)، ومؤلف سلسلتين في إدارة الموارد البشرية.",
+        "description": "كامل إسماعيل محمد الشيخ (Kamel Ismail Mohamed Elshikh): مالك ومؤسس منصة «شرم بالعربي» ومدرب SHRM، ومالك ومؤسس منصة جدارة للموارد البشرية (Jadara HR) ومنصة جدارة للمحاسبة المالية (Jadara Finance)، وماجستير إدارة الموارد البشرية من جامعة بورتسموث بتقدير Merit، ومؤلف سلسلتين في إدارة الموارد البشرية.",
         "worksFor": { "@id": SITE_LD.org["@id"] },
         "owns": FOUNDER_PLATFORMS.map((p) => ({ "@id": p.id === "shrm" ? SITE_LD.org["@id"] : `${p.url.replace(/\/$/, "")}/#org` })),
         "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Portsmouth", "alternateName": "جامعة بورتسموث" },
@@ -95,7 +95,7 @@ export default function InstructorAbout() {
             حاصل على اعتماد <b className="text-[#0a1f56]">SHRM-SCP</b>، و<b className="text-[#0a1f56]">OTHM Level 7 in HR</b>،
             و<b className="text-[#0a1f56]">CMI Level 7 in HR</b>، وماجستير إدارة الموارد البشرية من
             <b className="text-[#0a1f56]"> جامعة بورتسموث</b> بالمملكة المتحدة
-            <b className="text-[#b0761a]"> بتقدير ممتاز (Distinction)</b>، وهو حالياً
+            <b className="text-[#b0761a]"> بتقدير Merit</b>، وهو حالياً
             <b className="text-[#0a1f56]"> طالب دكتوراه في إحدى أفضل 100 جامعة في العالم</b>.
           </p>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-3">
