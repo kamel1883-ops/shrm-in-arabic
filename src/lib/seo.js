@@ -53,7 +53,7 @@ export function usePageSeo({
   jsonLd,
   noindex = false,
 } = {}) {
-  const fullTitle = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE;
+  const fullTitle = title ? (title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`) : DEFAULT_TITLE;
   const desc = description || DEFAULT_DESCRIPTION;
   const url = `${SITE_URL}${path === "/" ? "/" : path}`;
   const ldKey = jsonLd ? JSON.stringify(jsonLd) : "";
