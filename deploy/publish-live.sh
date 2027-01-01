@@ -37,7 +37,7 @@ npm ci --include=dev
 
 echo "[publish] building site..."
 VITE_BASE44_APP_ID="$APP_ID" \
-VITE_BASE44_APP_BASE_URL="${BASE44_APP_BASE_URL:-https://shrm-in-arabic.base44.app}" \
+VITE_BASE44_APP_BASE_URL="${BASE44_APP_BASE_URL:-https://shrm-in-arabic.com}" \
 npm run build
 
 printf '{"commit":"%s","deployed_at":"%s"}\n' "$COMMIT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > dist/version.json

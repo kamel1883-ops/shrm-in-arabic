@@ -11,6 +11,7 @@ import OwnerApprovals from "@/components/owner/OwnerApprovals";
 import OwnerCouponManager from "@/components/owner/OwnerCouponManager";
 import OwnerDeploy from "@/components/owner/OwnerDeploy";
 import useIdleLogout from "@/hooks/useIdleLogout";
+import { officialHomeUrl } from "@/lib/authReturnTo";
 
 const NAV_ITEMS = [
   { key: "stats", label: "الإحصائيات", icon: LayoutDashboard },
@@ -78,7 +79,7 @@ export default function Owner() {
   }
 
   async function handleLogout() {
-    await base44.auth.logout("/");
+    await base44.auth.logout(officialHomeUrl());
   }
 
   // ===== LOGIN SCREEN =====

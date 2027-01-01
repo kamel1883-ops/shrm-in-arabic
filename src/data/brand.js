@@ -27,3 +27,6 @@ export const JADARA_SYSTEMS = [
 
 // بريد الإدارة لطلبات المؤلفات
 export const CONTACT_EMAIL = "info@shrm-in-arabic.com";
+
+// الدومين الرسمي الوحيد للمنصة
+export const SITE_ORIGIN = "https://shrm-in-arabic.com";

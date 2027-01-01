@@ -6,6 +6,7 @@ import { LayoutDashboard, Zap, BookOpen, ListTree, BarChart3, Award, GraduationC
 import { fetchPaidEnrollments, expiredEnrollments, activeEnrollments, formatExpiryDate, SUBSCRIPTION_MONTHS } from "@/lib/enrollment";
 import StudentNameGate from "@/components/StudentNameGate";
 import { getStudentName, getMyStudentProfile } from "@/lib/studentName";
+import { officialHomeUrl } from "@/lib/authReturnTo";
 
 
 const NAV = [
@@ -53,7 +54,7 @@ export default function StudentLayout() {
   }, [location.pathname]);
 
   async function handleLogout() {
-    await base44.auth.logout("/");
+    await base44.auth.logout(officialHomeUrl());
   }
 
   return (

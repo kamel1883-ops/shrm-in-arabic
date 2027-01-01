@@ -11,6 +11,18 @@
 // resolved path to be exactly one leading slash (no "//" prefix, no backslash).
 const DEFAULT_RETURN_TO = "/dashboard";
 
+// الدومين الرسمي الوحيد — تُستخدم في تسجيل الخروج وأي تحويل خارجي
+export const OFFICIAL_ORIGIN = "https://shrm-in-arabic.com";
+
+// رابط الصفحة الرئيسية بعد تسجيل الخروج (الدومين الرسمي فقط، مع استثناء التطوير المحلي)
+export function officialHomeUrl() {
+  try {
+    const h = (window.location.hostname || "").toLowerCase();
+    if (h === "localhost" || h === "127.0.0.1") return window.location.origin + "/";
+  } catch { /* تجاهل */ }
+  return OFFICIAL_ORIGIN + "/";
+}
+
 export function safeReturnTo() {
   const raw = new URLSearchParams(window.location.search).get("returnTo");
   if (!raw) return DEFAULT_RETURN_TO;

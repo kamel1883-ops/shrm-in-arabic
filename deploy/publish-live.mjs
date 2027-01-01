@@ -175,7 +175,7 @@ async function deploySite() {
   const form = new FormData();
   form.append("file", new Blob([bytes], { type: "application/gzip" }), "site.tar.gz");
   const res = await api("deploy-dist", { method: "POST", body: form });
-  console.log(`[publish] site OK -> ${res?.app_url || "https://shrm-in-arabic.base44.app"} (${res?.deployed_at || ""})`);
+  console.log(`[publish] site OK -> ${res?.app_url || "https://shrm-in-arabic.com"} (${res?.deployed_at || ""})`);
 }
 
 try {

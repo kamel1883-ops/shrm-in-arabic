@@ -33,18 +33,17 @@ export function generateCertificateNo(certType = "SHRM-CP") {
 }
 
 // ---------- رابط التحقق من الشهادة في الموقع ----------
-export const SITE_ORIGIN = "https://shrm-in-arabic.base44.app";
+export const SITE_ORIGIN = "https://shrm-in-arabic.com";
 
 export function normalizeCertNo(value) {
   return String(value || "").trim().toUpperCase().replace(/\s+/g, "");
 }
 
-/** أصل الموقع المستخدم في رابط التحقق (النطاق الحي، وليس localhost). */
+/** أصل الموقع المستخدم في رابط التحقق — الدومين الرسمي فقط (مع تجاهل بيئات التطوير المحلية). */
 export function getSiteOrigin() {
   if (typeof window !== "undefined" && window.location?.origin) {
     const origin = window.location.origin;
-    // نتجاهل نطاقات المعاينة المحلية حتى يبقى رابط التحقق هو النطاق الحي
-    if (!/localhost|127\.0\.0\.1|0\.0\.0\.0|freebuff\.site|agent37\.app/i.test(origin)) return origin;
+    if (/localhost|127\.0\.0\.1|0\.0\.0\.0|freebuff\.site|agent37\.app/i.test(origin)) return origin;
   }
   return SITE_ORIGIN;
 }

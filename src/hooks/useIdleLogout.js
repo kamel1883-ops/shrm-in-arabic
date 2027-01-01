@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
+import { officialHomeUrl } from "@/lib/authReturnTo";
 
 // مدة الخمول قبل تسجيل الخروج التلقائي: 5 دقائق
 export const IDLE_TIMEOUT_MS = 5 * 60 * 1000;
@@ -41,8 +42,9 @@ export default function useIdleLogout({ enabled = true, timeoutMs = IDLE_TIMEOUT
       if (loggingOutRef.current) return;
       loggingOutRef.current = true;
       clearTimer();
-      Promise.resolve(base44.auth.logout("/")).catch(() => {
-        window.location.href = "/";
+      const home = officialHomeUrl();
+      Promise.resolve(base44.auth.logout(home)).catch(() => {
+        window.location.href = home;
       });
     };
 

@@ -23,4 +23,4 @@ Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /enrollment-success
 
-Sitemap: https://shrm-in-arabic.base44.app/sitemap.xml
+Sitemap: https://shrm-in-arabic.com/sitemap.xml

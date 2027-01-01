@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 // عنوان الموقع الحي (يُستخدم في canonical و hreflang و Open Graph)
-export const SITE_URL = "https://shrm-in-arabic.base44.app";
+export const SITE_URL = "https://shrm-in-arabic.com";
 export const SITE_NAME = "شرم بالعربي";
 export const SITE_NAME_EN = "SHRM in Arabic";
 export const DEFAULT_TITLE =

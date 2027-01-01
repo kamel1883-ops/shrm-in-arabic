@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
   <head>
+    <script>
+      // إعادة توجيه أي زيارة من رابط Base44 المؤقت إلى الدومين الرسمي فقط
+      (function () {
+        var h = (location.hostname || "").toLowerCase();
+        if (h === "base44.app" || h.slice(-10) === ".base44.app") {
+          location.replace("https://shrm-in-arabic.com" + location.pathname + location.search + location.hash);
+        }
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -22,10 +31,10 @@
     <meta name="rating" content="general" />
 
     <!-- Canonical & hreflang -->
-    <link rel="canonical" href="https://shrm-in-arabic.base44.app/" />
-    <link rel="alternate" hreflang="ar" href="https://shrm-in-arabic.base44.app/" />
-    <link rel="alternate" hreflang="ar-SA" href="https://shrm-in-arabic.base44.app/" />
-    <link rel="alternate" hreflang="x-default" href="https://shrm-in-arabic.base44.app/" />
+    <link rel="canonical" href="https://shrm-in-arabic.com/" />
+    <link rel="alternate" hreflang="ar" href="https://shrm-in-arabic.com/" />
+    <link rel="alternate" hreflang="ar-SA" href="https://shrm-in-arabic.com/" />
+    <link rel="alternate" hreflang="x-default" href="https://shrm-in-arabic.com/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -34,11 +43,11 @@
     <meta property="og:locale:alternate" content="ar_AE" />
     <meta property="og:locale:alternate" content="ar_EG" />
     <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:url" content="https://shrm-in-arabic.base44.app/" />
+    <meta property="og:url" content="https://shrm-in-arabic.com/" />
     <meta property="og:title" content="شرم بالعربي | التحضير لامتحان SHRM-CP و SHRM-SCP بالعربي" />
     <meta property="og:description" content="منصة تعليمية متكاملة للتحضير لاختبارات SHRM-CP و SHRM-SCP بالعربي والإنجليزي: دورات شاملة، كتب علمية، فلاش كاردز، 10 امتحانات محاكاة بـ134 سؤالاً، وشهادة إكمال برقم فريد ورمز QR للتحقق." />
-    <meta property="og:image" content="https://shrm-in-arabic.base44.app/og-image.png" />
-    <meta property="og:image:secure_url" content="https://shrm-in-arabic.base44.app/og-image.png" />
+    <meta property="og:image" content="https://shrm-in-arabic.com/og-image.png" />
+    <meta property="og:image:secure_url" content="https://shrm-in-arabic.com/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -48,7 +57,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="شرم بالعربي | التحضير لامتحان SHRM-CP و SHRM-SCP بالعربي" />
     <meta name="twitter:description" content="منصة تعليمية متكاملة للتحضير لاختبارات SHRM-CP و SHRM-SCP بالعربي: دورات شاملة، كتب علمية، فلاش كاردز، امتحانات محاكاة رسمية، وشهادة إكمال موثّقة." />
-    <meta name="twitter:image" content="https://shrm-in-arabic.base44.app/og-image.png" />
+    <meta name="twitter:image" content="https://shrm-in-arabic.com/og-image.png" />
     <meta name="twitter:image:alt" content="شرم بالعربي — التحضير لامتحان SHRM-CP و SHRM-SCP بالعربي" />
 
     <!-- Favicon -->
@@ -69,30 +78,30 @@
       "@graph": [
         {
           "@type": "WebSite",
-          "@id": "https://shrm-in-arabic.base44.app/#website",
-          "url": "https://shrm-in-arabic.base44.app/",
+          "@id": "https://shrm-in-arabic.com/#website",
+          "url": "https://shrm-in-arabic.com/",
           "name": "شرم بالعربي — SHRM in Arabic",
           "alternateName": ["شرم بالعربي", "SHRM in Arabic"],
           "description": "منصة تعليمية عربية للتحضير لامتحانَي SHRM-CP و SHRM-SCP بالعربي والإنجليزي.",
           "inLanguage": "ar",
-          "publisher": { "@id": "https://shrm-in-arabic.base44.app/#org" }
+          "publisher": { "@id": "https://shrm-in-arabic.com/#org" }
         },
         {
           "@type": "EducationalOrganization",
-          "@id": "https://shrm-in-arabic.base44.app/#org",
+          "@id": "https://shrm-in-arabic.com/#org",
           "name": "شرم بالعربي",
           "alternateName": ["SHRM in Arabic", "شرم بالعربي — SHRM in Arabic"],
           "description": "منصة تعليمية عربية متخصصة في التحضير لامتحانَي SHRM-CP و SHRM-SCP بالعربي والإنجليزي، للمتخصصين في الموارد البشرية في الوطن العربي والشرق الأوسط وأفريقيا.",
-          "url": "https://shrm-in-arabic.base44.app/",
+          "url": "https://shrm-in-arabic.com/",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://shrm-in-arabic.base44.app/shrm-logo-512.png",
+            "url": "https://shrm-in-arabic.com/shrm-logo-512.png",
             "width": 512,
             "height": 512
           },
-          "image": "https://shrm-in-arabic.base44.app/og-image.png",
+          "image": "https://shrm-in-arabic.com/og-image.png",
           "email": "info@shrm-in-arabic.com",
-          "founder": { "@id": "https://shrm-in-arabic.base44.app/#founder" },
+          "founder": { "@id": "https://shrm-in-arabic.com/#founder" },
           "areaServed": [
             { "@type": "Country", "name": "السعودية" },
             { "@type": "Country", "name": "الإمارات العربية المتحدة" },
@@ -121,15 +130,15 @@
             { "@type": "Language", "name": "العربية", "alternateName": "ar" },
             { "@type": "Language", "name": "English", "alternateName": "en" }
           ],
-          "sameAs": ["https://shrm-in-arabic.base44.app/"]
+          "sameAs": ["https://shrm-in-arabic.com/"]
         },
         {
           "@type": "Person",
-          "@id": "https://shrm-in-arabic.base44.app/#founder",
+          "@id": "https://shrm-in-arabic.com/#founder",
           "name": "كامل إسماعيل",
           "jobTitle": "مؤسس «شرم بالعربي» ومدرب SHRM",
           "description": "مؤسس منصة «شرم بالعربي» ومدرب SHRM، ومختص في الموارد البشرية، حاصل على SHRM-SCP وOTHM Level 7 in HR وCMI Level 7 in HR وماجستير إدارة الموارد البشرية من جامعة بورتسموث بتقدير ممتاز (Distinction)، وطالب دكتوراه حالياً.",
-          "worksFor": { "@id": "https://shrm-in-arabic.base44.app/#org" },
+          "worksFor": { "@id": "https://shrm-in-arabic.com/#org" },
           "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Portsmouth" },
           "hasCredential": [
             { "@type": "EducationalOccupationalCredential", "credentialCategory": "certification", "name": "SHRM-SCP" },
@@ -152,36 +161,36 @@
           "@type": "Course",
           "name": "دورة تحضير SHRM-CP الشاملة بالعربي",
           "description": "دورة شاملة للتحضير لامتحان SHRM-CP بالعربي تشمل 10 دروس فيديو، كتباً علمية، فلاش كاردز، اختبارات وحدات، و10 امتحانات محاكاة بـ134 سؤالاً لكل امتحان، مع امتحان نهائي وشهادة إكمال.",
-          "provider": { "@id": "https://shrm-in-arabic.base44.app/#org" },
+          "provider": { "@id": "https://shrm-in-arabic.com/#org" },
           "inLanguage": ["ar", "en"],
-          "url": "https://shrm-in-arabic.base44.app/courses",
+          "url": "https://shrm-in-arabic.com/courses",
           "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "inLanguage": "ar" }
         },
         {
           "@type": "Course",
           "name": "محاكاة امتحان SHRM-CP بالعربي",
           "description": "10 اختبارات محاكاة كاملة للامتحان الرسمي: كل اختبار 134 سؤالاً (80 معرفياً + 54 ظرفياً) و220 دقيقة على قسمين، والامتحان العاشر هو الامتحان النهائي بشهادة إكمال.",
-          "provider": { "@id": "https://shrm-in-arabic.base44.app/#org" },
+          "provider": { "@id": "https://shrm-in-arabic.com/#org" },
           "inLanguage": ["ar", "en"],
-          "url": "https://shrm-in-arabic.base44.app/courses",
+          "url": "https://shrm-in-arabic.com/courses",
           "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "inLanguage": "ar" }
         },
         {
           "@type": "Course",
           "name": "دورة تحضير SHRM-SCP الشاملة بالعربي",
           "description": "دورة شاملة للتحضير لامتحان SHRM-SCP للممارسين المتقدمين في الموارد البشرية بالعربي، تشمل دروس فيديو، كتباً علمية، فلاش كاردز، اختبارات، و10 امتحانات محاكاة، مع امتحان نهائي وشهادة إكمال.",
-          "provider": { "@id": "https://shrm-in-arabic.base44.app/#org" },
+          "provider": { "@id": "https://shrm-in-arabic.com/#org" },
           "inLanguage": ["ar", "en"],
-          "url": "https://shrm-in-arabic.base44.app/courses",
+          "url": "https://shrm-in-arabic.com/courses",
           "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "inLanguage": "ar" }
         },
         {
           "@type": "Course",
           "name": "محاكاة امتحان SHRM-SCP بالعربي",
           "description": "10 اختبارات محاكاة كاملة لامتحان SHRM-SCP: كل اختبار 134 سؤالاً و220 دقيقة على قسمين، الامتحان العاشر هو الامتحان النهائي بشهادة إكمال.",
-          "provider": { "@id": "https://shrm-in-arabic.base44.app/#org" },
+          "provider": { "@id": "https://shrm-in-arabic.com/#org" },
           "inLanguage": ["ar", "en"],
-          "url": "https://shrm-in-arabic.base44.app/courses",
+          "url": "https://shrm-in-arabic.com/courses",
           "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "inLanguage": "ar" }
         }
       ]
@@ -247,15 +256,15 @@
       "name": "مؤلفات مؤسس شرم بالعربي",
       "inLanguage": "ar",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "item": { "@type": "Book", "name": "أساسيات الممارسة المهنية في الموارد البشرية", "bookEdition": "سلسلة الممارسة المهنية في إدارة الموارد البشرية — الكتاب 1 من 4", "author": { "@id": "https://shrm-in-arabic.base44.app/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
-        { "@type": "ListItem", "position": 2, "item": { "@type": "Book", "name": "جذب المواهب وإدارة دورة حياة الموظف", "bookEdition": "سلسلة الممارسة المهنية في إدارة الموارد البشرية — الكتاب 2 من 4", "author": { "@id": "https://shrm-in-arabic.base44.app/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
-        { "@type": "ListItem", "position": 3, "item": { "@type": "Book", "name": "الأداء والتعلم والتعويضات", "bookEdition": "سلسلة الممارسة المهنية في إدارة الموارد البشرية — الكتاب 3 من 4", "author": { "@id": "https://shrm-in-arabic.base44.app/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
-        { "@type": "ListItem", "position": 4, "item": { "@type": "Book", "name": "علاقات الموظفين والبيانات والممارسة المهنية", "bookEdition": "سلسلة الممارسة المهنية في إدارة الموارد البشرية — الكتاب 4 من 4", "author": { "@id": "https://shrm-in-arabic.base44.app/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
-        { "@type": "ListItem", "position": 5, "item": { "@type": "Book", "name": "القيادة الاستراتيجية للموارد البشرية", "bookEdition": "سلسلة القيادة الاستراتيجية وصناعة القرار في الموارد البشرية — الكتاب الأول", "author": { "@id": "https://shrm-in-arabic.base44.app/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
-        { "@type": "ListItem", "position": 6, "item": { "@type": "Book", "name": "تخطيط القوى العاملة وإدارة المواهب", "bookEdition": "سلسلة القيادة الاستراتيجية وصناعة القرار في الموارد البشرية — الكتاب الثاني", "author": { "@id": "https://shrm-in-arabic.base44.app/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
-        { "@type": "ListItem", "position": 7, "item": { "@type": "Book", "name": "الثقافة والتغيير والتحول التنظيمي", "bookEdition": "سلسلة القيادة الاستراتيجية وصناعة القرار في الموارد البشرية — الكتاب الثالث", "author": { "@id": "https://shrm-in-arabic.base44.app/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
-        { "@type": "ListItem", "position": 8, "item": { "@type": "Book", "name": "تحليلات الموارد البشرية وصناعة القرار", "bookEdition": "سلسلة القيادة الاستراتيجية وصناعة القرار في الموارد البشرية — الكتاب الرابع", "author": { "@id": "https://shrm-in-arabic.base44.app/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
-        { "@type": "ListItem", "position": 9, "item": { "@type": "Book", "name": "الحوكمة ومستقبل العمل", "bookEdition": "سلسلة القيادة الاستراتيجية وصناعة القرار في الموارد البشرية — الكتاب الخامس (اختياري)", "author": { "@id": "https://shrm-in-arabic.base44.app/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } }
+        { "@type": "ListItem", "position": 1, "item": { "@type": "Book", "name": "أساسيات الممارسة المهنية في الموارد البشرية", "bookEdition": "سلسلة الممارسة المهنية في إدارة الموارد البشرية — الكتاب 1 من 4", "author": { "@id": "https://shrm-in-arabic.com/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
+        { "@type": "ListItem", "position": 2, "item": { "@type": "Book", "name": "جذب المواهب وإدارة دورة حياة الموظف", "bookEdition": "سلسلة الممارسة المهنية في إدارة الموارد البشرية — الكتاب 2 من 4", "author": { "@id": "https://shrm-in-arabic.com/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
+        { "@type": "ListItem", "position": 3, "item": { "@type": "Book", "name": "الأداء والتعلم والتعويضات", "bookEdition": "سلسلة الممارسة المهنية في إدارة الموارد البشرية — الكتاب 3 من 4", "author": { "@id": "https://shrm-in-arabic.com/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
+        { "@type": "ListItem", "position": 4, "item": { "@type": "Book", "name": "علاقات الموظفين والبيانات والممارسة المهنية", "bookEdition": "سلسلة الممارسة المهنية في إدارة الموارد البشرية — الكتاب 4 من 4", "author": { "@id": "https://shrm-in-arabic.com/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
+        { "@type": "ListItem", "position": 5, "item": { "@type": "Book", "name": "القيادة الاستراتيجية للموارد البشرية", "bookEdition": "سلسلة القيادة الاستراتيجية وصناعة القرار في الموارد البشرية — الكتاب الأول", "author": { "@id": "https://shrm-in-arabic.com/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
+        { "@type": "ListItem", "position": 6, "item": { "@type": "Book", "name": "تخطيط القوى العاملة وإدارة المواهب", "bookEdition": "سلسلة القيادة الاستراتيجية وصناعة القرار في الموارد البشرية — الكتاب الثاني", "author": { "@id": "https://shrm-in-arabic.com/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
+        { "@type": "ListItem", "position": 7, "item": { "@type": "Book", "name": "الثقافة والتغيير والتحول التنظيمي", "bookEdition": "سلسلة القيادة الاستراتيجية وصناعة القرار في الموارد البشرية — الكتاب الثالث", "author": { "@id": "https://shrm-in-arabic.com/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
+        { "@type": "ListItem", "position": 8, "item": { "@type": "Book", "name": "تحليلات الموارد البشرية وصناعة القرار", "bookEdition": "سلسلة القيادة الاستراتيجية وصناعة القرار في الموارد البشرية — الكتاب الرابع", "author": { "@id": "https://shrm-in-arabic.com/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } },
+        { "@type": "ListItem", "position": 9, "item": { "@type": "Book", "name": "الحوكمة ومستقبل العمل", "bookEdition": "سلسلة القيادة الاستراتيجية وصناعة القرار في الموارد البشرية — الكتاب الخامس (اختياري)", "author": { "@id": "https://shrm-in-arabic.com/#founder" }, "inLanguage": "ar", "bookFormat": "https://schema.org/EBook" } }
       ]
     }
     </script>

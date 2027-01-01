@@ -4,6 +4,7 @@ import { Loader2, LogOut, Lock, BadgeCheck, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CONTACT_EMAIL } from "@/data/brand";
 import { ensureStudentCode, getStudentName, getMyStudentProfile, NAME_LOCK_NOTE } from "@/lib/studentName";
+import { officialHomeUrl } from "@/lib/authReturnTo";
 
 export default function Profile() {
   const [user, setUser] = useState(null);
@@ -24,7 +25,7 @@ export default function Profile() {
     setLoading(false);
   }
 
-  async function logout() { await base44.auth.logout("/"); }
+  async function logout() { await base44.auth.logout(officialHomeUrl()); }
 
   if (loading) return (
     <div className="flex justify-center py-20">

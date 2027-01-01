@@ -6,7 +6,7 @@ import { secrets } from 'base44:runtime';
 // وينشر الباك إند (الكيانات والدوال) والموقع على Base44.
 const REPO = 'kamel1883-ops/shrm-in-arabic';
 const WORKFLOW_FILE = 'publish-live.yml';
-const SITE_URL = 'https://shrm-in-arabic.base44.app';
+const SITE_URL = 'https://shrm-in-arabic.com';
 const GH_API = 'https://api.github.com';
 
 function ghHeaders(token: string) {
