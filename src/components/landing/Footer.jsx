@@ -61,7 +61,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-slate-200 py-5 text-center px-4">
-        <p className="text-slate-400 text-xs">© 2026 شرم بالعربي · SHRM in Arabic — جميع الحقوق محفوظة</p>
+        <p className="text-slate-400 text-xs">© 2026 شرم بالعربي — جميع الحقوق محفوظة</p>
       </div>
     </footer>
   );

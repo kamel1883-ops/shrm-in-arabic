@@ -198,8 +198,8 @@ export default function ExamSimulation() {
             <span className="text-white font-bold text-xs leading-none">S|HRM</span>
           </div>
           <div>
-            <p className="font-bold text-[#1a3a6b] text-lg">SHRM in Arabic</p>
-            <p className="text-gray-400 text-xs">شرم بالعربي — منصة التدريب والإعداد</p>
+            <p className="font-bold text-[#1a3a6b] text-lg">شرم بالعربي</p>
+            <p className="text-gray-400 text-xs">منصة التدريب والإعداد</p>
           </div>
         </div>
       </header>
@@ -497,7 +497,7 @@ export default function ExamSimulation() {
               <span className="text-[#1a3a6b] font-bold text-xs">S|HRM</span>
             </div>
             <div>
-              <p className="text-white font-bold text-sm">SHRM in Arabic</p>
+              <p className="text-white font-bold text-sm">شرم بالعربي</p>
               <p className="text-blue-300 text-xs">{course.certificate_type} Practice Exam</p>
             </div>
           </div>

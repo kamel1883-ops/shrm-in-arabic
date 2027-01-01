@@ -48,7 +48,7 @@ function MobileCertificate({ studentName, certType, score, certNo, gregorian, ve
         <div className="flex items-center justify-between gap-3">
           <SHRMLogo size={34} />
           <div className="text-left" dir="ltr">
-            <div style={{ fontSize: 10, letterSpacing: 2, color: "#b0761a", fontWeight: 700 }}>SHRM IN ARABIC</div>
+            <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 13, color: "#b0761a", fontWeight: 800 }}>شرم بالعربي</div>
             <div style={{ fontSize: 10, color: "#64748b", marginTop: 1 }}>Certificate of Completion</div>
           </div>
         </div>
@@ -77,7 +77,7 @@ function MobileCertificate({ studentName, certType, score, certNo, gregorian, ve
           واجتاز <b style={{ color: "#0a1f56" }}>الامتحان النهائي</b> بنسبة <b style={{ color: "#b0761a" }}>{score}%</b>.
         </p>
         <p className="text-center mx-auto mt-1" style={{ fontSize: 10.5, lineHeight: 1.7, color: "#64748b", direction: "ltr", maxWidth: 420 }}>
-          This is to certify that the above named student has successfully completed the SHRM in Arabic {certType} Preparation Program
+          This is to certify that the above named student has successfully completed the {certType} Preparation Program at شرم بالعربي
           and passed the Final Examination with a score of {score}%.
         </p>
 
@@ -120,7 +120,7 @@ function MobileCertificate({ studentName, certType, score, certNo, gregorian, ve
           </div>
         </div>
         <div className="mt-3 text-center" style={{ fontSize: 9.5, color: "#94a3b8", letterSpacing: 0.3 }}>
-          شرم بالعربي — SHRM in Arabic · {verifyHost}
+          شرم بالعربي · {verifyHost}
         </div>
       </div>
     </div>
@@ -209,9 +209,9 @@ export default function CertificateCard({ certificate }) {
           {/* الرأس: اللوغو + عنوان الشهادة */}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <SHRMLogo size={52} />
-            <div style={{ textAlign: "left", direction: "ltr" }}>
-              <div style={{ fontSize: 12, letterSpacing: 3.2, color: "#b0761a", fontWeight: 700 }}>SHRM IN ARABIC</div>
-              <div style={{ fontSize: 12, color: "#64748b", marginTop: 3 }}>Professional Learning Platform · Saudi Arabia</div>
+            <div style={{ textAlign: "right", direction: "rtl" }}>
+              <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 20, color: "#b0761a", fontWeight: 800 }}>شرم بالعربي</div>
+              <div style={{ fontSize: 12, color: "#64748b", marginTop: 3 }}>منصة تعلّم احترافية · السعودية</div>
             </div>
           </div>
 
@@ -246,7 +246,7 @@ export default function CertificateCard({ certificate }) {
               واجتاز <b style={{ color: "#0a1f56" }}>الامتحان النهائي</b> بنسبة <b style={{ color: "#b0761a" }}>{score}%</b>.
             </p>
             <p style={{ fontSize: 13.5, lineHeight: 1.7, color: "#64748b", direction: "ltr", marginTop: 4 }}>
-              This is to certify that the above named student has successfully completed the SHRM in Arabic {certType} Preparation Program
+              This is to certify that the above named student has successfully completed the {certType} Preparation Program at شرم بالعربي
               and passed the Final Examination with a score of {score}%.
             </p>
           </div>
@@ -300,7 +300,7 @@ export default function CertificateCard({ certificate }) {
 
           {/* التذييل */}
           <div style={{ textAlign: "center", marginTop: 10, fontSize: 11.5, color: "#94a3b8", letterSpacing: 0.4 }}>
-            شرم بالعربي — SHRM in Arabic · {verifyHost}
+            شرم بالعربي · {verifyHost}
           </div>
         </div>
 

@@ -110,7 +110,7 @@ export default function Blog() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-5 text-center px-4">
-        <p className="text-slate-400 text-xs">© 2026 شرم بالعربي · SHRM in Arabic — جميع الحقوق محفوظة</p>
+        <p className="text-slate-400 text-xs">© 2026 شرم بالعربي — جميع الحقوق محفوظة</p>
         <div className="mt-2 flex justify-center gap-4 text-xs">
           <Link to="/" className="text-slate-500 hover:text-[#b0761a]">الرئيسية</Link>
           <Link to="/courses" className="text-slate-500 hover:text-[#b0761a]">الدورات</Link>

@@ -42,7 +42,7 @@ export function LogoSeal({ size = 120, className = "", style = {} }) {
 
       {/* النص الدائري */}
       <text fontFamily="'Tajawal', Arial, sans-serif" fontSize="12.5" fontWeight="800" letterSpacing="2.4" fill="#0a1f56">
-        <textPath href={`#${arcTop}`} startOffset="50%" textAnchor="middle">SHRM IN ARABIC ★ CERTIFIED ★</textPath>
+        <textPath href={`#${arcTop}`} startOffset="50%" textAnchor="middle">★ شرم بالعربي ★</textPath>
       </text>
       <text fontFamily="'Tajawal', Arial, sans-serif" fontSize="11" fontWeight="700" letterSpacing="2" fill="#9a6d12">
         <textPath href={`#${arcBottom}`} startOffset="50%" textAnchor="middle">★ OFFICIAL DIGITAL SEAL ★</textPath>
@@ -57,7 +57,7 @@ export function LogoSeal({ size = 120, className = "", style = {} }) {
 
       {/* نص أسفل الشعار */}
       <text x="100" y="143" textAnchor="middle" fontFamily="'Tajawal', Arial, sans-serif" fontSize="14.5" fontWeight="800" fill="#0a1f56">شرم بالعربي</text>
-      <text x="100" y="157" textAnchor="middle" fontFamily="'Tajawal', Arial, sans-serif" fontSize="8.5" fontWeight="700" letterSpacing="1.2" fill="#9a6d12">SHRM IN ARABIC</text>
+      <text x="100" y="157" textAnchor="middle" fontFamily="'Tajawal', Arial, sans-serif" fontSize="8.5" fontWeight="700" letterSpacing="1.2" fill="#9a6d12">منصة شرم بالعربي</text>
       <text x="62" y="141" textAnchor="middle" fontSize="9" fill="#C8941E">★</text>
       <text x="138" y="141" textAnchor="middle" fontSize="9" fill="#C8941E">★</text>
     </svg>
@@ -95,7 +95,7 @@ export function RedSeal({ size = 130, className = "", style = {} }) {
 
       {/* النص الدائري */}
       <text fontFamily="'Tajawal', Arial, sans-serif" fontSize="13.5" fontWeight="800" letterSpacing="3" fill={RED}>
-        <textPath href={`#${arcTop}`} startOffset="50%" textAnchor="middle">★ SHRM IN ARABIC ★</textPath>
+        <textPath href={`#${arcTop}`} startOffset="50%" textAnchor="middle">★ شرم بالعربي ★</textPath>
       </text>
       <text fontFamily="'Tajawal', Arial, sans-serif" fontSize="10.5" fontWeight="800" letterSpacing="1.6" fill={RED}>
         <textPath href={`#${arcBottom}`} startOffset="50%" textAnchor="middle">OFFICIAL SEAL · CERTIFICATE OF COMPLETION</textPath>
@@ -117,7 +117,7 @@ export function RedSeal({ size = 130, className = "", style = {} }) {
       <text x="110" y="130" textAnchor="middle" fontFamily="'Tajawal', Arial, sans-serif" fontSize="21" fontWeight="800" fill={RED}>شرم بالعربي</text>
       <text x="110" y="147" textAnchor="middle" fontFamily="'Tajawal', Arial, sans-serif" fontSize="9.5" fontWeight="800" letterSpacing="1.5" fill={RED}>ختم رسمي معتمد</text>
       <line x1="70" y1="155" x2="150" y2="155" stroke={RED} strokeWidth="1.4" />
-      <text x="110" y="168" textAnchor="middle" fontFamily="'Tajawal', Arial, sans-serif" fontSize="8.5" fontWeight="700" letterSpacing="1.6" fill={RED}>CERTIFIED · SHRM in Arabic</text>
+      <text x="110" y="168" textAnchor="middle" fontFamily="'Tajawal', Arial, sans-serif" fontSize="8.5" fontWeight="700" letterSpacing="1.6" fill={RED}>CERTIFIED · شرم بالعربي</text>
     </svg>
   );
 }

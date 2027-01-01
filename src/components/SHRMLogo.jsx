@@ -3,7 +3,7 @@ import React, { useId } from "react";
 /**
  * شعار "شرم بالعربي" الرسمي:
  * كتلة كحلية بحواف دائرية + كلمة SHRM بالبياض + شريط ذهبي + نقطة ذهبية،
- * وبجانبها "شرم بالعربي" بالذهبي وتحتها "SHRM in Arabic" بالأزرق الفاتح.
+ * وبجانبها الاسم "شرم بالعربي" بالذهبي.
  * يُستخدم عبر كل الصفحات (بوابة الطالب، بوابة المالك، الصفحة الرئيسية، الشهادات).
  */
 export default function SHRMLogo({ size = 40, showText = true, className = "" }) {
@@ -56,7 +56,7 @@ export default function SHRMLogo({ size = 40, showText = true, className = "" })
       xmlns="http://www.w3.org/2000/svg"
       direction="ltr"
       role="img"
-      aria-label="شرم بالعربي — SHRM in Arabic"
+      aria-label="شرم بالعربي"
       className={`shrink-0 max-w-full ${className}`}
       style={{ height: "auto" }}
     >
@@ -81,8 +81,7 @@ export default function SHRMLogo({ size = 40, showText = true, className = "" })
       <text x="650" y="126" textAnchor="middle" fontFamily="'Tajawal', Arial, Helvetica, sans-serif" fontSize="56" fontWeight="800" letterSpacing="1" fill="#FFFFFF">SHRM</text>
       <rect x="606" y="148" width="88" height="6.5" rx="3.25" fill={`url(#${gold})`} />
       <circle cx="650" cy="172" r="3.2" fill="#E6B84F" />
-      <text x="530" y="118" textAnchor="end" fontFamily="'Tajawal', Arial, Helvetica, sans-serif" fontSize="86" fontWeight="800" fill={`url(#${arabic})`}>شرم بالعربي</text>
-      <text x="530" y="182" textAnchor="end" fontFamily="'Tajawal', Arial, Helvetica, sans-serif" fontSize="40" fontWeight="500" letterSpacing="2.5" fill="#7EA6E8">SHRM in Arabic</text>
+      <text x="530" y="134" textAnchor="end" fontFamily="'Tajawal', Arial, Helvetica, sans-serif" fontSize="86" fontWeight="800" fill={`url(#${arabic})`}>شرم بالعربي</text>
     </svg>
   );
 }

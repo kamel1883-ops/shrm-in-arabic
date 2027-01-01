@@ -1,6 +1,6 @@
 // هوية العلامة وروابطها
 export const BRAND_NAME = "شرم بالعربي";
-export const BRAND_SUBTITLE = "SHRM in Arabic — منصة التعلّم لإتقان الموارد البشرية";
+export const BRAND_SUBTITLE = "منصة التعلّم لإتقان الموارد البشرية";
 
 // مدة الاشتراك الفعّال (بالأشهر) ثم يُقفل الوصول حتى التجديد
 export const SUBSCRIPTION_MONTHS = 12;

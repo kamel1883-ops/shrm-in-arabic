@@ -5,7 +5,7 @@ export const SITE_URL = "https://shrm-in-arabic.com";
 export const SITE_NAME = "شرم بالعربي";
 export const SITE_NAME_EN = "SHRM in Arabic";
 export const DEFAULT_TITLE =
-  "شرم بالعربي | SHRM in Arabic — التحضير لامتحان SHRM-CP و SHRM-SCP بالعربي";
+  "شرم بالعربي — التحضير لامتحان SHRM-CP و SHRM-SCP بالعربي";
 export const DEFAULT_DESCRIPTION =
   "منصة شرم بالعربي التعليمية للتحضير لامتحانَي SHRM-CP و SHRM-SCP بالعربي والإنجليزي: دورات شاملة، كتب علمية في أجزاء، فلاش كاردز، 10 امتحانات محاكاة بـ134 سؤالاً، وشهادة إكمال برقم فريد ورمز QR للتحقق — لجميع المتخصصين في الوطن العربي والشرق الأوسط وأفريقيا.";
 export const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
@@ -53,7 +53,7 @@ export function usePageSeo({
   jsonLd,
   noindex = false,
 } = {}) {
-  const fullTitle = title ? `${title} | ${SITE_NAME} — ${SITE_NAME_EN}` : DEFAULT_TITLE;
+  const fullTitle = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE;
   const desc = description || DEFAULT_DESCRIPTION;
   const url = `${SITE_URL}${path === "/" ? "/" : path}`;
   const ldKey = jsonLd ? JSON.stringify(jsonLd) : "";

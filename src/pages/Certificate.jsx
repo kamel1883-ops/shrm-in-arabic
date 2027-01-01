@@ -90,7 +90,7 @@ export default function Certificate() {
     <div className="max-w-5xl mx-auto" dir="rtl">
       <div className="mb-6">
         <p className="text-[#1a4fa0] text-sm font-medium mb-1 flex items-center gap-2"><GraduationCap className="w-4 h-4" /> الشهادة النهائية</p>
-        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-slate-900 mb-2">شهادة إكمال SHRM in Arabic</h1>
+        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-slate-900 mb-2">شهادة إكمال شرم بالعربي</h1>
         <p className="text-slate-500 text-sm">
           اجتز الامتحان النهائي (الامتحان رقم {FINAL_EXAM_NUMBER}) بنسبة {PASS_SCORE}% أو أكثر لتحصل على شهادة الإكمال الرسمية.
         </p>

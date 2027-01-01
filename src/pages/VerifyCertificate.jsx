@@ -251,7 +251,7 @@ export default function VerifyCertificate() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-5 text-center px-4">
-        <p className="text-slate-400 text-xs">© 2026 شرم بالعربي · SHRM in Arabic — خدمة التحقق من الشهادات</p>
+        <p className="text-slate-400 text-xs">© 2026 شرم بالعربي — خدمة التحقق من الشهادات</p>
       </footer>
     </div>
   );

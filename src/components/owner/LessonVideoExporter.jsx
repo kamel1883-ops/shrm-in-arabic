@@ -114,7 +114,7 @@ export default function LessonVideoExporter({ lesson, cert, onClose }) {
     ctx.textAlign = "left";
     ctx.fillText("شرم بالعربي", 40, 42);
     ctx.textAlign = "right";
-    ctx.fillText(`${cert} · SHRM in Arabic`, W - 40, 42);
+    ctx.fillText(`${cert}`, W - 40, 42);
 
     // دائرة رقم الشريحة
     ctx.fillStyle = "rgba(245,158,11,0.15)";

@@ -74,7 +74,7 @@ export default function CertificateShowcase() {
             </div>
             <p className="text-[11px] text-slate-500 flex items-start gap-1.5 pt-1">
               <ShieldCheck className="w-3.5 h-3.5 text-[#b0761a] shrink-0 mt-0.5" />
-              شهادة إكمال من منصة شرم بالعربي (SHRM in Arabic) لإتمام برنامج التحضير. شهادة SHRM الرسمية تمنحها جمعية SHRM بعد اجتياز امتحانها الرسمي.
+              شهادة إكمال من منصة شرم بالعربي لإتمام برنامج التحضير. شهادة SHRM الرسمية تمنحها جمعية SHRM بعد اجتياز امتحانها الرسمي.
             </p>
           </div>
         </div>

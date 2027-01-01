@@ -32,8 +32,7 @@
     <text x="640" y="136" text-anchor="middle" font-family="Tajawal" font-size="62" font-weight="800" letter-spacing="1" fill="#FFFFFF">SHRM</text>
     <rect x="594" y="160" width="92" height="7" rx="3.5" fill="url(#gold)"/>
     <circle cx="640" cy="186" r="3.2" fill="#E6B84F"/>
-    <text x="510" y="124" text-anchor="end" font-family="Tajawal" font-size="78" font-weight="800" fill="url(#arabic)">شرم بالعربي</text>
-    <text x="510" y="188" text-anchor="end" font-family="Tajawal" font-size="37" font-weight="500" letter-spacing="2.5" fill="#7EA6E8">SHRM in Arabic</text>
+    <text x="510" y="142" text-anchor="end" font-family="Tajawal" font-size="78" font-weight="800" fill="url(#arabic)">شرم بالعربي</text>
   </g>
 
   <text x="600" y="485" text-anchor="middle" font-family="Tajawal" font-size="40" font-weight="700" fill="#FFFFFF">التحضير لامتحانات SHRM-CP و SHRM-SCP بالعربية</text>

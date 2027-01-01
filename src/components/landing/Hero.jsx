@@ -31,7 +31,7 @@ export default function Hero() {
           </div>
           <p className="inline-flex items-center gap-2 text-[#b0761a] text-xs sm:text-sm font-semibold bg-white border border-[#C8941E]/30 rounded-full px-3.5 py-1.5 mb-4 shadow-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-[#C8941E]" />
-            منصة SHRM in Arabic للتحضير لامتحاني SHRM-CP و SHRM-SCP
+            منصة شرم بالعربي للتحضير لامتحاني SHRM-CP و SHRM-SCP
           </p>
           <h1 className="font-heading font-extrabold text-[#0a1f56] mb-5" style={{ lineHeight: 1.45, fontSize: "clamp(2rem,4.4vw,3.5rem)" }}>
             <span className="block">إتقان الموارد البشرية</span>
