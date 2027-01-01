@@ -6,11 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mail, ArrowLeft, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
+import { usePageSeo } from "@/lib/seo";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  usePageSeo({ title: "استعادة كلمة المرور", path: "/forgot-password" });
 
   const handleSubmit = async (e) => {
     e.preventDefault();

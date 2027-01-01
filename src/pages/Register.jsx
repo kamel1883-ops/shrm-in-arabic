@@ -11,6 +11,7 @@ import GoogleIcon from "@/components/GoogleIcon";
 import { toast } from "@/components/ui/use-toast";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import { NAME_RULE_HINT, normalizeFullName, isFourPartName, getStudentName } from "@/lib/studentName";
+import { usePageSeo } from "@/lib/seo";
 
 export default function Register() {
   const [fullName, setFullName] = useState("");
@@ -21,6 +22,7 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
   const [otpCode, setOtpCode] = useState("");
+  usePageSeo({ title: "إنشاء حساب", path: "/register" });
 
   // لا تكمل التسجيل تحت جلسة حساب سابق (يمنع ظهور حساب شخص آخر بعد إنشاء الحساب)
   useEffect(() => {
