@@ -39,7 +39,8 @@ const PART_PLANS = {
   },
 };
 
-const MAX_ROUNDS_PER_CALL = 3;
+const MAX_ROUNDS_PER_CALL = 5;
+const MAX_CALL_MS = 60000;
 
 // ===== أدوات منع تكرار الأسئلة =====
 
@@ -81,25 +82,34 @@ function isDuplicate(print, seen) {
   return false;
 }
 
-// أخذ عيّنة موزّعة من النصوص لتضمينها في التوجيه (منع إعادة الصياغة)
-function sampleTexts(list, limit) {
-  const uniq = [...new Set(list.filter(Boolean))];
-  if (uniq.length <= limit) return uniq;
-  const step = uniq.length / limit;
+const INDUSTRIES = ["التصنيع", "الرعاية الصحية", "التعليم", "تقنية المعلومات", "التجزئة", "اللوجستيات والنقل", "الخدمات المالية", "الضيافة والسياحة", "المقاولات", "الطاقة", "القطاع غير الربحي", "الأغذية والمشروبات", "الاتصالات", "العقار"];
+const CITIES = ["الرياض", "جدة", "الدمام", "مكة", "المدينة", "الخبر", "أبها", "تبوك", "دبي", "أبوظبي", "الدوحة", "الكويت", "المنامة", "مسقط", "عمّان", "القاهرة"];
+const NAMES = ["سارة", "نورة", "ريم", "هند", "منى", "فاطمة", "عبدالله", "محمد", "خالد", "أحمد", "سلطان", "فيصل", "طارق", "ياسر", "ليلى", "دانة", "بدر", "ماجد"];
+
+function pick(arr, n) {
+  const a = [...arr];
   const out = [];
-  for (let i = 0; i < limit; i++) out.push(uniq[Math.floor(i * step)]);
+  while (a.length && out.length < n) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]);
   return out;
 }
 
-function buildPrompt({ certType, examNo, partNo, levelInstruction, needK, needSjt, avoidTexts }) {
-  const lines = [
+function buildPrompt({ certType, examNo, partNo, levelInstruction, askK, askSjt }) {
+  const total = askK + askSjt;
+  const hints = [
+    `القطاعات المقترحة لهذه الدفعة: ${pick(INDUSTRIES, 4).join("، ")}.`,
+    `مدن/دول مقترحة للسيناريوهات: ${pick(CITIES, 4).join("، ")}.`,
+    `أسماء مقترحة للأشخاص: ${pick(NAMES, 6).join("، ")}.`,
+    `نوّع السياق: شركات ناشئة، متوسطة، كبرى، وفروع متعددة الجنسيات، وأحداث مثل إعادة هيكلة، توسع، تدقيق، أزمة، اندماج.`,
+  ];
+  return [
     `أنت خبير معتمد في كتابة أسئلة امتحانات SHRM (${certType}) باللغة العربية الفصحى.`,
-    `اكتب ${needK + needSjt} سؤالاً جديداً وفريداً لامتحان رقم ${examNo} (الجزء ${partNo} من 3) لشهادة ${certType}.`,
+    `اكتب ${total} سؤالاً جديداً وفريداً تماماً لامتحان رقم ${examNo} (الجزء ${partNo} من 3) لشهادة ${certType}.`,
     `التوزيع المطلوب بدقة في هذه الدفعة:`,
-    ...(needK > 0 ? [`- ${needK} سؤالاً معرفياً (item_type: "knowledge")`] : []),
-    ...(needSjt > 0 ? [`- ${needSjt} سؤال حكم ظرفي (item_type: "sjt")`] : []),
+    ...(askK > 0 ? [`- ${askK} سؤالاً معرفياً (item_type: "knowledge")`] : []),
+    ...(askSjt > 0 ? [`- ${askSjt} سؤال حكم ظرفي (item_type: "sjt")`] : []),
     `توجيه التوزيع العام للجزء: ${PART_PLANS[partNo].knowledgeDesc}؛ ${PART_PLANS[partNo].sjtDesc}.`,
     levelInstruction,
+    ...hints,
     `قواعد إلزامية للتجويد الواقعي:`,
     `1) الأسئلة الظرفية (item_type: "sjt") تبدأ بموقف عمل واقعي تفصيلي من 2–4 أسطر (أسماء عربية، شركة، أرقام، ضغط وقت) ثم سؤال من نوع: ما الإجراء الأكثر فعالية؟ ما الإجراء الأنسب أولاً؟ ما الذي كان يجب فعله؟ وتكون الخيارات سلوكيات/إجراءات متقاربة، والإجابة الصحيحة هي الأمثل المتاح لا الحل المثالي. حذار من الخيارات السخيفة أو الواضحة الخطأ.`,
     `2) الأسئلة المعرفية (item_type: "knowledge") ليست تعريفات حفظ جافة؛ اكتبها كتطبيق أو موقف قصير يختبر فهماً حقيقياً (مثل: موقف يتطلب اختيار الإجراء الصحيح وفق قانون/نموذج/مؤشر). بمستوى CP تكون تطبيقية تشغيلية، وبمستوى SCP تكون تحليلية استراتيجية.`,
@@ -108,14 +118,9 @@ function buildPrompt({ certType, examNo, partNo, levelInstruction, needK, needSj
     `5) لكل سؤال شرح (explanation) من سطرين إلى ثلاثة يوضح لماذا الإجابة صحيحة ولماذا الخيار الأقرب خطأ.`,
     `6) الحقول: question_text، option_a، option_b، option_c، option_d، correct_answer (a/b/c/d)، explanation، item_type (sjt أو knowledge)، domain (للـ knowledge: People أو Organization أو Workplace أو Leadership أو Interpersonal أو Business؛ للـ sjt: Leadership أو Interpersonal أو Business)، competency (اسم الكفاءة).`,
     `7) المحتوى القانوني: التزم بقوانين العمل الفيدرالية الأمريكية المعروفة (Title VII، ADA، FMLA، FLSA، ADEA، OSHA، ERISA، GINA، USERRA، NLRA، WARN، COBRA، HIPAA) دون اختلاق مواد أو قضايا وهمية.`,
-    `8) التنويع إلزامي: لا تكرر أي سؤال أو سيناريو أو فكرة من الأسئلة الموجودة أدناه، ولا تعد صياغة سؤال موجود بكلمات مختلفة.`,
-    `9) أخرج JSON فقط: كائن فيه مصفوفة questions بعدد ${needK + needSjt} سؤالاً بالضبط.`,
-  ];
-  if (avoidTexts.length) {
-    lines.push(`أسئلة موجودة مسبقاً في بنك ${certType} — ممنوع تكرارها أو إعادة صياغتها أو نسخ سيناريوهاتها:`);
-    avoidTexts.forEach((t) => lines.push(`- ${t}`));
-  }
-  return lines.join("\n");
+    `8) الابتكار إلزامي: ابتكر أفكاراً وأسئلة وسيناريوهات جديدة كلياً لم يسبق استخدامها، وتجنب الأسئلة المتكررة الشائعة في بنوك أسئلة SHRM الجاهزة. اجعل كل سؤال مختلفاً بوضوح عن بقية أسئلة هذه الدفعة في الفكرة والموقف والقطاع.`,
+    `9) أخرج JSON فقط: كائن فيه مصفوفة questions بعدد ${total} سؤالاً بالضبط.`,
+  ].join("\n");
 }
 
 const QUESTION_SCHEMA = {
@@ -226,32 +231,38 @@ export default async function (req) {
     otherQs.forEach((q) => addSeen(q.question_text));
     partQs.forEach((q) => addSeen(q.question_text));
 
-    // نصوص للتوجيه: عيّنة من الامتحانات الأخرى + الجزء الحالي
-    const avoidTexts = [
-      ...sampleTexts(otherQs.map((q) => String(q.question_text || "").slice(0, 130)), 70),
-      ...sampleTexts(partQs.map((q) => String(q.question_text || "").slice(0, 130)), 40),
-    ];
-
     let knowledgeCount = partQs.filter((q) => q.item_type !== "sjt").length;
     let sjtCount = partQs.filter((q) => q.item_type === "sjt").length;
     let created = 0;
     let lastError = "";
+    const startedAt = Date.now();
 
-    // 3) حلقة الإكمال: نطلب الناقص فقط ونعيد المحاولة حتى يكتمل الجزء أو تنتهي الجولات
+    // 3) حلقة الإكمال: نطلب الناقص فقط ونعيد المحاولة حتى يكتمل الجزء أو تنتهي الجولات/الوقت
     for (let round = 0; round < MAX_ROUNDS_PER_CALL; round++) {
       const needK = plan.knowledge - knowledgeCount;
       const needSjt = plan.sjt - sjtCount;
       if (needK <= 0 && needSjt <= 0) break;
       if (partQs.length >= plan.count) break;
+      if (round > 0 && Date.now() - startedAt > MAX_CALL_MS) break;
+
+      // نطلب زيادة بسيطة لتغطية الأسئلة المرفوضة (المكررة) دون تجاوز حدود الإخراج
+      const bufferK = needK > 0 ? Math.max(1, Math.ceil(needK * 0.15)) : 0;
+      const bufferSjt = needSjt > 0 ? Math.max(1, Math.ceil(needSjt * 0.15)) : 0;
+      let askK = needK > 0 ? needK + bufferK : 0;
+      let askSjt = needSjt > 0 ? needSjt + bufferSjt : 0;
+      while (askK + askSjt > 50) {
+        if (askSjt > needSjt) askSjt -= 1;
+        else if (askK > needK) askK -= 1;
+        else break;
+      }
 
       const prompt = buildPrompt({
         certType: cert_type,
         examNo,
         partNo,
         levelInstruction,
-        needK: Math.max(0, needK),
-        needSjt: Math.max(0, needSjt),
-        avoidTexts,
+        askK,
+        askSjt,
       });
 
       let res = null;
@@ -268,19 +279,14 @@ export default async function (req) {
         break; // نترك المتابعة للمحاولة التالية من الواجهة حتى لا نتجاوز زمن الدالة
       }
 
-      const incoming = (Array.isArray(res?.questions) ? res.questions : [])
-        .map(cleanQuestion)
-        .filter((q) => q && q.question_text.length > 25 && q.option_a && q.option_b && q.option_c && q.option_d && q.explanation.length > 10);
+      const rawList = Array.isArray(res?.questions) ? res.questions : [];
+      const parsed = rawList.map(cleanQuestion);
+      const incoming = parsed.filter((q) => q && q.question_text.length > 25 && q.option_a && q.option_b && q.option_c && q.option_d && q.explanation.length > 10);
 
       let acceptedThisRound = 0;
-      for (const q of incoming) {
-        if (knowledgeCount >= plan.knowledge && sjtCount >= plan.sjt) break;
-        if (partQs.length >= plan.count) break;
-        if (q.item_type === "sjt" && sjtCount >= plan.sjt) continue;
-        if (q.item_type === "knowledge" && knowledgeCount >= plan.knowledge) continue;
+      const tryAccept = async (q: any) => {
         const print = makePrint(q.question_text);
-        if (isDuplicate(print, seen)) continue;
-
+        if (isDuplicate(print, seen)) return false;
         const order = plan.offset + partQs.length + 1;
         await base44.asServiceRole.entities.Question.create({
           ...q,
@@ -294,11 +300,25 @@ export default async function (req) {
         partQs.push({ ...q, order });
         seenNorms.add(print.norm);
         seen.push(print);
-        avoidTexts.push(q.question_text.slice(0, 130));
         if (q.item_type === "sjt") sjtCount += 1;
         else knowledgeCount += 1;
         created += 1;
         acceptedThisRound += 1;
+        return true;
+      };
+
+      // المرور الأول: ضمن حصص النوع (معرفي/ظرفي) المطلوبة للجزء
+      const leftovers: any[] = [];
+      for (const q of incoming) {
+        if (partQs.length >= plan.count) break;
+        const overQuota = q.item_type === "sjt" ? sjtCount >= plan.sjt : knowledgeCount >= plan.knowledge;
+        if (overQuota) { leftovers.push(q); continue; }
+        await tryAccept(q);
+      }
+      // المرور الثاني: إكمال حجم الجزء لأي جزء قديم غير متوازن النوع (حتى يكتمل 134 دائماً)
+      for (const q of leftovers) {
+        if (partQs.length >= plan.count) break;
+        await tryAccept(q);
       }
 
       if (acceptedThisRound === 0 && round >= 1) break; // دفعتان بلا نتيجة جديدة: نترك المتابعة للواجهة

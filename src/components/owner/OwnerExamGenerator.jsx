@@ -6,7 +6,7 @@ import { EXAMS_PER_CERT, QUESTIONS_PER_EXAM, KNOWLEDGE_ITEMS, SJT_ITEMS } from "
 
 const CERTS = ["SHRM-CP", "SHRM-SCP"];
 const PART_TARGETS = [45, 45, 44]; // 134 = 80 معرفي + 54 ظرفي
-const MAX_ATTEMPTS_PER_PART = 6;
+const MAX_ATTEMPTS_PER_PART = 8;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -27,8 +27,8 @@ export default function OwnerExamGenerator({ courses = [] }) {
   const [selectedExam, setSelectedExam] = useState("1");
   const [force, setForce] = useState(false);
 
-  async function load() {
-    setLoading(true);
+  async function load(silent = false) {
+    if (!silent) setLoading(true);
     try {
       const qs = await base44.entities.Question.filter({ question_type: "exam_simulation" });
       const map = {};
@@ -43,7 +43,7 @@ export default function OwnerExamGenerator({ courses = [] }) {
       setCounts(map);
       return map;
     } catch (e) { console.error(e); return counts; }
-    finally { setLoading(false); }
+    finally { if (!silent) setLoading(false); }
   }
 
   useEffect(() => { load(); }, []);
@@ -84,14 +84,16 @@ export default function OwnerExamGenerator({ courses = [] }) {
             await sleep(lastErr ? 2500 : 800);
           }
         }
+        await load(true);
         if (!partDone && !ready) {
-          setBusyMsg(`${cert} — الامتحان ${n}: الجزء ${part} لم يكتمل بعد — اضغط "إكمال التوليد" للمتابعة.`);
+          setErr(`لم يكتمل الجزء ${part} من الامتحان ${n} بعد. اضغط "إكمال التوليد" — سيُكمل الأسئلة الناقصة فقط دون حذف الموجود.`);
+          break;
         }
-        await load();
       }
-      await load();
+      const finalMap = await load(true);
       if (!ready) {
-        setErr(`لم يكتمل الامتحان ${n} بالكامل بعد. اضغط "إكمال التوليد" — سيُكمل الأسئلة الناقصة فقط دون حذف الموجود.`);
+        const rec = finalMap?.[key];
+        setErr(`لم يكتمل الامتحان ${n} بالكامل بعد (${rec?.total || 0}/${QUESTIONS_PER_EXAM}). اضغط "إكمال التوليد" — سيُكمل الأسئلة الناقصة فقط دون حذف الموجود.`);
       }
     } catch (e) {
       console.error(e);
@@ -108,7 +110,7 @@ export default function OwnerExamGenerator({ courses = [] }) {
       if ((c?.total || 0) >= QUESTIONS_PER_EXAM) continue;
       await generateExam(n, { fresh: false });
     }
-    await load();
+    await load(true);
   }
 
   async function handleFormSubmit(e) {
