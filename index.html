@@ -5,7 +5,7 @@
       // إعادة توجيه أي زيارة من رابط Base44 المؤقت إلى الدومين الرسمي فقط
       (function () {
         var h = (location.hostname || "").toLowerCase();
-        if (h === "base44.app" || h.slice(-10) === ".base44.app") {
+        if (h === "base44.app" || h.endsWith(".base44.app")) {
           location.replace("https://shrm-in-arabic.com" + location.pathname + location.search + location.hash);
         }
       })();
