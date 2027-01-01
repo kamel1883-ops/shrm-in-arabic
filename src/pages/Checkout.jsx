@@ -80,7 +80,7 @@ export default function Checkout() {
     }
     setPaying(true);
     try {
-      const res = await base44.functions.invoke("createCheckout", {
+      const res = await base44.functions.invoke("createPaypalCheckout", {
         course_id: courseId,
         currency,
         customer_email: email.trim(),

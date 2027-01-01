@@ -38,7 +38,7 @@ export default function EnrollmentSuccess() {
 
   async function verify(orderId, cId, emailParam) {
     try {
-      const res = await base44.functions.invoke("verifyEnrollment", { paypal_order_id: orderId, course_id: cId });
+      const res = await base44.functions.invoke("verifyPaypalEnrollment", { paypal_order_id: orderId, course_id: cId });
       if (res.data?.enrolled) {
         setCustomerEmail(res.data.customer_email || emailParam || "");
         setStatus("success");

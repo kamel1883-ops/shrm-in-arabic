@@ -91,7 +91,6 @@ export default async function(req: Request): Promise<Response> {
         }],
         application_context: {
           brand_name: 'شرم بالعربي',
-          locale: 'en_US',
           user_action: 'PAY_NOW',
           shipping_preference: 'NO_SHIPPING',
           return_url: `${origin}/enrollment-success?course_id=${encodeURIComponent(course_id)}&email=${encodeURIComponent(email)}`,
