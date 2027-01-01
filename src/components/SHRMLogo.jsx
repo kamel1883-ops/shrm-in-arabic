@@ -54,7 +54,6 @@ export default function SHRMLogo({ size = 40, showText = true, className = "" })
       viewBox="0 0 760 220"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      direction="ltr"
       role="img"
       aria-label="شرم بالعربي"
       className={`shrink-0 max-w-full ${className}`}
@@ -78,10 +77,10 @@ export default function SHRMLogo({ size = 40, showText = true, className = "" })
       </defs>
       <rect x="560" y="20" width="180" height="180" rx="40" fill={`url(#${navy})`} />
       <rect x="568" y="28" width="164" height="164" rx="33" fill="none" stroke="#d9b25c" strokeWidth="2" opacity="0.55" />
-      <text x="650" y="126" textAnchor="middle" fontFamily="'Tajawal', Arial, Helvetica, sans-serif" fontSize="56" fontWeight="800" letterSpacing="1" fill="#FFFFFF">SHRM</text>
+      <text x="650" y="126" textAnchor="middle" fontFamily="'Tajawal', Arial, Helvetica, sans-serif" fontSize="56" fontWeight="800" letterSpacing="1" fill="#FFFFFF" direction="ltr">SHRM</text>
       <rect x="606" y="148" width="88" height="6.5" rx="3.25" fill={`url(#${gold})`} />
       <circle cx="650" cy="172" r="3.2" fill="#E6B84F" />
-      <text x="530" y="134" textAnchor="end" fontFamily="'Tajawal', Arial, Helvetica, sans-serif" fontSize="86" fontWeight="800" fill={`url(#${arabic})`}>شرم بالعربي</text>
+      <text x="530" y="134" textAnchor="start" direction="rtl" fontFamily="'Tajawal', Arial, Helvetica, sans-serif" fontSize="86" fontWeight="800" fill={`url(#${arabic})`}>شرم بالعربي</text>
     </svg>
   );
 }

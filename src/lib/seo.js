@@ -3,12 +3,11 @@ import { useEffect } from "react";
 // عنوان الموقع الحي (يُستخدم في canonical و hreflang و Open Graph)
 export const SITE_URL = "https://shrm-in-arabic.com";
 export const SITE_NAME = "شرم بالعربي";
-export const SITE_NAME_EN = "SHRM in Arabic";
 export const DEFAULT_TITLE =
   "شرم بالعربي — التحضير لامتحان SHRM-CP و SHRM-SCP بالعربي";
 export const DEFAULT_DESCRIPTION =
   "منصة شرم بالعربي التعليمية للتحضير لامتحانَي SHRM-CP و SHRM-SCP بالعربي والإنجليزي: دورات شاملة، كتب علمية في أجزاء، فلاش كاردز، 10 امتحانات محاكاة بـ134 سؤالاً، وشهادة إكمال برقم فريد ورمز QR للتحقق — لجميع المتخصصين في الوطن العربي والشرق الأوسط وأفريقيا.";
-export const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
+export const DEFAULT_IMAGE = `${SITE_URL}/og-image-v2.png`;
 export const SITE_LD = {
   org: { "@id": `${SITE_URL}/#org` },
   website: { "@id": `${SITE_URL}/#website` },
