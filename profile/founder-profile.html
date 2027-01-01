@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>الملف التعريفي — كامل إسماعيل | شرم بالعربي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@800&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #ffffff; }
+  body {
+    font-family: "IBM Plex Sans Arabic", "Tajawal", Arial, sans-serif;
+    color: #1f2937;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    height: 297mm;
+    padding: 12mm 14mm 10mm;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .page > * { flex-shrink: 0; }
+
+  /* ===== Header ===== */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 5mm; border-bottom: 0.6mm solid #e6eaf2; }
+  .topbar .logo svg { height: 15mm; width: auto; display: block; }
+  .doc-label { text-align: left; }
+  .doc-label .kicker { display: block; font-size: 11pt; font-weight: 700; color: #0a1f56; }
+  .doc-label .date { display: block; font-size: 9pt; color: #8a5c12; font-weight: 600; margin-top: 1mm; }
+
+  /* ===== Page 2/3 compact header ===== */
+  .minihead { display: flex; align-items: center; justify-content: space-between; padding-bottom: 3.5mm; border-bottom: 0.6mm solid #e6eaf2; margin-bottom: 6mm; }
+  .minihead .logo svg { height: 10mm; width: auto; display: block; }
+  .minihead .who { font-size: 9pt; color: #64748b; font-weight: 600; }
+  .minihead .who b { color: #0a1f56; }
+
+  /* ===== Hero ===== */
+  .hero {
+    margin-top: 5mm;
+    border-radius: 6mm;
+    padding: 7mm 8mm 6.5mm;
+    background: linear-gradient(140deg, #0d2765 0%, #0a1f56 55%, #06143a 100%);
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    top: -32mm; left: -28mm;
+    width: 78mm; height: 78mm; border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,148,30,0.28) 0%, rgba(200,148,30,0) 70%);
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    bottom: -38mm; right: -22mm;
+    width: 86mm; height: 86mm; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 70%);
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .hero .role { color: #f0c15a; font-size: 10.5pt; font-weight: 700; margin-bottom: 1.5mm; }
+  .hero h1 { font-size: 27pt; font-weight: 700; line-height: 1.3; letter-spacing: -0.2pt; }
+  .hero .lead { margin-top: 3mm; font-size: 10.5pt; line-height: 1.8; color: #e6ecf8; max-width: 158mm; }
+  .hero .chips { display: flex; flex-wrap: wrap; gap: 2.5mm; margin-top: 4mm; }
+  .hero .chips span { display: inline-block; padding: 1.4mm 3.2mm; border-radius: 2.2mm; background: rgba(255,255,255,0.10); border: 0.3mm solid rgba(255,255,255,0.22); font-size: 8.5pt; font-weight: 600; color: #ffffff; }
+
+  /* ===== Sections ===== */
+  .sec { margin-top: 5mm; }
+  .sec-title { display: flex; align-items: center; gap: 2.4mm; margin-bottom: 3.2mm; }
+  .sec-title .bar { width: 1.5mm; height: 6mm; border-radius: 1mm; background: #C8941E; }
+  .sec-title h2 { font-size: 14pt; font-weight: 700; color: #0a1f56; }
+  .sec-title .num { margin-right: auto; font-size: 8.5pt; font-weight: 700; color: #b0761a; letter-spacing: 1pt; }
+
+  p.body { font-size: 10pt; line-height: 1.85; color: #334155; text-align: justify; }
+  p.body + p.body { margin-top: 2.6mm; }
+  strong { color: #0a1f56; font-weight: 700; }
+  .gold { color: #b0761a; font-weight: 700; }
+
+  /* ===== Credentials ===== */
+  .cred-list { display: flex; flex-direction: column; gap: 2.2mm; }
+  .cred {
+    display: flex; align-items: flex-start; gap: 3.5mm;
+    border: 0.3mm solid #dde5f0; border-radius: 3.5mm; padding: 2.2mm 3.8mm;
+    background: #f7f9fc;
+  }
+  .cred .mark {
+    flex: 0 0 auto; width: 8.5mm; height: 8.5mm; border-radius: 2.4mm;
+    background: #0a1f56; color: #f0c15a; font-size: 9.5pt; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; direction: ltr;
+  }
+  .cred .txt { min-width: 0; }
+  .cred .name { font-size: 10.6pt; font-weight: 700; color: #0a1f56; line-height: 1.5; }
+  .cred .sub { font-size: 9pt; color: #475569; margin-top: 0.5mm; line-height: 1.65; }
+  .cred .note { font-size: 9pt; color: #8a5c12; font-weight: 600; margin-top: 0.5mm; }
+
+  /* ===== Expertise grid ===== */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .card {
+    border: 0.3mm solid #dde5f0; border-radius: 3.5mm; padding: 3.6mm 4mm;
+    background: #ffffff;
+  }
+  .card.soft { background: #f7f9fc; }
+  .card h3 { font-size: 10.4pt; font-weight: 700; color: #0a1f56; margin-bottom: 1.2mm; line-height: 1.5; }
+  .card p { font-size: 8.9pt; line-height: 1.75; color: #475569; }
+  .card .tag { display: inline-block; font-size: 8pt; font-weight: 700; color: #b0761a; background: rgba(200,148,30,0.10); border: 0.25mm solid rgba(200,148,30,0.35); border-radius: 1.6mm; padding: 0.7mm 2.2mm; margin-bottom: 1.6mm; }
+  .card.rtl-ltr .tag { direction: ltr; }
+
+  /* ===== Platforms ===== */
+  .platform-feature {
+    border: 0.3mm solid #e3c98a; border-radius: 3.5mm; padding: 4.5mm 5mm;
+    background: linear-gradient(150deg, #fffdf7 0%, #fbf6e9 100%);
+    margin-bottom: 3mm;
+  }
+  .platform-feature .head { display: flex; align-items: baseline; justify-content: space-between; gap: 3mm; margin-bottom: 1.6mm; }
+  .platform-feature h3 { font-size: 12pt; font-weight: 700; color: #0a1f56; }
+  .platform-feature .link { font-size: 8.5pt; color: #8a5c12; font-weight: 600; direction: ltr; }
+  .platform-feature p { font-size: 9.3pt; line-height: 1.85; color: #334155; }
+
+  /* ===== Why ===== */
+  .why { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .why .item { display: flex; gap: 3mm; align-items: flex-start; border: 0.3mm solid #dde5f0; border-radius: 3.5mm; padding: 3.2mm 3.8mm; background: #ffffff; }
+  .why .no { flex: 0 0 auto; width: 9mm; height: 9mm; border-radius: 50%; background: rgba(200,148,30,0.12); border: 0.3mm solid rgba(200,148,30,0.4); color: #8a5c12; font-size: 9.5pt; font-weight: 700; display: flex; align-items: center; justify-content: center; direction: ltr; }
+  .why h3 { font-size: 10pt; font-weight: 700; color: #0a1f56; margin-bottom: 0.8mm; line-height: 1.5; }
+  .why p { font-size: 8.7pt; line-height: 1.7; color: #475569; }
+
+  /* ===== Books ===== */
+  .series { border: 0.3mm solid #dde5f0; border-radius: 3.5mm; padding: 3.4mm 4.5mm; background: #f7f9fc; margin-bottom: 3mm; }
+  .series .s-head { display: flex; align-items: baseline; justify-content: space-between; gap: 3mm; margin-bottom: 1.2mm; }
+  .series h3 { font-size: 11.6pt; font-weight: 700; color: #0a1f56; line-height: 1.5; }
+  .series .count { flex: 0 0 auto; font-size: 8pt; font-weight: 700; color: #8a5c12; background: #ffffff; border: 0.25mm solid #e3c98a; border-radius: 1.6mm; padding: 0.7mm 2.2mm; }
+  .series .s-note { font-size: 8.8pt; color: #64748b; margin-bottom: 2mm; line-height: 1.7; }
+  .book { display: flex; gap: 3mm; padding: 1.4mm 0; border-top: 0.25mm dashed #d9e1ec; }
+  .book:first-of-type { border-top: none; }
+  .book .n { flex: 0 0 auto; width: 6.4mm; height: 6.4mm; border-radius: 1.8mm; background: #0a1f56; color: #f0c15a; font-size: 8pt; font-weight: 700; display: flex; align-items: center; justify-content: center; direction: ltr; }
+  .book .bt { font-size: 9.8pt; font-weight: 700; color: #0a1f56; line-height: 1.55; }
+  .book .bs { font-size: 8.4pt; color: #64748b; line-height: 1.65; margin-top: 0.3mm; }
+
+  /* ===== Contact ===== */
+  .contact-band {
+    margin-top: 4.5mm;
+    border-radius: 4mm;
+    background: linear-gradient(140deg, #0d2765 0%, #0a1f56 60%, #06143a 100%);
+    color: #ffffff;
+    padding: 5mm 6mm;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+  .contact-band .c-title { font-size: 11.5pt; font-weight: 700; color: #f0c15a; margin-bottom: 1mm; }
+  .contact-band .c-sub { font-size: 8.8pt; color: #dbe4f5; line-height: 1.7; }
+  .contact-band .c-items { display: flex; flex-direction: column; gap: 1.2mm; font-size: 9pt; font-weight: 600; direction: ltr; text-align: left; }
+  .contact-band .c-items span { display: block; }
+
+  .quote {
+    margin-top: 4mm;
+    border-right: 1.2mm solid #C8941E;
+    padding: 2mm 4mm;
+    font-size: 10.5pt;
+    line-height: 1.9;
+    color: #0a1f56;
+    font-weight: 600;
+    background: #fbf8f0;
+    border-radius: 0 3mm 3mm 0;
+  }
+
+  /* ===== Footer ===== */
+  .footer {
+    margin-top: auto;
+    padding-top: 4mm;
+    border-top: 0.6mm solid #e6eaf2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 8pt;
+    color: #64748b;
+  }
+  .footer .brand { font-weight: 700; color: #0a1f56; }
+  .footer .pno { direction: ltr; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1 ==================== -->
+<div class="page">
+  <header class="topbar">
+    <div class="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220">
+        <defs>
+          <linearGradient id="pNavy" x1="568" y1="28" x2="732" y2="192" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#12306f"/><stop offset="55%" stop-color="#0a1f56"/><stop offset="100%" stop-color="#06143a"/>
+          </linearGradient>
+          <linearGradient id="pGold" x1="608" y1="150" x2="688" y2="158" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F7CE6A"/><stop offset="100%" stop-color="#C8941E"/>
+          </linearGradient>
+          <linearGradient id="pArabic" x1="80" y1="66" x2="536" y2="142" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#E9A821"/><stop offset="55%" stop-color="#F7C948"/><stop offset="100%" stop-color="#E2A21F"/>
+          </linearGradient>
+        </defs>
+        <rect x="560" y="20" width="180" height="180" rx="40" fill="url(#pNavy)"/>
+        <rect x="568" y="28" width="164" height="164" rx="33" fill="none" stroke="#d9b25c" stroke-width="2" opacity="0.55"/>
+        <text x="650" y="126" text-anchor="middle" font-family="Tajawal, Arial, Helvetica, sans-serif" font-size="56" font-weight="800" letter-spacing="1" fill="#FFFFFF" direction="ltr">SHRM</text>
+        <rect x="606" y="148" width="88" height="6.5" rx="3.25" fill="url(#pGold)"/>
+        <circle cx="650" cy="172" r="3.2" fill="#E6B84F"/>
+        <text x="536" y="138" text-anchor="start" direction="rtl" font-family="'IBM Plex Sans Arabic', Tajawal, Arial, Helvetica, sans-serif" font-size="112" font-weight="700" fill="url(#pArabic)">شرم بالعربي</text>
+      </svg>
+    </div>
+    <div class="doc-label">
+      <span class="kicker">الملف التعريفي المهني</span>
+      <span class="date">يناير 2027</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="role">مؤسس منصة «شرم بالعربي» ومدرب SHRM</div>
+    <h1>كامل إسماعيل</h1>
+    <p class="lead">
+      متخصص في الموارد البشرية يجمع بين الاعتماد المهني الدولي، والتأهيل الأكاديمي المتقدم، والخبرة التطبيقية في إدارة الموارد البشرية والتطوير المؤسسي.
+    </p>
+    <div class="chips">
+      <span dir="ltr">shrm-in-arabic.com</span>
+      <span dir="ltr">info@shrm-in-arabic.com</span>
+      <span dir="ltr">www.jadara-finance.com</span>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-title">
+      <span class="bar"></span>
+      <h2>نبذة مهنية</h2>
+      <span class="num">01</span>
+    </div>
+    <p class="body">
+      <strong>كامل إسماعيل</strong> مؤسس منصة <strong>«شرم بالعربي»</strong> التعليمية المتخصصة في تحضير المتخصصين العرب لاجتياز امتحاني <strong>SHRM-CP</strong> و<strong style="white-space: nowrap">&nbsp;SHRM-SCP</strong>، ومدرب في الموارد البشرية. يمتلك خبرة عملية في إدارة الموارد البشرية والتطوير المؤسسي، مدعومة بمزيج من الاعتمادات المهنية الدولية والتأهيل الأكاديمي المتقدم.
+    </p>
+    <p class="body">
+      جمع في مسيرته بين الممارسة المهنية والبحث الأكاديمي وتصميم المحتوى التعليمي؛ فهو مؤسس منصة <strong>«جدارة للموارد البشرية»</strong> ومنصة <strong>«جدارة للمحاسبة المالية»</strong>، ومؤلف سلسلتين متخصصتين في إدارة الموارد البشرية. رسالته أن يقدّم محتوى مهنياً عربياً عالي الجودة، يختصر المسافة بين الفهم النظري والتطبيق الفعلي والجاهزية للامتحان الدولي.
+    </p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-title">
+      <span class="bar"></span>
+      <h2>المؤهلات والاعتمادات</h2>
+      <span class="num">02</span>
+    </div>
+    <div class="cred-list">
+      <div class="cred">
+        <div class="mark">SCP</div>
+        <div class="txt">
+          <div class="name">SHRM-SCP — SHRM Senior Certified Professional</div>
+          <div class="sub">اعتماد احترافي متقدم في الموارد البشرية من جمعية SHRM.</div>
+        </div>
+      </div>
+      <div class="cred">
+        <div class="mark">L7</div>
+        <div class="txt">
+          <div class="name">OTHM Level 7 in HR</div>
+          <div class="sub">المستوى السابع في الموارد البشرية — OTHM.</div>
+          <div class="note">مؤهل مهني متقدم معترف به دولياً.</div>
+        </div>
+      </div>
+      <div class="cred">
+        <div class="mark">CMI</div>
+        <div class="txt">
+          <div class="name">CMI Level 7 in HR</div>
+          <div class="sub">المستوى السابع في الموارد البشرية — Chartered Management Institute.</div>
+          <div class="note">مؤهل قيادي متقدم في إدارة الموارد البشرية.</div>
+        </div>
+      </div>
+      <div class="cred">
+        <div class="mark">MSc</div>
+        <div class="txt">
+          <div class="name">ماجستير إدارة الموارد البشرية</div>
+          <div class="sub">جامعة بورتسموث — المملكة المتحدة.</div>
+          <div class="note">بتقدير ممتاز (Distinction).</div>
+        </div>
+      </div>
+      <div class="cred">
+        <div class="mark">PhD</div>
+        <div class="txt">
+          <div class="name">باحث دكتوراه — طالب دكتوراه حالياً</div>
+          <div class="sub">في إحدى أفضل 100 جامعة في العالم.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>الملف التعريفي المهني — <span class="brand">كامل إسماعيل</span> | شرم بالعربي</span>
+    <span class="pno">1 / 3</span>
+  </footer>
+</div>
+
+<!-- ==================== PAGE 2 ==================== -->
+<div class="page">
+  <header class="minihead">
+    <div class="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220">
+        <rect x="560" y="20" width="180" height="180" rx="40" fill="#0a1f56"/>
+        <rect x="568" y="28" width="164" height="164" rx="33" fill="none" stroke="#d9b25c" stroke-width="2" opacity="0.55"/>
+        <text x="650" y="126" text-anchor="middle" font-family="Tajawal, Arial, Helvetica, sans-serif" font-size="56" font-weight="800" letter-spacing="1" fill="#FFFFFF" direction="ltr">SHRM</text>
+        <rect x="606" y="148" width="88" height="6.5" rx="3.25" fill="#C8941E"/>
+        <circle cx="650" cy="172" r="3.2" fill="#E6B84F"/>
+        <text x="536" y="138" text-anchor="start" direction="rtl" font-family="'IBM Plex Sans Arabic', Tajawal, Arial, Helvetica, sans-serif" font-size="112" font-weight="700" fill="#E2A21F">شرم بالعربي</text>
+      </svg>
+    </div>
+    <div class="who"><b>الملف التعريفي المهني</b> — كامل إسماعيل</div>
+  </header>
+
+  <section class="sec" style="margin-top:0">
+    <div class="sec-title">
+      <span class="bar"></span>
+      <h2>مجالات الخبرة والاختصاص</h2>
+      <span class="num">03</span>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>إدارة الموارد البشرية</h3>
+        <p>ممارسة عملية في وظائف الموارد البشرية، وسياسات العمل وإجراءاته، وتطوير الممارسات المؤسسية.</p>
+      </div>
+      <div class="card">
+        <h3>التطوير المؤسسي</h3>
+        <p>ربط وظيفة الموارد البشرية بالأهداف الاستراتيجية، وبناء القدرات المؤسسية، وتحسين الأداء.</p>
+      </div>
+      <div class="card">
+        <h3>التحضير لامتحانات SHRM</h3>
+        <p>تدريب مكثف على امتحاني SHRM-CP وSHRM-SCP وفق الإطار الرسمي لمحتوى الامتحان.</p>
+      </div>
+      <div class="card">
+        <h3>إطار الكفاءات والمعارف</h3>
+        <p>تغطية شاملة لإطار SHRM BASK، وتدريب على أسئلة السيناريو والحكم الموقفي (SJT).</p>
+      </div>
+      <div class="card">
+        <h3>تصميم المحتوى التعليمي</h3>
+        <p>إعداد مناهج وكتب ومواد تدريبية عربية متخصصة في إدارة الموارد البشرية.</p>
+      </div>
+      <div class="card">
+        <h3>أنظمة وتطبيقات الأعمال</h3>
+        <p>تأسيس أنظمة متكاملة لإدارة الموارد البشرية والمحاسبة المالية وتشغيلها.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-title">
+      <span class="bar"></span>
+      <h2>المنصات والمبادرات</h2>
+      <span class="num">04</span>
+    </div>
+    <div class="platform-feature">
+      <div class="head">
+        <h3>منصة «شرم بالعربي» — المنصة التعليمية</h3>
+        <span class="link">shrm-in-arabic.com</span>
+      </div>
+      <p>
+        منصة تعليمية عربية متخصصة في التحضير لامتحاني SHRM-CP وSHRM-SCP. تقدم دورات شاملة، وكتباً علمية، وفلاش كاردز، وعشرة امتحانات محاكاة كاملة،
+        وامتحاناً نهائياً يمنح شهادة إكمال رسمية باسم الطالب، برقم فريد ورمز QR للتحقق منها.
+      </p>
+    </div>
+    <div class="grid2">
+      <div class="card soft">
+        <span class="tag" dir="ltr">Jadara HR</span>
+        <h3>جدارة للموارد البشرية</h3>
+        <p>نظام متكامل لإدارة الموارد البشرية: الهيكل التنظيمي، الموظفون، الحضور والانصراف، الإجازات، الرواتب، التقييم والتقارير.</p>
+      </div>
+      <div class="card soft">
+        <span class="tag" dir="ltr">Jadara Finance</span>
+        <h3>جدارة للمحاسبة المالية</h3>
+        <p>نظام محاسبي متكامل: القيود، الحسابات، الفواتير، العملاء والموردون، التقارير المالية والقوائم الختامية.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-title">
+      <span class="bar"></span>
+      <h2>لماذا «شرم بالعربي»؟</h2>
+      <span class="num">05</span>
+    </div>
+    <div class="why">
+      <div class="item">
+        <div class="no">01</div>
+        <div>
+          <h3>محتوى مبني على الرسمي</h3>
+          <p>محتوى تعليمي مبني على SHRM Learning System وإطار SHRM BASK ليغطي ما يُختبر فيه فعلاً.</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="no">02</div>
+        <div>
+          <h3>محاكاة مطابقة للامتحان الرسمي</h3>
+          <p>كل امتحان محاكاة: 134 سؤالاً (80 معرفياً + 54 ظرفياً) في 220 دقيقة على قسمين.</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="no">03</div>
+        <div>
+          <h3>تدريب متدرج حتى الجاهزية</h3>
+          <p>عشرة امتحانات محاكاة كاملة، والامتحان النهائي رقم 10 بزمن محدد ومراقبة.</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="no">04</div>
+        <div>
+          <h3>شهادة إكمال رسمية</h3>
+          <p>تُصدر باسم الطالب بعد اجتياز الامتحان النهائي بنسبة 70% أو أكثر، مع ختمين رسميين ورمز QR للتحقق.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>الملف التعريفي المهني — <span class="brand">كامل إسماعيل</span> | شرم بالعربي</span>
+    <span class="pno">2 / 3</span>
+  </footer>
+</div>
+
+<!-- ==================== PAGE 3 ==================== -->
+<div class="page">
+  <header class="minihead">
+    <div class="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220">
+        <rect x="560" y="20" width="180" height="180" rx="40" fill="#0a1f56"/>
+        <rect x="568" y="28" width="164" height="164" rx="33" fill="none" stroke="#d9b25c" stroke-width="2" opacity="0.55"/>
+        <text x="650" y="126" text-anchor="middle" font-family="Tajawal, Arial, Helvetica, sans-serif" font-size="56" font-weight="800" letter-spacing="1" fill="#FFFFFF" direction="ltr">SHRM</text>
+        <rect x="606" y="148" width="88" height="6.5" rx="3.25" fill="#C8941E"/>
+        <circle cx="650" cy="172" r="3.2" fill="#E6B84F"/>
+        <text x="536" y="138" text-anchor="start" direction="rtl" font-family="'IBM Plex Sans Arabic', Tajawal, Arial, Helvetica, sans-serif" font-size="112" font-weight="700" fill="#E2A21F">شرم بالعربي</text>
+      </svg>
+    </div>
+    <div class="who"><b>الملف التعريفي المهني</b> — كامل إسماعيل</div>
+  </header>
+
+  <section class="sec" style="margin-top:0">
+    <div class="sec-title">
+      <span class="bar"></span>
+      <h2>المؤلفات</h2>
+      <span class="num">06</span>
+    </div>
+
+    <div class="series">
+      <div class="s-head">
+        <h3>سلسلة «الممارسة المهنية في إدارة الموارد البشرية»</h3>
+        <span class="count">4 كتب</span>
+      </div>
+      <p class="s-note">سلسلة تأسيسية من أربعة كتب للممارس المهني الصاعد.</p>
+      <div class="book">
+        <div class="n">1</div>
+        <div><div class="bt">أساسيات الممارسة المهنية في الموارد البشرية</div><div class="bs">من فهم المهنة إلى ممارسة مسؤولياتها اليومية.</div></div>
+      </div>
+      <div class="book">
+        <div class="n">2</div>
+        <div><div class="bt">جذب المواهب وإدارة دورة حياة الموظف</div><div class="bs">من تحليل العمل إلى إنهاء الخدمة: رحلة الموظف خطوة بخطوة.</div></div>
+      </div>
+      <div class="book">
+        <div class="n">3</div>
+        <div><div class="bt">الأداء والتعلم والتعويضات</div><div class="bs">أنظمة عادلة تُحرّك الأداء وتنمّي المواهب وتكافئ الإنجاز.</div></div>
+      </div>
+      <div class="book">
+        <div class="n">4</div>
+        <div><div class="bt">علاقات الموظفين والبيانات والممارسة المهنية</div><div class="bs">بيئة عمل عادلة، وبيانات موثوقة، وممارس يبني ثقته بالمهنة.</div></div>
+      </div>
+    </div>
+
+    <div class="series">
+      <div class="s-head">
+        <h3>سلسلة «القيادة الاستراتيجية وصناعة القرار في الموارد البشرية»</h3>
+        <span class="count">5 كتب</span>
+      </div>
+      <p class="s-note">سلسلة متقدمة من أربعة كتب وكتاب اختياري لقائد الموارد البشرية وصانع القرار.</p>
+      <div class="book">
+        <div class="n">1</div>
+        <div><div class="bt">القيادة الاستراتيجية للموارد البشرية</div><div class="bs">رؤية، واستراتيجية، وتأثير: كيف يقود الممارس المتقدم وظيفة الموارد البشرية ويشارك في صناعة القرار؟</div></div>
+      </div>
+      <div class="book">
+        <div class="n">2</div>
+        <div><div class="bt">تخطيط القوى العاملة وإدارة المواهب</div><div class="bs">من تقدير الحاجة إلى بناء القدرة: كيف تُخطّط القوى العاملة وتُدار المواهب لتحقيق الاستراتيجية؟</div></div>
+      </div>
+      <div class="book">
+        <div class="n">3</div>
+        <div><div class="bt">الثقافة والتغيير والتحول التنظيمي</div><div class="bs">من قراءة الثقافة إلى قيادة التغيير: كيف نحوّل المنظمة من الداخل، ونُثبّت التحوّل بعد أن ينتهي؟</div></div>
+      </div>
+      <div class="book">
+        <div class="n">4</div>
+        <div><div class="bt">تحليلات الموارد البشرية وصناعة القرار</div><div class="bs">من السؤال إلى القرار: كيف تحوّل بيانات الموارد البشرية إلى حجّة مقنعة، وقرار يصمد أمام الاختبار؟</div></div>
+      </div>
+      <div class="book">
+        <div class="n">5</div>
+        <div><div class="bt">الحوكمة ومستقبل العمل <span class="gold">— الكتاب الخامس (اختياري)</span></div><div class="bs">كيف تدير المنظمة مخاطرها وبياناتها وأخلاقها، وكيف تستعدّ لقوى تُعيد تشكيل العمل؟</div></div>
+      </div>
+    </div>
+  </section>
+
+  <blockquote class="quote">
+    «رسالتي أن يصل المتخصص العربي إلى اعتماد SHRM بثقة — بمحتوى عربي أصيل، ومعرفة تُترجم إلى ممارسة، وتجربة تعلم تُشبه الامتحان الحقيقي.»
+  </blockquote>
+
+  <section class="contact-band">
+    <div>
+      <div class="c-title">للتواصل والاستفسار</div>
+      <div class="c-sub">يسعدنا تواصلكم للاستفسار عن المنصة، والدورات، والكتب، وطلبات التعاون والتدريب.</div>
+    </div>
+    <div class="c-items">
+      <span>shrm-in-arabic.com</span>
+      <span>info@shrm-in-arabic.com</span>
+      <span>www.jadara-finance.com</span>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>© 2027 شرم بالعربي — جميع الحقوق محفوظة</span>
+    <span class="pno">3 / 3</span>
+  </footer>
+</div>
+
+</body>
+</html>

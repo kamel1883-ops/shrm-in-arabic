@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import SHRMLogo from "@/components/SHRMLogo";
-import { Mail, Lock, Loader2, LogOut, Users, BookOpen, FileCheck, ShieldAlert, LayoutDashboard, Settings, Ticket, Rocket, Wallet } from "lucide-react";
+import { Mail, Lock, Loader2, LogOut, Users, BookOpen, FileCheck, ShieldAlert, LayoutDashboard, Settings, Ticket, Rocket, Wallet, FileText, Download, ExternalLink } from "lucide-react";
 import OwnerManagement from "@/components/owner/OwnerManagement";
 import OwnerApprovals from "@/components/owner/OwnerApprovals";
 import OwnerCouponManager from "@/components/owner/OwnerCouponManager";
@@ -31,6 +31,7 @@ export default function Owner() {
   const [statsLoading, setStatsLoading] = useState(false);
   const [denied, setDenied] = useState(false);
   const [section, setSection] = useState("stats"); // "stats" | "manage" | "coupons" | "deploy"
+  const [profileTs] = useState(() => Date.now());
 
   // تسجيل الخروج تلقائياً بعد 5 دقائق من عدم النشاط في بوابة المالك
   useIdleLogout({ enabled: authed });
@@ -209,6 +210,37 @@ export default function Owner() {
         ) : (
           <>
             {error && <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm border border-red-100">{error}</div>}
+
+            {/* الملف التعريفي للمؤسس — يُحدَّث تلقائياً عند نشر نسخة جديدة من الملف */}
+            <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="w-11 h-11 rounded-xl bg-[#0a1f56] flex items-center justify-center shrink-0">
+                <FileText className="w-5 h-5 text-white" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-heading font-bold text-slate-900 text-base sm:text-lg">الملف التعريفي — كامل إسماعيل</h2>
+                <p className="text-slate-500 text-xs sm:text-sm mt-0.5 leading-relaxed">
+                  ملف تعريفي مهني بالعربية عن المؤسس ومنصة «شرم بالعربي» (3 صفحات). أي تعديل على الملف يظهر هنا مباشرة بعد النشر.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 shrink-0">
+                <a
+                  href={`/founder-profile.pdf?t=${profileTs}`}
+                  download="الملف-التعريفي-كامل-إسماعيل.pdf"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-sm bg-[#0a1f56] hover:bg-[#12306f] text-white transition-colors"
+                >
+                  <Download className="w-4 h-4" /> تحميل PDF
+                </a>
+                <a
+                  href={`/founder-profile.pdf?t=${profileTs}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-sm bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors"
+                >
+                  <ExternalLink className="w-4 h-4" /> عرض
+                </a>
+              </div>
+            </div>
+
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mb-8 sm:mb-10">
               {cards.map(card => (
                 <div key={card.label} className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
