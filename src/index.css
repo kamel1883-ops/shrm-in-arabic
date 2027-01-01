@@ -29,9 +29,9 @@
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
-    --font-heading: "Tajawal", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --font-heading: "IBM Plex Sans Arabic", "Tajawal", system-ui, sans-serif;
     --font-body: "IBM Plex Sans Arabic", "Tajawal", system-ui, sans-serif;
-    --font-display: "Tajawal", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --font-display: "IBM Plex Sans Arabic", "Tajawal", system-ui, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;

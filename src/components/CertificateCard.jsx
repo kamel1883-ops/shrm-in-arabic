@@ -48,7 +48,7 @@ function MobileCertificate({ studentName, certType, score, certNo, gregorian, ve
         <div className="flex items-center justify-between gap-3">
           <SHRMLogo size={34} />
           <div className="text-left" dir="ltr">
-            <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 13, color: "#b0761a", fontWeight: 800 }}>شرم بالعربي</div>
+            <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 13, color: "#b0761a", fontWeight: 700 }}>شرم بالعربي</div>
             <div style={{ fontSize: 10, color: "#64748b", marginTop: 1 }}>Certificate of Completion</div>
           </div>
         </div>
@@ -56,7 +56,7 @@ function MobileCertificate({ studentName, certType, score, certNo, gregorian, ve
         {/* العنوان */}
         <div className="text-center mt-4">
           <div style={{ fontSize: 11, letterSpacing: 3, color: "#b0761a", fontWeight: 700, direction: "ltr" }}>CERTIFICATE OF COMPLETION</div>
-          <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 30, fontWeight: 800, color: "#0a1f56", lineHeight: 1.2 }}>شهادة إكمال</div>
+          <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 30, fontWeight: 700, color: "#0a1f56", lineHeight: 1.2 }}>شهادة إكمال</div>
           <div className="flex items-center justify-center gap-2 mt-1.5">
             <span style={{ width: 70, height: 1.5, background: "linear-gradient(90deg, transparent, #C8941E)" }} />
             <span style={{ width: 6, height: 6, background: "#C8941E", transform: "rotate(45deg)" }} />
@@ -67,7 +67,7 @@ function MobileCertificate({ studentName, certType, score, certNo, gregorian, ve
         {/* اسم الطالب */}
         <div className="text-center mt-3">
           <div style={{ fontSize: 13, color: "#475569" }}>تشهد منصة شرم بالعربي بأن</div>
-          <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 26, fontWeight: 800, color: "#0a1f56", lineHeight: 1.4 }}>{studentName}</div>
+          <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 26, fontWeight: 700, color: "#0a1f56", lineHeight: 1.4 }}>{studentName}</div>
           <div className="mx-auto" style={{ width: "70%", height: 2, background: "linear-gradient(90deg, transparent, #C8941E, transparent)" }} />
         </div>
 
@@ -100,7 +100,7 @@ function MobileCertificate({ studentName, certType, score, certNo, gregorian, ve
                 <div style={{ transform: `rotate(${rotate}deg)`, display: "flex", mixBlendMode: "multiply", opacity: 0.92 }}>{seal}</div>
               </div>
               <div style={{ borderTop: "1.5px solid #94a3b8", paddingTop: 6 }}>
-                <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 16, fontWeight: 800, color: "#0a1f56", lineHeight: 1.3 }}>{s.nameAr}</div>
+                <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 16, fontWeight: 700, color: "#0a1f56", lineHeight: 1.3 }}>{s.nameAr}</div>
                 <div style={{ fontSize: 10.5, color: "#475569", marginTop: 2, lineHeight: 1.5 }}>{s.roleAr}</div>
                 <div style={{ fontSize: 9.5, color: "#64748b", direction: "ltr", lineHeight: 1.4 }}>{s.roleEn}</div>
                 <div style={{ display: "inline-block", marginTop: 5, fontSize: 9.5, fontWeight: 700, color: "#0a1f56", border: "1px solid rgba(10,31,86,0.25)", background: "rgba(10,31,86,0.05)", borderRadius: 999, padding: "2px 8px", direction: "ltr" }}>
@@ -210,7 +210,7 @@ export default function CertificateCard({ certificate }) {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <SHRMLogo size={52} />
             <div style={{ textAlign: "right", direction: "rtl" }}>
-              <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 20, color: "#b0761a", fontWeight: 800 }}>شرم بالعربي</div>
+              <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 20, color: "#b0761a", fontWeight: 700 }}>شرم بالعربي</div>
               <div style={{ fontSize: 12, color: "#64748b", marginTop: 3 }}>منصة تعلّم احترافية · السعودية</div>
             </div>
           </div>
@@ -220,7 +220,7 @@ export default function CertificateCard({ certificate }) {
             <div style={{ fontSize: 14, letterSpacing: 5, color: "#b0761a", fontWeight: 700, direction: "ltr" }}>
               CERTIFICATE OF COMPLETION
             </div>
-            <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 52, fontWeight: 800, color: "#0a1f56", lineHeight: 1.12, marginTop: 4 }}>
+            <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 52, fontWeight: 700, color: "#0a1f56", lineHeight: 1.12, marginTop: 4 }}>
               شهادة إكمال
             </div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 6 }}>
@@ -233,7 +233,7 @@ export default function CertificateCard({ certificate }) {
           {/* اسم الطالب */}
           <div style={{ textAlign: "center", marginTop: 12 }}>
             <div style={{ fontSize: 19, color: "#475569" }}>تشهد منصة شرم بالعربي بأن</div>
-            <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 46, fontWeight: 800, color: "#0a1f56", lineHeight: 1.3, margin: "6px 0 2px" }}>
+            <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 46, fontWeight: 700, color: "#0a1f56", lineHeight: 1.3, margin: "6px 0 2px" }}>
               {studentName}
             </div>
             <div style={{ width: 320, height: 2, margin: "0 auto", background: "linear-gradient(90deg, transparent, #C8941E, transparent)" }} />
@@ -261,7 +261,7 @@ export default function CertificateCard({ certificate }) {
                 </div>
               </div>
               <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 0, paddingTop: 8 }}>
-                <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 20, fontWeight: 800, color: "#0a1f56" }}>{vp.nameAr}</div>
+                <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 20, fontWeight: 700, color: "#0a1f56" }}>{vp.nameAr}</div>
                 <div style={{ fontSize: 12.5, color: "#475569", marginTop: 1 }}>{vp.roleAr} · {vp.roleEn}</div>
                 <div style={{ display: "inline-block", marginTop: 6, fontSize: 11.5, fontWeight: 700, color: "#0a1f56", border: "1px solid rgba(10,31,86,0.25)", background: "rgba(10,31,86,0.05)", borderRadius: 999, padding: "3px 12px", direction: "ltr" }}>
                   {vp.credential}
@@ -289,7 +289,7 @@ export default function CertificateCard({ certificate }) {
                 </div>
               </div>
               <div style={{ borderTop: "1.5px solid #94a3b8", marginTop: 0, paddingTop: 8 }}>
-                <div style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 20, fontWeight: 800, color: "#0a1f56" }}>{gm.nameAr}</div>
+                <div style={{ fontFamily: "'IBM Plex Sans Arabic', 'Tajawal', sans-serif", fontSize: 20, fontWeight: 700, color: "#0a1f56" }}>{gm.nameAr}</div>
                 <div style={{ fontSize: 12.5, color: "#475569", marginTop: 1 }}>{gm.roleAr} · {gm.roleEn}</div>
                 <div style={{ display: "inline-block", marginTop: 6, fontSize: 11.5, fontWeight: 700, color: "#0a1f56", border: "1px solid rgba(10,31,86,0.25)", background: "rgba(10,31,86,0.05)", borderRadius: 999, padding: "3px 12px", direction: "ltr" }}>
                   {gm.credential}

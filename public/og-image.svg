@@ -32,9 +32,9 @@
     <text x="640" y="136" text-anchor="middle" font-family="Tajawal" font-size="62" font-weight="800" letter-spacing="1" fill="#FFFFFF">SHRM</text>
     <rect x="594" y="160" width="92" height="7" rx="3.5" fill="url(#gold)"/>
     <circle cx="640" cy="186" r="3.2" fill="#E6B84F"/>
-    <text x="510" y="142" text-anchor="end" font-family="Tajawal" font-size="78" font-weight="800" fill="url(#arabic)">شرم بالعربي</text>
+    <text x="510" y="146" text-anchor="start" direction="rtl" font-family="'IBM Plex Sans Arabic', Tajawal, sans-serif" font-size="100" font-weight="700" fill="url(#arabic)">شرم بالعربي</text>
   </g>
 
-  <text x="600" y="485" text-anchor="middle" font-family="Tajawal" font-size="40" font-weight="700" fill="#FFFFFF">التحضير لامتحانات SHRM-CP و SHRM-SCP بالعربية</text>
-  <text x="600" y="545" text-anchor="middle" font-family="Tajawal" font-size="26" font-weight="500" fill="#9DB4FF">دورات شاملة · كتب علمية · امتحانات محاكاة · امتحان نهائي وشهادة إكمال</text>
+  <text x="600" y="485" text-anchor="middle" font-family="'IBM Plex Sans Arabic', Tajawal, sans-serif" font-size="42" font-weight="700" fill="#FFFFFF">التحضير لامتحانات SHRM-CP و SHRM-SCP بالعربية</text>
+  <text x="600" y="545" text-anchor="middle" font-family="'IBM Plex Sans Arabic', Tajawal, sans-serif" font-size="28" font-weight="500" fill="#9DB4FF">دورات شاملة · كتب علمية · امتحانات محاكاة · امتحان نهائي وشهادة إكمال</text>
 </svg>

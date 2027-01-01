@@ -41,23 +41,23 @@ export function LogoSeal({ size = 120, className = "", style = {} }) {
       <circle cx="100" cy="100" r="62" fill="none" stroke="#0a1f56" strokeWidth="1.2" opacity="0.55" />
 
       {/* النص الدائري */}
-      <text fontFamily="'Tajawal', Arial, sans-serif" fontSize="12.5" fontWeight="800" letterSpacing="2.4" fill="#0a1f56">
+      <text fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="12.5" fontWeight="700" letterSpacing="2.4" fill="#0a1f56">
         <textPath href={`#${arcTop}`} startOffset="50%" textAnchor="middle">★ شرم بالعربي ★</textPath>
       </text>
-      <text fontFamily="'Tajawal', Arial, sans-serif" fontSize="11" fontWeight="700" letterSpacing="2" fill="#9a6d12">
+      <text fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="11" fontWeight="600" letterSpacing="2" fill="#9a6d12">
         <textPath href={`#${arcBottom}`} startOffset="50%" textAnchor="middle">★ OFFICIAL DIGITAL SEAL ★</textPath>
       </text>
 
       {/* شعار SHRM داخل الختم */}
       <rect x="72" y="66" width="56" height="56" rx="13" fill="#0a1f56" />
       <rect x="74.5" y="68.5" width="51" height="51" rx="11" fill="none" stroke="#d9b25c" strokeWidth="1" opacity="0.6" />
-      <text x="100" y="94" textAnchor="middle" fontFamily="'Tajawal', Arial, sans-serif" fontSize="18" fontWeight="800" fill="#FFFFFF">SHRM</text>
+      <text x="100" y="94" textAnchor="middle" fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="18" fontWeight="700" fill="#FFFFFF">SHRM</text>
       <rect x="82" y="100" width="36" height="3.4" rx="1.7" fill={`url(#${g})`} />
       <circle cx="100" cy="110.5" r="1.7" fill="#E6B84F" />
 
       {/* نص أسفل الشعار */}
-      <text x="100" y="143" textAnchor="middle" fontFamily="'Tajawal', Arial, sans-serif" fontSize="14.5" fontWeight="800" fill="#0a1f56">شرم بالعربي</text>
-      <text x="100" y="157" textAnchor="middle" fontFamily="'Tajawal', Arial, sans-serif" fontSize="8.5" fontWeight="700" letterSpacing="1.2" fill="#9a6d12">منصة شرم بالعربي</text>
+      <text x="100" y="143" textAnchor="middle" fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="14.5" fontWeight="700" fill="#0a1f56">شرم بالعربي</text>
+      <text x="100" y="157" textAnchor="middle" fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="8.5" fontWeight="600" letterSpacing="1.2" fill="#9a6d12">منصة شرم بالعربي</text>
       <text x="62" y="141" textAnchor="middle" fontSize="9" fill="#C8941E">★</text>
       <text x="138" y="141" textAnchor="middle" fontSize="9" fill="#C8941E">★</text>
     </svg>
@@ -94,10 +94,10 @@ export function RedSeal({ size = 130, className = "", style = {} }) {
       <circle cx="110" cy="110" r="67" fill="none" stroke={RED} strokeWidth="1" opacity="0.8" />
 
       {/* النص الدائري */}
-      <text fontFamily="'Tajawal', Arial, sans-serif" fontSize="13.5" fontWeight="800" letterSpacing="3" fill={RED}>
+      <text fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="13.5" fontWeight="700" letterSpacing="3" fill={RED}>
         <textPath href={`#${arcTop}`} startOffset="50%" textAnchor="middle">★ شرم بالعربي ★</textPath>
       </text>
-      <text fontFamily="'Tajawal', Arial, sans-serif" fontSize="10.5" fontWeight="800" letterSpacing="1.6" fill={RED}>
+      <text fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="10.5" fontWeight="600" letterSpacing="1.6" fill={RED}>
         <textPath href={`#${arcBottom}`} startOffset="50%" textAnchor="middle">OFFICIAL SEAL · CERTIFICATE OF COMPLETION</textPath>
       </text>
 
@@ -114,10 +114,10 @@ export function RedSeal({ size = 130, className = "", style = {} }) {
       </g>
 
       {/* نص عربي داخل الختم */}
-      <text x="110" y="130" textAnchor="middle" fontFamily="'Tajawal', Arial, sans-serif" fontSize="21" fontWeight="800" fill={RED}>شرم بالعربي</text>
-      <text x="110" y="147" textAnchor="middle" fontFamily="'Tajawal', Arial, sans-serif" fontSize="9.5" fontWeight="800" letterSpacing="1.5" fill={RED}>ختم رسمي معتمد</text>
+      <text x="110" y="130" textAnchor="middle" fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="21" fontWeight="700" fill={RED}>شرم بالعربي</text>
+      <text x="110" y="147" textAnchor="middle" fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="9.5" fontWeight="600" letterSpacing="1.5" fill={RED}>ختم رسمي معتمد</text>
       <line x1="70" y1="155" x2="150" y2="155" stroke={RED} strokeWidth="1.4" />
-      <text x="110" y="168" textAnchor="middle" fontFamily="'Tajawal', Arial, sans-serif" fontSize="8.5" fontWeight="700" letterSpacing="1.6" fill={RED}>CERTIFIED · شرم بالعربي</text>
+      <text x="110" y="168" textAnchor="middle" fontFamily="'IBM Plex Sans Arabic', 'Tajawal', Arial, sans-serif" fontSize="8.5" fontWeight="600" letterSpacing="1.6" fill={RED}>CERTIFIED · شرم بالعربي</text>
     </svg>
   );
 }
