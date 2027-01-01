@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import SHRMLogo from "@/components/SHRMLogo";
 import {
-  ArrowLeft, GraduationCap, Star, Clock, FileCheck, ShieldCheck, Calculator, Users,
+  ArrowLeft, GraduationCap, Clock, FileCheck, ShieldCheck,
 } from "lucide-react";
 import { SUBSCRIPTION_MONTHS } from "@/data/brand";
 
@@ -73,43 +73,12 @@ export default function Hero() {
               <div className="grid grid-cols-2 gap-3.5">
                 <div className="relative overflow-hidden rounded-2xl">
                   <div className="absolute inset-0 ring-1 ring-slate-200 rounded-2xl pointer-events-none z-10" />
-                  <img src={SCENE_F} alt="طالبة تدرس كتاب SHRM Learning System" loading="lazy" className="w-full h-56 sm:h-80 rounded-2xl object-cover" />
+                  <img src={SCENE_F} alt="طالبة أثناء الدراسة" loading="lazy" className="w-full h-56 sm:h-80 rounded-2xl object-cover" />
                 </div>
                 <div className="relative overflow-hidden rounded-2xl">
                   <div className="absolute inset-0 ring-1 ring-[#C8941E]/30 rounded-2xl pointer-events-none z-10" />
-                  <img src={SCENE_M} alt="طالب يدرس كتب SHRM Learning System" loading="lazy" className="w-full h-56 sm:h-80 rounded-2xl object-cover" />
+                  <img src={SCENE_M} alt="طالب أثناء الدراسة" loading="lazy" className="w-full h-56 sm:h-80 rounded-2xl object-cover" />
                 </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-2 mt-4 px-1">
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-0.5">
-                    {Array.from({ length: 5 }).map((_, j) => (
-                      <Star key={j} className="w-4 h-4 fill-[#C8941E] text-[#C8941E]" />
-                    ))}
-                  </div>
-                  <span className="text-slate-600 text-xs font-medium">SHRM Learning System</span>
-                </div>
-                <span className="text-[#b0761a] text-xs font-bold">منهج رسمي معتمد</span>
-              </div>
-            </div>
-
-            {/* بطاقات عائمة مختصرة */}
-            <div className="hidden sm:flex items-center gap-2 absolute -bottom-12 -right-2 bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 shadow-lg">
-              <div className="w-9 h-9 rounded-xl bg-[#0a1f56] flex items-center justify-center">
-                <Users className="w-4 h-4 text-white" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-[#0a1f56] leading-none">جدارة للموارد البشرية</p>
-              </div>
-            </div>
-            <div className="hidden sm:flex items-center gap-2 absolute -top-5 -left-3 bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 shadow-lg">
-              <div className="w-9 h-9 rounded-xl bg-[#b0761a] flex items-center justify-center">
-                <Calculator className="w-4 h-4 text-white" />
-              </div>
-              <div>
-                <p className="text-[11px] text-slate-500 leading-none">جدارة للمحاسبة المالية</p>
-                <p className="text-xs font-bold text-[#0a1f56]">نظام محاسبي متكامل</p>
               </div>
             </div>
           </div>
