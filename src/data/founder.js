@@ -7,8 +7,10 @@ export const FOUNDER_NAME = {
   shortAr: "كامل إسماعيل",
   shortEn: "Kamel Ismail",
   alternateNames: [
+    "كامل اسماعيل محمد الشيخ",
     "كامل إسماعيل",
     "كامل الشيخ",
+    "Kamel Ismail Mohamed El Sheikh",
     "Kamel Ismail",
     "Kamel Al-Sheikh",
     "Kamel Ismail Elshikh",

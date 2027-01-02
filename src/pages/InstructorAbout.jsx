@@ -18,8 +18,8 @@ const SYSTEM_ICONS = { hr: Users, finance: Calculator };
 
 export default function InstructorAbout() {
   usePageSeo({
-    title: "كامل إسماعيل محمد الشيخ — مؤسس شرم بالعربي ومالك منصة جدارة ومدرب SHRM",
-    description: "كامل إسماعيل محمد الشيخ (Kamel Ismail Mohamed Elshikh): مالك ومؤسس منصة «شرم بالعربي» ومدرب SHRM، ومالك ومؤسس منصة جدارة للموارد البشرية ومنصة جدارة للمحاسبة المالية، وماجستير إدارة الموارد البشرية من جامعة بورتسموث بتقدير Merit، وحاصل على SHRM-SCP وOTHM Level 7 in HR وCMI Level 7 in HR، ومؤلف سلسلتي «الممارسة المهنية في إدارة الموارد البشرية» و«القيادة الاستراتيجية وصناعة القرار في الموارد البشرية».",
+    title: "كامل إسماعيل محمد الشيخ — مؤسس شرم بالعربي وجدارة ومدرب SHRM",
+    description: "كامل إسماعيل محمد الشيخ (Kamel Ismail Mohamed Elshikh): مؤسس شرم بالعربي وجدارة، ومدرب SHRM، وماجستير الموارد البشرية من بورتسموث بتقدير Merit.",
     path: "/instructor-about",
     type: "profile",
     lang: "ar",
@@ -45,6 +45,7 @@ export default function InstructorAbout() {
         "url": `${SITE_URL}/instructor-about`,
         "jobTitle": "مالك ومؤسس منصة «شرم بالعربي» ومدرب SHRM",
         "description": "كامل إسماعيل محمد الشيخ (Kamel Ismail Mohamed Elshikh): مالك ومؤسس منصة «شرم بالعربي» ومدرب SHRM، ومالك ومؤسس منصة جدارة للموارد البشرية (Jadara HR) ومنصة جدارة للمحاسبة المالية (Jadara Finance)، وماجستير إدارة الموارد البشرية من جامعة بورتسموث بتقدير Merit، ومؤلف سلسلتين في إدارة الموارد البشرية.",
+        "mainEntityOfPage": { "@id": `${SITE_URL}/instructor-about#page` },
         "worksFor": { "@id": SITE_LD.org["@id"] },
         "owns": FOUNDER_PLATFORMS.map((p) => ({ "@id": p.id === "shrm" ? SITE_LD.org["@id"] : `${p.url.replace(/\/$/, "")}/#org` })),
         "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Portsmouth", "alternateName": "جامعة بورتسموث" },
